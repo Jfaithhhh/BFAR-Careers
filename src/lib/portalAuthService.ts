@@ -2,6 +2,8 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   GoogleAuthProvider,
+  EmailAuthProvider,
+  linkWithCredential,
   signInWithPopup,
   signOut,
   updateProfile,
@@ -155,7 +157,6 @@ export async function sendExternalApplicantOtp(
 
   if (webhookUrl) {
     try {
-      // Use text/plain to prevent CORS preflight OPTIONS failure on Google Apps Script Web Apps
       const res = await fetch(webhookUrl, {
         method: 'POST',
         headers: {
@@ -189,18 +190,21 @@ export async function sendExternalApplicantOtp(
  * BFAR Employee Registration:
  * - 1st Choice: Official @bfar.da.gov.ph email
  * - 2nd Option: Personal @gmail.com email (strictly gated by 6-digit sessionStorage OTP)
+ * - Automatically links Email/Password to an existing Google Auth account if `auth/email-already-in-use` occurs.
  */
 export async function registerBfarEmployee(params: {
   email: string;
   password: string;
   fullName: string;
   division: string;
+  employeeId?: string;
   currentPosition?: string;
   employmentStatus?: 'Permanent' | 'Casual' | 'Contractual' | 'Job Order / COS';
   code?: string;
   authChannel?: 'bfar_email' | 'personal_gmail';
 }): Promise<PortalUserProfile> {
   const cleanEmail = params.email.trim().toLowerCase();
+  const cleanEmpId = (params.employeeId || '').trim().toUpperCase();
   const isOfficialBfar = isValidBfarEmail(cleanEmail);
   const isPersonalGmail = cleanEmail.endsWith('@gmail.com');
 
@@ -218,32 +222,97 @@ export async function registerBfarEmployee(params: {
     otpPassed = true;
   }
 
-  const cred = await createUserWithEmailAndPassword(auth, cleanEmail, params.password);
-  await updateProfile(cred.user, { displayName: params.fullName.trim() });
+  let authUser = auth.currentUser;
+
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, cleanEmail, params.password);
+    authUser = cred.user;
+  } catch (err: unknown) {
+    const firebaseErr = err as { code?: string };
+    if (firebaseErr?.code === 'auth/email-already-in-use') {
+      // Email already exists via Google Sign-In: verify ownership via Google popup and link password
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ login_hint: cleanEmail, prompt: 'select_account' });
+      const googleCred = await signInWithPopup(auth, provider);
+      const signedEmail = (googleCred.user.email || '').trim().toLowerCase();
+
+      if (signedEmail !== cleanEmail) {
+        await signOut(auth);
+        throw new Error(
+          `Selected Google account (${signedEmail}) does not match ${cleanEmail}.`
+        );
+      }
+
+      const hasPasswordProvider = googleCred.user.providerData.some(
+        (p) => p.providerId === 'password'
+      );
+
+      if (!hasPasswordProvider) {
+        const emailCredential = EmailAuthProvider.credential(cleanEmail, params.password);
+        await linkWithCredential(googleCred.user, emailCredential);
+      }
+
+      authUser = googleCred.user;
+    } else {
+      throw err;
+    }
+  }
+
+  if (!authUser) {
+    throw new Error('Unable to complete Firebase Authentication registration.');
+  }
+
+  await updateProfile(authUser, { displayName: params.fullName.trim() });
+
+  if (cleanEmpId) {
+    await setDoc(
+      doc(db, 'usernames', cleanEmpId.toLowerCase()),
+      {
+        uid: authUser.uid,
+        email: cleanEmail,
+        username: cleanEmpId,
+        createdAt: serverTimestamp(),
+      },
+      { merge: true }
+    );
+  }
 
   const profile: PortalUserProfile = {
-    uid: cred.user.uid,
+    uid: authUser.uid,
     role: 'bfar_employee',
     email: cleanEmail,
+    ...(cleanEmpId ? { employeeId: cleanEmpId } : {}),
     fullName: params.fullName.trim(),
     division: params.division.trim(),
     currentPosition: (params.currentPosition || 'BFAR Personnel').trim(),
     employmentStatus: params.employmentStatus || 'Permanent',
-    emailVerified: otpPassed,
+    emailVerified: otpPassed || Boolean(authUser.emailVerified),
     createdAt: new Date().toISOString(),
   };
 
-  await setDoc(doc(db, 'users', cred.user.uid), profile);
+  await setDoc(doc(db, 'users', authUser.uid), profile, { merge: true });
   return profile;
 }
 
 /**
- * BFAR Employee Sign In (Email & Password).
- * Blocks login if email is not verified or role is not `bfar_employee`.
+ * BFAR Employee Sign In (Email OR Employee ID + Password).
  */
-export async function loginBfarEmployee(email: string, password: string): Promise<PortalUserProfile> {
-  const cleanEmail = email.trim().toLowerCase();
-  const cred = await signInWithEmailAndPassword(auth, cleanEmail, password);
+export async function loginBfarEmployee(
+  identifier: string,
+  password: string
+): Promise<PortalUserProfile> {
+  const trimmed = identifier.trim();
+  let resolvedEmail = trimmed.toLowerCase();
+
+  if (!trimmed.includes('@')) {
+    const idSnap = await getDoc(doc(db, 'usernames', resolvedEmail));
+    if (!idSnap.exists()) {
+      throw new Error('Employee ID not found. Please register your BFAR Employee account first.');
+    }
+    resolvedEmail = String(idSnap.data().email || '').trim().toLowerCase();
+  }
+
+  const cred = await signInWithEmailAndPassword(auth, resolvedEmail, password);
   const profile = await getPortalUserProfile(cred.user.uid);
 
   if (!profile || profile.role !== 'bfar_employee') {
