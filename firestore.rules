@@ -67,7 +67,6 @@ service cloud.firestore {
           && (
             resource.data.role != 'bfar_employee'
             || !request.resource.data.email.matches('.*@bfar\\.da\\.gov\\.ph$')
-            || request.resource.data.email.matches('.*@bfar\\.da\\.gov\\.ph$')
           )
         );
 
@@ -138,9 +137,9 @@ service cloud.firestore {
       allow create, update, delete: if isHrAdmin();
     }
 
-    // Authorized staff: signed-in users can read; write restricted to HR Admin
+    // Authorized staff: readable by Employee ID verification flow; write restricted to HR Admin
     match /authorized_staff/{staffId} {
-      allow read: if isSignedIn();
+      allow read: if true;
       allow write: if isHrAdmin();
     }
 
