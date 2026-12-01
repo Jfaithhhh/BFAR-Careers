@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  ShieldCheck,
+  Shield,
   UserCheck,
   Briefcase,
   Mail,
@@ -12,7 +12,14 @@ import {
   RefreshCw,
   LogOut,
   X,
+  Eye,
+  EyeOff,
+  ArrowLeft,
+  IdCard,
+  LogIn,
 } from 'lucide-react';
+import { doc, getDoc } from 'firebase/firestore';
+import { auth, db, signInWithGoogle } from '../lib/firebase';
 import { PortalUserProfile } from '../types';
 import {
   BFAR_DOMAIN_ERROR,
@@ -35,8 +42,34 @@ interface PortalAccessGatewayProps {
 }
 
 type SelectedOption = 'bfar_employee' | 'external_applicant' | 'admin';
-type EmployeeStatus = 'Permanent' | 'Casual' | 'Contractual' | 'Job Order / COS';
+type EmployeeStatus = 'COS' | 'JO' | 'PERMANENT' | 'CASUAL' | 'CONSULTANT';
+type LegacyEmployeeStatus = 'Permanent' | 'Casual' | 'Contractual' | 'Job Order / COS';
 type EmployeeEmailChoice = 'bfar_email' | 'personal_gmail';
+type AdminSignInMethod = 'credentials' | 'google';
+type AdminRole = 'HR_Specialist' | 'HR_Supervisor' | 'HR_Chief';
+
+const APPOINTMENT_STATUS_OPTIONS: EmployeeStatus[] = [
+  'COS',
+  'JO',
+  'PERMANENT',
+  'CASUAL',
+  'CONSULTANT',
+];
+
+function mapAppointmentStatusForAuth(status: EmployeeStatus): LegacyEmployeeStatus {
+  switch (status) {
+    case 'PERMANENT':
+      return 'Permanent';
+    case 'CASUAL':
+      return 'Casual';
+    case 'CONSULTANT':
+      return 'Contractual';
+    case 'COS':
+    case 'JO':
+    default:
+      return 'Job Order / COS';
+  }
+}
 
 export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
   portalUser,
@@ -50,22 +83,33 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
+  // BFAR Employee state
   const [empEmailChoice, setEmpEmailChoice] = useState<EmployeeEmailChoice>('bfar_email');
   const [empEmail, setEmpEmail] = useState('');
   const [empPersonalGmail, setEmpPersonalGmail] = useState('');
+  const [empEmployeeId, setEmpEmployeeId] = useState('');
   const [empPassword, setEmpPassword] = useState('');
   const [empConfirmPassword, setEmpConfirmPassword] = useState('');
   const [empFullName, setEmpFullName] = useState('');
   const [empDivision, setEmpDivision] = useState('');
   const [empPosition, setEmpPosition] = useState('');
-  const [empStatus, setEmpStatus] = useState<EmployeeStatus>('Permanent');
+  const [empStatus, setEmpStatus] = useState<EmployeeStatus>('COS');
 
+  // External Applicant state
   const [extIdentifier, setExtIdentifier] = useState('');
   const [extUsername, setExtUsername] = useState('');
   const [extEmail, setExtEmail] = useState('');
   const [extPassword, setExtPassword] = useState('');
   const [extConfirmPassword, setExtConfirmPassword] = useState('');
 
+  // HR Admin state (same design & layout as AdminPortal.tsx)
+  const [adminSignInMethod, setAdminSignInMethod] = useState<AdminSignInMethod>('credentials');
+  const [adminVerifiedRole, setAdminVerifiedRole] = useState<AdminRole>('HR_Specialist');
+  const [adminEmployeeId, setAdminEmployeeId] = useState('');
+  const [adminPasskey, setAdminPasskey] = useState('');
+  const [showAdminPasskey, setShowAdminPasskey] = useState(false);
+
+  // OTP Modal state
   const [otpModalData, setOtpModalData] = useState<{
     uid: string;
     email: string;
@@ -98,9 +142,6 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
   const handleSelectOption = (option: SelectedOption) => {
     setErrorMsg('');
     setSelectedOption(option);
-    if (option === 'admin') {
-      onOpenAdminPortal();
-    }
   };
 
   const handleEmployeeSubmit = async (e: React.FormEvent) => {
@@ -110,19 +151,21 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
     const usingPersonalGmail = authMode === 'register' && empEmailChoice === 'personal_gmail';
     const targetEmail = (usingPersonalGmail ? empPersonalGmail : empEmail).trim().toLowerCase();
 
-    if (!usingPersonalGmail && !isValidBfarEmail(targetEmail)) {
-      setErrorMsg(BFAR_DOMAIN_ERROR);
-      return;
-    }
-
-    if (usingPersonalGmail && !targetEmail.endsWith('@gmail.com')) {
-      setErrorMsg('Please enter a valid @gmail.com address for the 2nd registration option.');
-      return;
-    }
-
     if (authMode === 'register') {
+      if (!usingPersonalGmail && !isValidBfarEmail(targetEmail)) {
+        setErrorMsg(BFAR_DOMAIN_ERROR);
+        return;
+      }
+      if (usingPersonalGmail && !targetEmail.endsWith('@gmail.com')) {
+        setErrorMsg('Please enter a valid @gmail.com address for the 2nd registration option.');
+        return;
+      }
       if (!empFullName.trim() || !empDivision.trim() || !empPosition.trim()) {
         setErrorMsg('Please fill out Full Name, Division/Office, and Current Position.');
+        return;
+      }
+      if (!empEmployeeId.trim()) {
+        setErrorMsg('Please enter your Verified BFAR Employee ID.');
         return;
       }
       if (empPassword.length < 6) {
@@ -133,18 +176,22 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
         setErrorMsg('Passwords do not match.');
         return;
       }
+    } else if (!targetEmail.trim()) {
+      setErrorMsg('Please enter your official BFAR email, Gmail, or Employee ID.');
+      return;
     }
 
     try {
       setLoading(true);
       if (authMode === 'register') {
+        const cleanEmployeeId = empEmployeeId.trim().toUpperCase();
         const profile = await registerBfarEmployee({
           email: targetEmail,
           password: empPassword,
           fullName: empFullName,
           division: empDivision,
-          currentPosition: empPosition,
-          employmentStatus: empStatus,
+          currentPosition: `${empPosition.trim()} (${empStatus} - ID: ${cleanEmployeeId})`,
+          employmentStatus: mapAppointmentStatusForAuth(empStatus),
           authChannel: usingPersonalGmail ? 'personal_gmail' : 'bfar_email',
         });
 
@@ -184,7 +231,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
       const profile = await signInBfarEmployeeWithGoogle({
         division: empDivision || undefined,
         currentPosition: empPosition || undefined,
-        employmentStatus: empStatus,
+        employmentStatus: mapAppointmentStatusForAuth(empStatus),
       });
       onPortalUserChange(profile);
       onNavigateTab('jobs');
@@ -263,6 +310,90 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
       const message =
         err instanceof Error ? err.message : 'Unable to process applicant authentication.';
       setErrorMsg(message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAdminCredentialSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+
+    const empId = adminEmployeeId.trim().toUpperCase();
+    const passkey = adminPasskey.trim();
+
+    if (!empId) {
+      setErrorMsg('Please enter your authorized Government Employee ID / Account.');
+      return;
+    }
+    if (!passkey) {
+      setErrorMsg('Please enter your authorized HRMIS security passkey.');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const staffRef = doc(db, 'authorized_staff', empId);
+      const staffSnap = await getDoc(staffRef);
+
+      if (!staffSnap.exists()) {
+        setErrorMsg('Invalid Employee ID or security passkey.');
+        return;
+      }
+
+      const staffData = staffSnap.data() as {
+        active?: boolean;
+        passkey?: string;
+        role?: AdminRole;
+      };
+
+      if (staffData.active === false) {
+        setErrorMsg('This Employee ID is inactive or suspended. Contact HR Admin.');
+        return;
+      }
+
+      if (!staffData.passkey || staffData.passkey !== passkey) {
+        setErrorMsg('Invalid Employee ID or security passkey.');
+        return;
+      }
+
+      if (
+        staffData.role === 'HR_Specialist' ||
+        staffData.role === 'HR_Supervisor' ||
+        staffData.role === 'HR_Chief'
+      ) {
+        setAdminVerifiedRole(staffData.role);
+      }
+
+      setAdminPasskey('');
+      onOpenAdminPortal();
+    } catch (err) {
+      console.error('Firestore HR Admin verification error:', err);
+      setErrorMsg('Unable to verify credentials right now. Check connection or Firestore rules.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAdminGoogleSignIn = async () => {
+    setErrorMsg('');
+    try {
+      setLoading(true);
+      const user = await signInWithGoogle();
+      const isAuthorized =
+        user.email === 'jaiciervo7@gmail.com' || user.email?.endsWith('@bfar.da.gov.ph');
+
+      if (!isAuthorized) {
+        setErrorMsg(
+          `Google account ${user.email} is not in the authorized HR/HRMPSB admin registry.`
+        );
+        return;
+      }
+
+      onOpenAdminPortal();
+    } catch (err) {
+      console.error('Admin Google Sign-in failed:', err);
+      setErrorMsg('Google sign-in was cancelled or encountered an error.');
     } finally {
       setLoading(false);
     }
@@ -348,14 +479,51 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
 
   return (
     <div className="py-6 sm:py-10 flex items-center justify-center">
-      <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden">
-        <div className="bg-[#024794] px-6 py-4 text-white">
-          <p className="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">
-            DA-BFAR Careers Portal
-          </p>
-          <h1 className="text-base font-black mt-0.5">
-            {authMode === 'login' ? 'Portal Sign In' : 'Create Portal Account'}
-          </h1>
+      <div
+        className={`w-full bg-white border border-slate-200 rounded-xl shadow-xs overflow-hidden transition-all ${
+          selectedOption === 'admin' ? 'max-w-2xl' : 'max-w-md'
+        }`}
+      >
+        <div className="bg-[#024794] px-6 py-4 text-white flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            {selectedOption === 'admin' && (
+              <div className="w-9 h-9 rounded-lg bg-white/15 border border-white/25 text-amber-300 flex items-center justify-center shrink-0">
+                <Shield className="w-5 h-5" />
+              </div>
+            )}
+            <div className="min-w-0">
+              {selectedOption === 'admin' ? (
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">
+                    Restricted Console
+                  </span>
+                  <span className="text-sky-100 text-[10px] font-mono">HRMD &amp; HRMPSB</span>
+                </div>
+              ) : (
+                <p className="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">
+                  DA-BFAR Careers Portal
+                </p>
+              )}
+              <h1 className="text-sm sm:text-base font-black text-white mt-0.5 truncate">
+                {selectedOption === 'admin'
+                  ? 'DA-BFAR HRMIS Administrative & HRMPSB Selection Portal'
+                  : authMode === 'login'
+                  ? 'Portal Sign In'
+                  : 'Create Portal Account'}
+              </h1>
+            </div>
+          </div>
+
+          {selectedOption === 'admin' && (
+            <button
+              type="button"
+              onClick={() => handleSelectOption('bfar_employee')}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-white/25 bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white transition-colors shrink-0 cursor-pointer"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-amber-300" />
+              <span>Front Page</span>
+            </button>
+          )}
         </div>
 
         <div className="p-6">
@@ -389,43 +557,49 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
             <button
               type="button"
               onClick={() => handleSelectOption('admin')}
-              className="py-2 px-2 rounded-lg text-[11px] font-bold flex flex-col items-center justify-center gap-1 text-amber-950 hover:bg-amber-50 transition-all cursor-pointer"
+              className={`py-2 px-2 rounded-lg text-[11px] font-bold flex flex-col items-center justify-center gap-1 transition-all cursor-pointer ${
+                selectedOption === 'admin'
+                  ? 'bg-white text-amber-950 shadow-2xs ring-1 ring-amber-300'
+                  : 'text-amber-950 hover:bg-amber-50'
+              }`}
             >
-              <ShieldCheck className="w-4 h-4" />
+              <Shield className="w-4 h-4" />
               <span>HR Admin</span>
             </button>
           </div>
 
-          <div className="flex border-b border-slate-200 mb-4">
-            <button
-              type="button"
-              onClick={() => {
-                setErrorMsg('');
-                setAuthMode('login');
-              }}
-              className={`flex-1 pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
-                authMode === 'login'
-                  ? 'border-[#024794] text-[#024794]'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setErrorMsg('');
-                setAuthMode('register');
-              }}
-              className={`flex-1 pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
-                authMode === 'register'
-                  ? 'border-[#024794] text-[#024794]'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              Sign Up
-            </button>
-          </div>
+          {selectedOption !== 'admin' && (
+            <div className="flex border-b border-slate-200 mb-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setErrorMsg('');
+                  setAuthMode('login');
+                }}
+                className={`flex-1 pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+                  authMode === 'login'
+                    ? 'border-[#024794] text-[#024794]'
+                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setErrorMsg('');
+                  setAuthMode('register');
+                }}
+                className={`flex-1 pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+                  authMode === 'register'
+                    ? 'border-[#024794] text-[#024794]'
+                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Sign Up
+              </button>
+            </div>
+          )}
 
           {errorMsg && (
             <div className="mb-4 p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
@@ -519,20 +693,40 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                      Employment Status
-                    </label>
-                    <select
-                      value={empStatus}
-                      onChange={(e) => setEmpStatus(e.target.value as EmployeeStatus)}
-                      className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 bg-white cursor-pointer"
-                    >
-                      <option value="Permanent">Permanent</option>
-                      <option value="Casual">Casual</option>
-                      <option value="Contractual">Contractual</option>
-                      <option value="Job Order / COS">Job Order / COS</option>
-                    </select>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        Appointment / Status
+                      </label>
+                      <select
+                        value={empStatus}
+                        onChange={(e) => setEmpStatus(e.target.value as EmployeeStatus)}
+                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 bg-white cursor-pointer"
+                      >
+                        {APPOINTMENT_STATUS_OPTIONS.map((status) => (
+                          <option key={status} value={status}>
+                            {status}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        BFAR Employee ID
+                      </label>
+                      <div className="relative">
+                        <IdCard className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                        <input
+                          type="text"
+                          required
+                          value={empEmployeeId}
+                          onChange={(e) => setEmpEmployeeId(e.target.value.toUpperCase())}
+                          placeholder="COS4513"
+                          className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 uppercase"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </>
               )}
@@ -557,16 +751,22 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
               ) : (
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 mb-1">
-                    Official Email (@bfar.da.gov.ph)
+                    {authMode === 'login'
+                      ? 'Official BFAR Email, Gmail, or Employee ID'
+                      : 'Official Email (@bfar.da.gov.ph)'}
                   </label>
                   <div className="relative">
                     <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
                     <input
-                      type="email"
+                      type={authMode === 'login' ? 'text' : 'email'}
                       required
                       value={empEmail}
                       onChange={(e) => setEmpEmail(e.target.value)}
-                      placeholder="name@bfar.da.gov.ph"
+                      placeholder={
+                        authMode === 'login'
+                          ? 'name@bfar.da.gov.ph or COS4513'
+                          : 'name@bfar.da.gov.ph'
+                      }
                       className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600"
                     />
                   </div>
@@ -755,6 +955,206 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
               </button>
             </form>
           )}
+
+          {selectedOption === 'admin' && (
+            <div className="bg-white rounded-xl border border-slate-200 shadow-2xs p-4 sm:p-5 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-200">
+                <div className="flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-lg bg-sky-50 border border-blue-200 text-[#024794] flex items-center justify-center shrink-0">
+                    <KeyRound className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-900">
+                      Authorized Personnel Verification
+                    </h2>
+                    <p className="text-xs text-slate-600">
+                      Sign in with your verified DA-BFAR credentials or authorized Google account.
+                    </p>
+                  </div>
+                </div>
+
+                <div
+                  role="tablist"
+                  aria-label="Staff sign-in method"
+                  className="inline-flex items-center bg-slate-50 p-1 rounded-lg border border-slate-200 shrink-0 self-start sm:self-center"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={adminSignInMethod === 'credentials'}
+                    onClick={() => {
+                      setAdminSignInMethod('credentials');
+                      setErrorMsg('');
+                    }}
+                    className={`px-2.5 py-1.5 rounded-md text-[11px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                      adminSignInMethod === 'credentials'
+                        ? 'bg-[#024794] text-white shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <KeyRound className="w-3 h-3 text-amber-300" />
+                    <span>Employee ID</span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={adminSignInMethod === 'google'}
+                    onClick={() => {
+                      setAdminSignInMethod('google');
+                      setErrorMsg('');
+                    }}
+                    className={`px-2.5 py-1.5 rounded-md text-[11px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                      adminSignInMethod === 'google'
+                        ? 'bg-[#024794] text-white shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <LogIn className="w-3 h-3 text-amber-300" />
+                    <span>Google Admin</span>
+                  </button>
+                </div>
+              </div>
+
+              {adminSignInMethod === 'google' ? (
+                <div className="space-y-3.5">
+                  <div className="bg-sky-50 border border-blue-200 rounded-xl p-3.5 text-xs text-slate-900 space-y-1">
+                    <span className="font-bold text-[#024794] block">
+                      DA-BFAR Google Workspace / HR Admin SSO
+                    </span>
+                    <p className="text-[11px] text-slate-600 leading-relaxed">
+                      Use your official <strong className="text-slate-900">@bfar.da.gov.ph</strong>{' '}
+                      email or pre-registered HR Admin Google account for single sign-on access.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleAdminGoogleSignIn}
+                    className="w-full bg-white hover:bg-slate-50 disabled:opacity-60 text-slate-900 border border-slate-300 py-2.5 rounded-lg font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-2xs cursor-pointer"
+                  >
+                    <svg className="w-4 h-4" viewBox="0 0 24 24">
+                      <path
+                        fill="#4285F4"
+                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                      />
+                      <path
+                        fill="#EA4335"
+                        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                      />
+                    </svg>
+                    <span>Sign in with Google (Authorized HR Admin)</span>
+                  </button>
+
+                  {auth.currentUser &&
+                    (auth.currentUser.email === 'jaiciervo7@gmail.com' ||
+                      auth.currentUser.email?.endsWith('@bfar.da.gov.ph')) && (
+                      <button
+                        type="button"
+                        onClick={onOpenAdminPortal}
+                        className="w-full bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white border border-emerald-200 py-2 rounded-lg font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <UserCheck className="w-4 h-4" />
+                        <span>Enter as {auth.currentUser.email}</span>
+                      </button>
+                    )}
+                </div>
+              ) : (
+                <form onSubmit={handleAdminCredentialSubmit} className="space-y-3.5 text-xs">
+                  <div>
+                    <label className="font-semibold text-slate-800 block mb-1">
+                      Verified System Role:
+                    </label>
+                    <select
+                      value={adminVerifiedRole}
+                      onChange={(e) => setAdminVerifiedRole(e.target.value as AdminRole)}
+                      className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-semibold text-slate-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794] cursor-pointer"
+                    >
+                      <option value="HR_Specialist">Human Resource Administrative</option>
+                      <option value="HR_Supervisor">Human Resource Supervisor</option>
+                      <option value="HR_Chief">Human Resource Chief</option>
+                    </select>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="font-semibold text-slate-800 block mb-1">
+                        Official Agency Employee ID:
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={adminEmployeeId}
+                        onChange={(e) => setAdminEmployeeId(e.target.value)}
+                        placeholder="Enter authorized Employee ID"
+                        className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 font-mono text-slate-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="font-semibold text-slate-800 block mb-1">
+                        Security Passkey / Password:
+                      </label>
+                      <div className="relative">
+                        <input
+                          type={showAdminPasskey ? 'text' : 'password'}
+                          required
+                          value={adminPasskey}
+                          onChange={(e) => setAdminPasskey(e.target.value)}
+                          placeholder="Enter secure passkey"
+                          className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 pr-9 font-mono text-slate-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowAdminPasskey(!showAdminPasskey)}
+                          className="absolute right-2.5 top-2.5 text-slate-500 hover:text-slate-800 cursor-pointer"
+                        >
+                          {showAdminPasskey ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    className="w-full bg-[#024794] hover:bg-[#033b7a] disabled:opacity-60 text-white py-2.5 rounded-lg font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Lock className="w-3.5 h-3.5 text-amber-300" />
+                    <span>{loading ? 'Verifying...' : 'Verify Role & Enter Dashboard'}</span>
+                  </button>
+                </form>
+              )}
+
+              <div className="bg-amber-50 border border-amber-200 p-3.5 rounded-xl text-xs space-y-1 text-slate-700">
+                <div className="flex items-center gap-1.5 text-amber-950 font-bold text-[11px]">
+                  <Lock className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                  <span>
+                    Statutory Notice &amp; Warning (Republic Act No. 10173 &amp; CSC ORAOHRA):
+                  </span>
+                </div>
+                <p className="text-[11px] text-amber-900 leading-relaxed">
+                  Applicant Personal Data Sheets (CS Form 212), performance ratings (IPCR), and
+                  deliberation records contain protected personal and sensitive government
+                  information. Any unauthorized attempt to view, alter, or extract candidate data is
+                  strictly prohibited and subject to administrative and criminal sanctions under the
+                  Cybercrime Prevention Act and Data Privacy Act of 2012.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -777,8 +1177,8 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
 
             <form onSubmit={handleVerifyOtp} className="p-4 space-y-3">
               <p className="text-xs text-slate-600 leading-relaxed">
-                Verification code for <strong>{otpModalData.email}</strong> (expires in 5 mins). The
-                portal does not access applicant Gmail accounts.
+                Verification code for <strong>{otpModalData.email}</strong> (expires in 10 mins).
+                The portal does not access applicant Gmail accounts.
               </p>
 
               {otpModalData.generatedCode && (

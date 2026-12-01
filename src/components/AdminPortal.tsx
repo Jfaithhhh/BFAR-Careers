@@ -879,10 +879,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             </div>
             <p className="text-[11px] text-amber-900 leading-relaxed">
               Applicant Personal Data Sheets (CS Form 212), performance ratings (IPCR), and
-              deliberation records contain protected personal and sensitive government information. Any
-              unauthorized attempt to view, alter, or extract candidate data is strictly prohibited and
-              subject to administrative and criminal sanctions under the Cybercrime Prevention Act and
-              Data Privacy Act of 2012.
+              deliberation records contain protected personal and sensitive government
+              information. Any unauthorized attempt to view, alter, or extract candidate data is
+              strictly prohibited and subject to administrative and criminal sanctions under the
+              Cybercrime Prevention Act and Data Privacy Act of 2012.
             </p>
           </div>
 
