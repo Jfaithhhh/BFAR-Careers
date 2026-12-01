@@ -12,7 +12,7 @@ import {
   writeBatch,
   Unsubscribe,
 } from 'firebase/firestore';
-import { db, handleFirestoreError } from './firebase';
+import { auth, db, handleFirestoreError } from './firebase';
 import { ApplicationRecord, InternalEmployeeProfile, PlantillaJob } from '../types';
 
 export const APPLICATIONS_COLLECTION = 'applications';
@@ -133,11 +133,16 @@ export async function lookupInternalEmployee(
   };
 }
 
-// Real-time subscription to applications list
+// Real-time subscription to applications list (requires authenticated Firebase user)
 export function subscribeToApplications(
   onUpdate: (apps: ApplicationRecord[]) => void,
   onError?: (err: Error) => void
 ): Unsubscribe {
+  if (!auth.currentUser) {
+    onUpdate([]);
+    return () => {};
+  }
+
   try {
     const colRef = collection(db, APPLICATIONS_COLLECTION);
 
@@ -157,7 +162,12 @@ export function subscribeToApplications(
 
         onUpdate(apps);
       },
-      (error) => {
+      (error: any) => {
+        if (error?.code === 'permission-denied') {
+          onUpdate([]);
+          if (onError) onError(error);
+          return;
+        }
         console.error('Firestore onSnapshot error on applications:', error);
         if (onError) onError(error);
       }
@@ -177,6 +187,11 @@ export function subscribeToSingleApplication(
 ): Unsubscribe {
   const trimmed = trackingCodeOrId.trim();
   if (!trimmed) {
+    onUpdate(null);
+    return () => {};
+  }
+
+  if (!auth.currentUser) {
     onUpdate(null);
     return () => {};
   }
@@ -212,7 +227,12 @@ export function subscribeToSingleApplication(
                 onUpdate(null);
               }
             },
-            (err) => {
+            (err: any) => {
+              if (err?.code === 'permission-denied') {
+                onUpdate(null);
+                if (onError) onError(err);
+                return;
+              }
               console.error('Firestore single app fallback error:', err);
               if (onError) onError(err);
             }
@@ -221,7 +241,12 @@ export function subscribeToSingleApplication(
           onUpdate(null);
         }
       },
-      (err) => {
+      (err: any) => {
+        if (err?.code === 'permission-denied') {
+          onUpdate(null);
+          if (onError) onError(err);
+          return;
+        }
         console.error('Firestore single app error:', err);
         if (onError) onError(err);
       }

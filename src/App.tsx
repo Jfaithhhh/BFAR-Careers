@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { onAuthStateChanged } from 'firebase/auth';
+import { onAuthStateChanged, User } from 'firebase/auth';
 import { Header } from './components/Header';
 import { PortalAccessGateway } from './components/PortalAccessGateway';
 import { PortalSignInGate } from './PortalSignInGate';
@@ -34,6 +34,7 @@ export default function App() {
   const [portalRole, setPortalRole] = useState<PortalRole | null>(null);
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
   const [portalUser, setPortalUser] = useState<PortalUserProfile | null>(null);
+  const [firebaseAuthUser, setFirebaseAuthUser] = useState<User | null>(() => auth.currentUser);
   const [isCheckingPortalAuth, setIsCheckingPortalAuth] = useState<boolean>(() => Boolean(auth.currentUser));
   const [jobs, setJobs] = useState<PlantillaJob[]>([]);
   const [applications, setApplications] = useState<ApplicationRecord[]>([]);
@@ -63,12 +64,16 @@ export default function App() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      setFirebaseAuthUser(firebaseUser);
+
       if (!firebaseUser) {
         setPortalUser(null);
         setPortalRole(null);
+        setApplications([]);
         setIsCheckingPortalAuth(false);
         return;
       }
+
       try {
         const profile = await getPortalUserProfile(firebaseUser.uid);
         const isVerified = Boolean(profile?.emailVerified || firebaseUser.emailVerified);
@@ -87,6 +92,7 @@ export default function App() {
         setIsCheckingPortalAuth(false);
       }
     });
+
     return () => unsubscribe();
   }, []);
 
@@ -98,15 +104,26 @@ export default function App() {
       setIsLoadingJobs(false);
     });
 
+    return () => {
+      unsubVacancies();
+    };
+  }, []);
+
+  useEffect(() => {
+    // Huwag tumawag sa `applications` listener hangga't walang authenticated Firebase Auth user
+    if (!firebaseAuthUser) {
+      setApplications([]);
+      return;
+    }
+
     const unsubApplications = subscribeToApplications((firestoreApps) => {
       setApplications(firestoreApps || []);
     });
 
     return () => {
-      unsubVacancies();
       unsubApplications();
     };
-  }, []);
+  }, [firebaseAuthUser]);
 
   const handleReturnToFrontPage = () => {
     setIsAdminAuthenticated(false);
@@ -139,6 +156,7 @@ export default function App() {
     setIsAdminAuthenticated(false);
     setPortalUser(null);
     setPortalRole(null);
+    setApplications([]);
     setSelectedInternalProfile(undefined);
     setActiveTab('jobs');
     try {
