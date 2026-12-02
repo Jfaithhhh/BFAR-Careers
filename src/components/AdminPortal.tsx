@@ -7,7 +7,8 @@ import {
   getJobVacanciesFromFirestore,
 } from '../lib/firestoreService';
 import { auth, db, signInWithGoogle } from '../lib/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import {
   Users,
   Briefcase,
@@ -567,11 +568,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     const handleDoLogin = async (e?: React.FormEvent) => {
       if (e) e.preventDefault();
 
-      const empId = loginUsername.trim().toUpperCase();
+      const rawIdentifier = loginUsername.trim();
       const passkey = loginPassword.trim();
 
-      if (!empId) {
-        setLoginError('Please enter your authorized Government Employee ID / Account.');
+      if (!rawIdentifier) {
+        setLoginError('Please enter your authorized Government Employee ID or Gmail.');
         return;
       }
       if (!passkey) {
@@ -582,6 +583,77 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       try {
         setLoginError(null);
 
+        if (rawIdentifier.includes('@')) {
+          const normalizedEmail = rawIdentifier.toLowerCase();
+          const staffQuery = query(
+            collection(db, 'authorized_staff'),
+            where('email', '==', normalizedEmail)
+          );
+          const staffQuerySnap = await getDocs(staffQuery);
+
+          let matchedStaff: {
+            employeeId?: string;
+            fullName?: string;
+            role?: AdminRole;
+            passkey?: string;
+            active?: boolean;
+          } | null = null;
+
+          if (!staffQuerySnap.empty) {
+            matchedStaff = staffQuerySnap.docs[0].data() as {
+              employeeId?: string;
+              fullName?: string;
+              role?: AdminRole;
+              passkey?: string;
+              active?: boolean;
+            };
+          } else {
+            const directStaffSnap = await getDoc(doc(db, 'authorized_staff', normalizedEmail));
+            if (directStaffSnap.exists()) {
+              matchedStaff = directStaffSnap.data() as {
+                employeeId?: string;
+                fullName?: string;
+                role?: AdminRole;
+                passkey?: string;
+                active?: boolean;
+              };
+            }
+          }
+
+          if (matchedStaff) {
+            if (matchedStaff.active === false) {
+              setLoginError('This Employee ID or Gmail is inactive or suspended. Contact HR Admin.');
+              return;
+            }
+            if (matchedStaff.passkey && matchedStaff.passkey !== passkey) {
+              setLoginError('Invalid Employee ID, Gmail, or security passkey.');
+              return;
+            }
+            if (
+              matchedStaff.role === 'HR_Specialist' ||
+              matchedStaff.role === 'HR_Supervisor' ||
+              matchedStaff.role === 'HR_Chief'
+            ) {
+              setVerifiedRole(matchedStaff.role);
+            }
+            setLoginUsername(
+              matchedStaff.fullName
+                ? `${normalizedEmail} — ${matchedStaff.fullName}`
+                : normalizedEmail
+            );
+            setLoginPassword('');
+            setIsAuthenticated(true);
+            return;
+          }
+
+          const cred = await signInWithEmailAndPassword(auth, normalizedEmail, passkey);
+          setLoginUsername(cred.user.displayName || cred.user.email || normalizedEmail);
+          setLoginPassword('');
+          setIsAuthenticated(true);
+          return;
+        }
+
+        const empId = rawIdentifier.toUpperCase();
         const staffRef = doc(db, 'authorized_staff', empId);
         const staffSnap = await getDoc(staffRef);
 
@@ -620,9 +692,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         setLoginPassword('');
         setIsAuthenticated(true);
       } catch (err) {
-        console.error('Firestore credential verification error:', err);
+        console.error('Firestore / Auth credential verification error:', err);
         setLoginError(
-          'Unable to verify credentials right now. Check connection or Firestore rules.'
+          'Invalid Employee ID, Gmail, or security passkey. Check account or Firestore rules.'
         );
       }
     };
@@ -630,7 +702,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     return (
       <div className="max-w-3xl mx-auto my-5 font-['DM_Sans','Plus_Jakarta_Sans',sans-serif] text-slate-900">
         <div className="bg-white border border-slate-200 rounded-md shadow-xs overflow-hidden">
-          {/* Front-Page Matched #003366 Dark Blue + Gold Header Banner */}
           <div className="bg-[#003366] px-6 py-4 text-white flex items-center justify-between gap-3 border-b-2 border-[#C69214]">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 rounded-xs bg-white/10 border border-amber-400/50 text-amber-300 flex items-center justify-center shrink-0">
@@ -665,7 +736,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           </div>
 
           <div className="p-5 sm:p-6 space-y-5">
-            {/* Verification Header & Sign-in Switcher */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
               <div className="flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xs bg-amber-50 border border-amber-300 text-[#003366] flex items-center justify-center shrink-0">
@@ -835,14 +905,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="text-[11px] font-bold text-slate-800 block mb-1">
-                      Official Agency Employee ID
+                      Official Agency Employee ID or Gmail
                     </label>
                     <input
                       type="text"
                       required
                       value={loginUsername}
                       onChange={(e) => setLoginUsername(e.target.value)}
-                      placeholder="Enter authorized Employee ID"
+                      placeholder="Enter Employee ID or Gmail"
                       className="w-full bg-slate-50 border border-slate-300 rounded-xs px-3 py-2 text-xs font-mono text-slate-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#003366] focus:border-[#003366]"
                     />
                   </div>
@@ -886,7 +956,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </form>
             )}
 
-            {/* Front-Page Matched Gold/Amber Statutory Notice Card */}
             <div className="bg-amber-50 border border-amber-300/90 p-3.5 rounded-xs text-xs space-y-1 text-slate-700">
               <div className="flex items-center gap-1.5 text-amber-950 font-bold text-[11px]">
                 <Lock className="w-3.5 h-3.5 text-[#C69214] shrink-0" />

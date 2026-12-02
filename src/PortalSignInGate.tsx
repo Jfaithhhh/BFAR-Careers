@@ -408,9 +408,9 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
     e.preventDefault();
     resetMessages();
 
-    const trimmedId = adminEmployeeId.trim();
-    if (!trimmedId) {
-      setErrorMessage('Please enter an Official Agency Employee ID.');
+    const trimmedInput = adminEmployeeId.trim();
+    if (!trimmedInput) {
+      setErrorMessage('Please enter an Official Agency Employee ID or Gmail address.');
       return;
     }
     if (!adminPasskey.trim()) {
@@ -420,22 +420,28 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
     setIsSubmitting(true);
     try {
-      const normalizedId = trimmedId.toUpperCase();
-      const verifiedRecord = await lookupInternalEmployee(normalizedId);
+      let targetEmail = '';
 
-      if (!verifiedRecord) {
-        throw new Error(
-          'Access denied: Employee ID not found in the official DA-BFAR directory.'
-        );
+      if (trimmedInput.includes('@')) {
+        targetEmail = trimmedInput.toLowerCase();
+      } else {
+        const normalizedId = trimmedInput.toUpperCase();
+        const verifiedRecord = await lookupInternalEmployee(normalizedId);
+
+        if (!verifiedRecord) {
+          throw new Error(
+            'Access denied: Employee ID not found in the official DA-BFAR directory.'
+          );
+        }
+
+        if ((verifiedRecord as unknown as { status?: string }).status === 'Inactive') {
+          throw new Error('Access denied: This BFAR Employee ID is inactive.');
+        }
+
+        targetEmail =
+          verifiedRecord.email?.trim().toLowerCase() ||
+          `${normalizedId.toLowerCase()}@bfar.da.gov.ph`;
       }
-
-      if ((verifiedRecord as unknown as { status?: string }).status === 'Inactive') {
-        throw new Error('Access denied: This BFAR Employee ID is inactive.');
-      }
-
-      const targetEmail =
-        verifiedRecord.email?.trim().toLowerCase() ||
-        `${normalizedId.toLowerCase()}@bfar.da.gov.ph`;
 
       const profile = await loginBfarEmployee(targetEmail, adminPasskey);
       if (!profile.emailVerified) {
@@ -1198,7 +1204,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-[#0F172A] mb-1">
-                    Official Agency Employee ID *
+                    Official Agency Employee ID or Gmail *
                   </label>
                   <input
                     type="text"
@@ -1206,7 +1212,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                     autoComplete="off"
                     value={adminEmployeeId}
                     onChange={(e) => setAdminEmployeeId(e.target.value)}
-                    placeholder="Enter authorized Employee ID"
+                    placeholder="Enter Employee ID or Gmail"
                     className="w-full px-3 py-2 text-sm border border-[#DCE2E8] rounded-sm bg-white text-[#0F172A]"
                   />
                 </div>
