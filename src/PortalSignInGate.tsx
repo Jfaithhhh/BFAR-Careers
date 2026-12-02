@@ -26,7 +26,7 @@ interface PortalSignInGateProps {
   selectedOption: ActivePortalPov;
   onSelectOption: (option: ActivePortalPov) => void;
   onAuthenticatedUser: (profile: PortalUserProfile) => void;
-  onProceedToHrPortal: () => void;
+  onProceedToHrPortal?: () => void;
 }
 
 type EmployeeEmailOption = 'bfar_email' | 'personal_gmail';
@@ -64,6 +64,11 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
   const [otpSent, setOtpSent] = useState(false);
   const [otpVerified, setOtpVerified] = useState(false);
   const [devOtpPreview, setDevOtpPreview] = useState<string | null>(null);
+
+  const [adminRoleLabel, setAdminRoleLabel] = useState('Human Resource Administrative');
+  const [adminEmployeeId, setAdminEmployeeId] = useState('');
+  const [adminPasskey, setAdminPasskey] = useState('');
+  const [showAdminPasskey, setShowAdminPasskey] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSendingOtp, setIsSendingOtp] = useState(false);
@@ -215,13 +220,13 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
           }
         }
 
-       const registerPayload = {
-      email: primaryEmail,
-      password: empPassword,
-      fullName: empFullName.trim(),
-      division: empDivision.trim(),
-      code: empOtpCode.trim(),
-      } as unknown as Parameters<typeof registerBfarEmployee>[0];
+        const registerPayload = {
+          email: primaryEmail,
+          password: empPassword,
+          fullName: empFullName.trim(),
+          division: empDivision.trim(),
+          code: empOtpCode.trim(),
+        } as unknown as Parameters<typeof registerBfarEmployee>[0];
 
         const profile = await registerBfarEmployee(registerPayload);
 
@@ -399,6 +404,58 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
     }
   };
 
+  const handleHrAdminSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    resetMessages();
+
+    const trimmedId = adminEmployeeId.trim();
+    if (!trimmedId) {
+      setErrorMessage('Please enter an Official Agency Employee ID.');
+      return;
+    }
+    if (!adminPasskey.trim()) {
+      setErrorMessage('Please enter your Security Passkey / Password.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const normalizedId = trimmedId.toUpperCase();
+      const verifiedRecord = await lookupInternalEmployee(normalizedId);
+
+      if (!verifiedRecord) {
+        throw new Error(
+          'Access denied: Employee ID not found in the official DA-BFAR directory.'
+        );
+      }
+
+      if ((verifiedRecord as unknown as { status?: string }).status === 'Inactive') {
+        throw new Error('Access denied: This BFAR Employee ID is inactive.');
+      }
+
+      const targetEmail =
+        verifiedRecord.email?.trim().toLowerCase() ||
+        `${normalizedId.toLowerCase()}@bfar.da.gov.ph`;
+
+      const profile = await loginBfarEmployee(targetEmail, adminPasskey);
+      if (!profile.emailVerified) {
+        throw new Error(
+          'Access denied: Your account email is not yet verified.'
+        );
+      }
+
+      onProceedToHrPortal?.();
+    } catch (caughtError: unknown) {
+      setErrorMessage(
+        caughtError instanceof Error
+          ? caughtError.message
+          : 'HR Admin / HRMPSB verification failed.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <section className="bg-white border border-[#DCE2E8] rounded-sm overflow-hidden mb-6">
       <div className="bg-[#071A2F] text-white px-6 py-6 border-b border-[#0F3557] text-center">
@@ -466,7 +523,6 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
             onClick={() => {
               resetMessages();
               onSelectOption('hr_admin');
-              onProceedToHrPortal();
             }}
             className={`text-left p-4 rounded-sm border transition-colors cursor-pointer ${
               selectedOption === 'hr_admin'
@@ -1096,6 +1152,117 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                     ? 'Verify OTP & Create Applicant Account'
                     : 'Sign In as External Applicant'}
                 </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {selectedOption === 'hr_admin' && (
+          <div className="border border-[#DCE2E8] rounded-sm p-5 bg-[#F6F7F9]/70">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[#DCE2E8]">
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-[#C69214]" />
+                <div>
+                  <h3 className="text-sm font-bold text-[#0F172A]">
+                    HR Admin &amp; HRMPSB Selection Portal
+                  </h3>
+                  <p className="text-xs text-[#475569]">
+                    Restricted Staff Verification &amp; Selection Board &bull; BFAR Central Office
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <form onSubmit={handleHrAdminSubmit} className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                  Verified System Role
+                </label>
+                <select
+                  value={adminRoleLabel}
+                  onChange={(e) => setAdminRoleLabel(e.target.value)}
+                  className="w-full px-3 py-2 text-sm border border-[#DCE2E8] rounded-sm bg-white text-[#0F172A]"
+                >
+                  <option value="Human Resource Administrative">
+                    Human Resource Administrative
+                  </option>
+                  <option value="HRMPSB Selection Board Member">
+                    HRMPSB Selection Board Member
+                  </option>
+                  <option value="Recruitment & Selection Officer">
+                    Recruitment &amp; Selection Officer
+                  </option>
+                </select>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                    Official Agency Employee ID *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    autoComplete="off"
+                    value={adminEmployeeId}
+                    onChange={(e) => setAdminEmployeeId(e.target.value)}
+                    placeholder="Enter authorized Employee ID"
+                    className="w-full px-3 py-2 text-sm border border-[#DCE2E8] rounded-sm bg-white text-[#0F172A]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-[#0F172A] mb-1">
+                    Security Passkey / Password *
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-[#475569] absolute left-3 top-2.5" />
+                    <input
+                      type={showAdminPasskey ? 'text' : 'password'}
+                      required
+                      autoComplete="current-password"
+                      value={adminPasskey}
+                      onChange={(e) => setAdminPasskey(e.target.value)}
+                      placeholder="Enter secure passkey"
+                      className="w-full pl-9 pr-10 py-2 text-sm border border-[#DCE2E8] rounded-sm bg-white text-[#0F172A]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowAdminPasskey((prev) => !prev)}
+                      aria-label={showAdminPasskey ? 'Hide passkey' : 'Show passkey'}
+                      className="text-[#475569] hover:text-[#0F172A] absolute right-2.5 top-2.5 cursor-pointer"
+                    >
+                      {showAdminPasskey ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-end pt-1">
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm bg-[#0F3557] hover:bg-[#071A2F] text-white text-xs font-bold disabled:opacity-60 cursor-pointer"
+                >
+                  <ShieldCheck className="w-4 h-4 text-[#C69214]" />
+                  {isSubmitting ? 'Verifying Role...' : 'Verify Role & Enter Dashboard'}
+                </button>
+              </div>
+
+              <div className="p-3 rounded-sm bg-[#FBF7EC] border border-[#C69214]/40 text-[11px] text-[#475569]">
+                <p className="font-bold text-[#9A6B00] mb-0.5">
+                  Statutory Notice &amp; Warning (Republic Act No. 10173 &amp; CSC ORAOHRA):
+                </p>
+                <p>
+                  Applicant Personal Data Sheets (CS Form 212), performance ratings (IPCR), and
+                  deliberation records contain protected personal and sensitive government
+                  information. Any unauthorized attempt to view, alter, or extract candidate data is
+                  strictly prohibited.
+                </p>
               </div>
             </form>
           </div>

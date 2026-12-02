@@ -245,19 +245,30 @@ export default function App() {
       ? 'jobs'
       : activeTab;
 
+  const openInlineHrAdminTab = () => {
+    setIsAdminAuthenticated(false);
+    setPortalUser(null);
+    setPortalRole(null);
+    setActiveTab('jobs');
+    setSelectedGateOption('hr_admin');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F6F7F9] text-[#0F172A] font-['DM_Sans','Plus_Jakarta_Sans',sans-serif]">
       <Header
         activeTab={headerActiveTab}
         setActiveTab={(tab) => {
+          if (tab === 'admin') {
+            openInlineHrAdminTab();
+            return;
+          }
           if (isExternalApplicantSession) {
             setActiveTab(tab === 'apply' ? 'apply' : 'jobs');
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
           }
-          if (tab !== 'admin') {
-            setIsAdminAuthenticated(false);
-          }
+          setIsAdminAuthenticated(false);
           setActiveTab(tab);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
@@ -267,10 +278,10 @@ export default function App() {
         isAdminAuthenticated={isAdminAuthenticated}
         onAdminAuthChange={(authenticated) => {
           if (authenticated) {
-            setPortalUser(null);
-            setPortalRole(null);
+            openInlineHrAdminTab();
+            return;
           }
-          setIsAdminAuthenticated(authenticated);
+          setIsAdminAuthenticated(false);
         }}
         hideNavTabs={hideHeaderNav}
         isExternalApplicantSession={isExternalApplicantSession}
@@ -306,6 +317,7 @@ export default function App() {
             onProceedToHrPortal={() => {
               setPortalUser(null);
               setPortalRole(null);
+              setIsAdminAuthenticated(true);
               setActiveTab('admin');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
@@ -316,7 +328,7 @@ export default function App() {
               portalUser={portalUser}
               onPortalUserChange={handlePortalUserChange}
               onPortalSignOut={handlePortalSignOut}
-              onOpenAdminPortal={() => {}}
+              onOpenAdminPortal={openInlineHrAdminTab}
               onNavigateTab={(tab) => {
                 setActiveTab(tab === 'apply' ? 'apply' : 'jobs');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -361,12 +373,7 @@ export default function App() {
                   portalUser={portalUser}
                   onPortalUserChange={handlePortalUserChange}
                   onPortalSignOut={handlePortalSignOut}
-                  onOpenAdminPortal={() => {
-                    setPortalUser(null);
-                    setPortalRole(null);
-                    setActiveTab('admin');
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
+                  onOpenAdminPortal={openInlineHrAdminTab}
                   onNavigateTab={(tab: 'jobs' | 'apply' | 'internal' | 'track') => {
                     setActiveTab(tab);
                     window.scrollTo({ top: 0, behavior: 'smooth' });
