@@ -48,13 +48,14 @@ import {
   BookOpen,
   BadgeCheck,
   UserCheck,
+  Globe,
 } from 'lucide-react';
 
 interface ApplicationFormProps {
   jobs: PlantillaJob[];
   selectedJobId?: string;
   initialInternalProfile?: InternalEmployeeProfile;
-  initialApplicantType?: 'internal';
+  initialApplicantType?: 'internal' | 'external';
   isExternalApplicant?: boolean;
   applicantEmail?: string;
   onApplicationSubmitted: (app: ApplicationRecord) => void;
@@ -230,15 +231,30 @@ const pruneEmptyEntries = <T extends Record<string, any>>(
     })
   );
 
+const buildFullName = (info: {
+  firstName: string;
+  middleName: string;
+  surname: string;
+  nameExtension: string;
+}) =>
+  `${info.firstName} ${info.middleName} ${info.surname} ${info.nameExtension}`
+    .replace(/\s+/g, ' ')
+    .trim();
+
 export const ApplicationForm: React.FC<ApplicationFormProps> = ({
   jobs,
   selectedJobId,
   initialInternalProfile,
+  initialApplicantType,
   isExternalApplicant = false,
   applicantEmail = '',
   onApplicationSubmitted,
   onNavigateToTrack,
 }) => {
+  const applicantType: 'internal' | 'external' = isExternalApplicant
+    ? 'external'
+    : initialApplicantType || 'internal';
+
   const [currentJobId, setCurrentJobId] = useState<string>(selectedJobId || jobs[0]?.id || '');
   const activeJob = useMemo(
     () => jobs.find((j) => j.id === currentJobId) || jobs[0],
@@ -394,7 +410,6 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submissionSuccess, setSubmissionSuccess] = useState<ApplicationRecord | null>(null);
 
-  const [applicantType] = useState<'internal'>('internal');
   const [internalVerificationError, setInternalVerificationError] = useState<string | null>(null);
   const [isVerifyingStaff, setIsVerifyingStaff] = useState(false);
 
@@ -854,7 +869,10 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
     };
   };
 
-  const processFiles = (files: FileList | File[], targetSlot?: DocumentCategory) => {
+  const processFiles = (
+    files: FileList | File[] | Array<{ name: string; size: number }>,
+    targetSlot?: DocumentCategory
+  ) => {
     const newDocs: ApplicantDocument[] = [];
     let lastCorrection: {
       fileName: string;
@@ -959,7 +977,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
       wrongSlot = 'WE';
     }
 
-    processFiles([mockFile as unknown as File], wrongSlot);
+    processFiles([mockFile], wrongSlot);
   };
 
   const handleRemoveDoc = (id?: string) => {
@@ -970,8 +988,17 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
   const handleSubmitApplication = async () => {
     setFormError(null);
 
+    if (!applicationLetterText.trim() && !letterUploadedFileName.trim()) {
+      setFormError(
+        'Please write or upload your signed PDF Application Letter in Section 1 before submitting.'
+      );
+      setActiveSection('letter');
+      return;
+    }
+
     const resolvedFullName = (
-      personalInfo.fullName || `${personalInfo.firstName} ${personalInfo.surname}`
+      personalInfo.fullName ||
+      buildFullName(personalInfo)
     ).trim();
 
     if (!resolvedFullName || !personalInfo.email.trim()) {
@@ -1078,7 +1105,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
         apiPayload.applicationLetterUploadedFile = letterUploadedFileName;
       }
 
-      if (!isExternalApplicant) {
+      if (applicantType === 'internal') {
         if (bfarEmployeeId.trim()) apiPayload.bfarEmployeeId = bfarEmployeeId.trim().toUpperCase();
         if (currentDivision.trim()) apiPayload.currentDivision = currentDivision.trim();
         if (currentPlantillaItem.trim())
@@ -1149,7 +1176,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           baseRecord.applicationLetterUploadedFile = letterUploadedFileName;
         }
 
-        if (!isExternalApplicant) {
+        if (applicantType === 'internal') {
           if (bfarEmployeeId.trim()) baseRecord.bfarEmployeeId = bfarEmployeeId.trim().toUpperCase();
           if (currentDivision.trim()) baseRecord.currentDivision = currentDivision.trim();
           if (currentPlantillaItem.trim())
@@ -1331,7 +1358,28 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      {!isExternalApplicant && (
+      {isExternalApplicant ? (
+        <div className="bg-white rounded-xl shadow-xs border border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="bg-emerald-700 text-white text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">
+                Public Recruitment Track
+              </span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-[#024794]">
+                External Applicant Docket
+              </span>
+            </div>
+            <h3 className="text-sm font-extrabold text-slate-900 mt-1">
+              DA-BFAR Plantilla Application &amp; CS Form 212 Submission
+            </h3>
+          </div>
+
+          <div className="flex items-center gap-2 bg-sky-50 border border-blue-200 text-[#024794] px-3 py-1.5 rounded-lg text-xs font-bold shrink-0">
+            <Globe className="w-4 h-4 text-[#024794]" />
+            <span>{personalInfo.email || applicantEmail || 'Verified Applicant'}</span>
+          </div>
+        </div>
+      ) : (
         <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
           <div className="bg-sky-50 border-b border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -1490,12 +1538,12 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
               className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
                 activeSection === 'letter'
                   ? 'bg-white text-[#024794]'
-                  : applicationLetterText
+                  : applicationLetterText || letterUploadedFileName
                   ? 'bg-emerald-100 text-emerald-800'
                   : 'bg-slate-200 text-slate-700'
               }`}
             >
-              {applicationLetterText && activeSection !== 'letter' ? (
+              {(applicationLetterText || letterUploadedFileName) && activeSection !== 'letter' ? (
                 <Check className="w-3.5 h-3.5 text-emerald-600" />
               ) : (
                 '1'
@@ -1813,9 +1861,8 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      if (window.confirm('Clear your typed application letter?')) {
-                        setApplicationLetterText('');
-                      }
+                      setApplicationLetterText('');
+                      setLetterSuccessNotice('Cleared typed application letter text.');
                     }}
                     className="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-lg transition-colors cursor-pointer"
                   >
@@ -1886,7 +1933,16 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                   </div>
 
                   <div className="whitespace-pre-line text-xs leading-relaxed text-slate-800 pt-1">
-                    {applicationLetterText || (
+                    {applicationLetterText ? (
+                      applicationLetterText
+                    ) : letterUploadedFileName ? (
+                      <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-emerald-900 space-y-1">
+                        <span className="font-bold block">
+                          Signed PDF Application Letter Attached
+                        </span>
+                        <span className="font-mono text-[11px]">{letterUploadedFileName}</span>
+                      </div>
+                    ) : (
                       <span className="text-slate-400 italic">
                         Write or paste your formal application letter addressed to the Chief, Human
                         Resource Management Section (HRMS), DA-BFAR...
@@ -2055,9 +2111,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                     value={personalInfo.surname}
                     onChange={(e) => {
                       const updated = { ...personalInfo, surname: e.target.value };
-                      updated.fullName = `${updated.firstName} ${updated.middleName} ${updated.surname} ${updated.nameExtension}`
-                        .replace(/\s+/g, ' ')
-                        .trim();
+                      updated.fullName = buildFullName(updated);
                       setPersonalInfo(updated);
                     }}
                     className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
@@ -2070,9 +2124,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                     value={personalInfo.firstName}
                     onChange={(e) => {
                       const updated = { ...personalInfo, firstName: e.target.value };
-                      updated.fullName = `${updated.firstName} ${updated.middleName} ${updated.surname} ${updated.nameExtension}`
-                        .replace(/\s+/g, ' ')
-                        .trim();
+                      updated.fullName = buildFullName(updated);
                       setPersonalInfo(updated);
                     }}
                     className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
@@ -2085,9 +2137,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                     value={personalInfo.middleName}
                     onChange={(e) => {
                       const updated = { ...personalInfo, middleName: e.target.value };
-                      updated.fullName = `${updated.firstName} ${updated.middleName} ${updated.surname} ${updated.nameExtension}`
-                        .replace(/\s+/g, ' ')
-                        .trim();
+                      updated.fullName = buildFullName(updated);
                       setPersonalInfo(updated);
                     }}
                     className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
@@ -2101,9 +2151,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                     value={personalInfo.nameExtension}
                     onChange={(e) => {
                       const updated = { ...personalInfo, nameExtension: e.target.value };
-                      updated.fullName = `${updated.firstName} ${updated.middleName} ${updated.surname} ${updated.nameExtension}`
-                        .replace(/\s+/g, ' ')
-                        .trim();
+                      updated.fullName = buildFullName(updated);
                       setPersonalInfo(updated);
                     }}
                     className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
@@ -2308,9 +2356,22 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 </div>
 
                 <div className="sm:col-span-3">
-                  <label className="font-semibold text-slate-700 block mb-1">
-                    Permanent Address
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="font-semibold text-slate-700">Permanent Address</label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPersonalInfo({
+                          ...personalInfo,
+                          permanentAddress: personalInfo.residentialAddress,
+                          permanentZip: personalInfo.residentialZip,
+                        })
+                      }
+                      className="text-[10px] font-bold text-[#024794] hover:underline cursor-pointer"
+                    >
+                      Same as Residential Address
+                    </button>
+                  </div>
                   <input
                     type="text"
                     value={personalInfo.permanentAddress}

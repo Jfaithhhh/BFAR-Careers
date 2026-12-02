@@ -5,12 +5,12 @@ import {
   UserCheck,
   Briefcase,
   FileSearch,
-  Lock,
   LogIn,
   LogOut,
   User as UserIcon,
 } from 'lucide-react';
-import { auth, signInWithGoogle, signOutUser } from '../lib/firebase';
+import { collection, getDocs, query, where } from 'firebase/firestore';
+import { auth, db, signInWithGoogle, signOutUser } from '../lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 
 interface HeaderProps {
@@ -23,24 +23,46 @@ interface HeaderProps {
   onAdminAuthChange?: (authenticated: boolean) => void;
   hideNavTabs?: boolean;
   isExternalApplicantSession?: boolean;
+  onDirectAdminLoginSuccess?: () => void;
+}
+
+const ADMIN_EMAILS = ['jaiciervo7@gmail.com'];
+
+async function checkAuthorizedAdmin(email?: string | null): Promise<boolean> {
+  const normalized = (email || '').trim().toLowerCase();
+  if (!normalized) return false;
+  if (ADMIN_EMAILS.includes(normalized)) {
+    return true;
+  }
+  try {
+    const q = query(collection(db, 'authorized_staff'), where('email', '==', normalized));
+    const snap = await getDocs(q);
+    if (!snap.empty) {
+      const data = snap.docs[0].data() as { active?: boolean };
+      return data.active !== false;
+    }
+  } catch {
+    return false;
+  }
+  return false;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   activeTab,
   setActiveTab,
-  pendingCount = 2,
   openCount = 6,
   isAdminAuthenticated = false,
   onAdminAuthChange,
   hideNavTabs = false,
   isExternalApplicantSession = false,
+  onDirectAdminLoginSuccess,
 }) => {
   const [pstTime, setPstTime] = useState<string>('');
   const [currentUser, setCurrentUser] = useState<User | null>(auth.currentUser);
   const [isSigningIn, setIsSigningIn] = useState(false);
 
-  const isRestrictedActive = activeTab === 'admin' && !isExternalApplicantSession;
-  const canStaffSignIn = Boolean(isAdminAuthenticated && isRestrictedActive);
+  const isRestrictedActive =
+    !isExternalApplicantSession && (activeTab === 'admin' || isAdminAuthenticated);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -50,12 +72,34 @@ export const Header: React.FC<HeaderProps> = ({
   }, []);
 
   const handleSignIn = async () => {
-    if (!canStaffSignIn) return;
     try {
       setIsSigningIn(true);
-      await signInWithGoogle();
+
+      // If an account is already signed in, verify if it is already an authorized HR Admin
+      if (auth.currentUser) {
+        const alreadyAuthorized = await checkAuthorizedAdmin(auth.currentUser.email);
+        if (alreadyAuthorized) {
+          onAdminAuthChange?.(true);
+          setActiveTab('admin');
+          onDirectAdminLoginSuccess?.();
+          return;
+        }
+        await signOutUser();
+      }
+
+      const user = await signInWithGoogle();
+      const authorized = await checkAuthorizedAdmin(user.email);
+      if (!authorized) {
+        await signOutUser();
+        onAdminAuthChange?.(false);
+        return;
+      }
+
+      onAdminAuthChange?.(true);
+      setActiveTab('admin');
+      onDirectAdminLoginSuccess?.();
     } catch (err) {
-      console.error('Google Sign-in failed:', err);
+      console.error('Admin Google Sign-in failed:', err);
     } finally {
       setIsSigningIn(false);
     }
@@ -65,6 +109,7 @@ export const Header: React.FC<HeaderProps> = ({
     try {
       await signOutUser();
       onAdminAuthChange?.(false);
+      setActiveTab('jobs');
     } catch (err) {
       console.error('Sign-out failed:', err);
     }
@@ -97,23 +142,7 @@ export const Header: React.FC<HeaderProps> = ({
       setActiveTab(tab === 'apply' ? 'apply' : 'jobs');
       return;
     }
-    if (tab !== 'admin') {
-      onAdminAuthChange?.(false);
-    }
     setActiveTab(tab);
-  };
-
-  const handleToggleRestrictedPortal = () => {
-    if (isExternalApplicantSession) {
-      setActiveTab('jobs');
-      return;
-    }
-    if (isRestrictedActive) {
-      onAdminAuthChange?.(false);
-      setActiveTab('jobs');
-    } else {
-      setActiveTab('admin');
-    }
   };
 
   return (
@@ -144,125 +173,56 @@ export const Header: React.FC<HeaderProps> = ({
               href="https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-white flex items-center gap-1 font-semibold text-amber-300 transition-colors"
+              className="hover:text-white flex items-center gap-1 font-semibold text-amber-300 transition-colors whitespace-nowrap"
               title="Official BFAR Job Vacancies"
             >
               <span>bfar.da.gov.ph/careers</span>
-              <ExternalLink className="w-3 h-3 text-amber-300" />
+              <ExternalLink className="w-3 h-3 text-amber-300 shrink-0" />
             </a>
 
-            {!isExternalApplicantSession && (
-              <>
-                <span className="text-white/30">·</span>
+            <span className="text-white/30">·</span>
 
-                {currentUser && canStaffSignIn ? (
-                  <div className="flex items-center gap-1.5 bg-white/10 border border-white/25 rounded-lg px-2 py-0.5">
-                    {currentUser.photoURL ? (
-                      <img
-                        src={currentUser.photoURL}
-                        alt={currentUser.displayName || 'Staff'}
-                        className="w-4 h-4 rounded border border-amber-300"
-                      />
-                    ) : (
-                      <UserIcon className="w-3.5 h-3.5 text-amber-300" />
-                    )}
-                    <span
-                      className="text-[10px] text-white max-w-[120px] truncate"
-                      title={currentUser.email || ''}
-                    >
-                      {currentUser.displayName || currentUser.email?.split('@')[0]}
-                    </span>
-                    {currentUser.email === 'jaiciervo7@gmail.com' ||
-                    currentUser.email?.endsWith('@bfar.da.gov.ph') ? (
-                      <span className="bg-amber-400 text-slate-950 text-[9px] font-black px-1.5 rounded uppercase">
-                        Admin
-                      </span>
-                    ) : (
-                      <span className="bg-emerald-100 text-emerald-800 text-[9px] font-bold px-1.5 rounded">
-                        Staff
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={handleSignOut}
-                      title="Sign out from DA-BFAR Portal"
-                      className="text-sky-100 hover:text-rose-200 ml-1 p-0.5 transition-colors cursor-pointer"
-                    >
-                      <LogOut className="w-3 h-3" />
-                    </button>
-                  </div>
+            {currentUser && isAdminAuthenticated ? (
+              <div className="flex items-center gap-1 bg-white/10 border border-amber-300/40 rounded-full px-2 py-0.5 shrink-0">
+                {currentUser.photoURL ? (
+                  <img
+                    src={currentUser.photoURL}
+                    alt={currentUser.displayName || 'Admin'}
+                    className="w-3.5 h-3.5 rounded-full border border-amber-300"
+                  />
                 ) : (
-                  <button
-                    type="button"
-                    onClick={handleSignIn}
-                    disabled={!canStaffSignIn || isSigningIn}
-                    aria-disabled={!canStaffSignIn || isSigningIn}
-                    className={`flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-[10px] font-bold transition-colors border ${
-                      canStaffSignIn
-                        ? 'bg-white/15 hover:bg-white/25 text-white border-amber-300/60 cursor-pointer'
-                        : 'bg-white/5 text-sky-100/50 border-white/15 cursor-not-allowed'
-                    }`}
-                    title={
-                      canStaffSignIn
-                        ? 'Sign in with your verified DA-BFAR Google Account'
-                        : 'Locked: Naka-off ang HR & HRMPSB Portal o hindi pa naka-verify ang Admin'
-                    }
-                  >
-                    {canStaffSignIn ? (
-                      <LogIn className="w-3 h-3 text-amber-300" />
-                    ) : (
-                      <Lock className="w-3 h-3 text-sky-100/50" />
-                    )}
-                    <span>{isSigningIn ? 'Signing In...' : 'Staff Sign In'}</span>
-                  </button>
+                  <UserIcon className="w-3 h-3 text-amber-300" />
                 )}
-
-                <span className="text-white/30">·</span>
-
+                <span
+                  className="text-[10px] text-white max-w-[110px] truncate"
+                  title={currentUser.email || ''}
+                >
+                  {currentUser.displayName || currentUser.email?.split('@')[0]}
+                </span>
                 <button
                   type="button"
-                  role="switch"
-                  aria-checked={isRestrictedActive}
-                  aria-label="Toggle HR and HRMPSB Restricted Portal"
-                  onClick={handleToggleRestrictedPortal}
-                  className={`flex items-center gap-2 pl-2.5 pr-1.5 py-0.5 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer border ${
-                    isRestrictedActive
-                      ? 'bg-amber-400 text-slate-950 border-amber-300 font-bold'
-                      : 'bg-white/10 hover:bg-white/20 text-white border-white/25'
-                  }`}
-                  title="Toggle Restricted HR & HRMPSB Staff Portal"
+                  onClick={handleSignOut}
+                  title="Sign out"
+                  className="text-sky-100 hover:text-rose-200 p-0.5 transition-colors cursor-pointer"
                 >
-                  <Lock
-                    className={`w-3 h-3 ${isRestrictedActive ? 'text-slate-950' : 'text-amber-300'}`}
-                  />
-                  <span>HR &amp; HRMPSB Portal (Restricted)</span>
-                  {pendingCount > 0 && (
-                    <span
-                      className={`text-[9px] font-bold px-1.5 rounded ${
-                        isRestrictedActive
-                          ? 'bg-slate-950 text-amber-300'
-                          : 'bg-amber-400 text-slate-950'
-                      }`}
-                    >
-                      {pendingCount}
-                    </span>
-                  )}
-                  <span
-                    aria-hidden="true"
-                    className={`relative inline-flex h-4 w-7 items-center rounded-md transition-colors ${
-                      isRestrictedActive ? 'bg-slate-950' : 'bg-slate-950/50 border border-white/25'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-3 w-3 transform rounded transition-transform ${
-                        isRestrictedActive
-                          ? 'translate-x-3.5 bg-amber-400'
-                          : 'translate-x-0.5 bg-sky-100'
-                      }`}
-                    />
-                  </span>
+                  <LogOut className="w-3 h-3" />
                 </button>
-              </>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={handleSignIn}
+                disabled={isSigningIn}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold transition-colors border cursor-pointer shrink-0 whitespace-nowrap ${
+                  isRestrictedActive
+                    ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 border-amber-300'
+                    : 'bg-white/10 hover:bg-white/20 text-sky-100 border-white/20'
+                }`}
+                title="Direct Admin Login into HR Admin Portal"
+              >
+                <LogIn className="w-2.5 h-2.5" />
+                <span>{isSigningIn ? '...' : 'Admin Login'}</span>
+              </button>
             )}
           </div>
         </div>
@@ -318,8 +278,8 @@ export const Header: React.FC<HeaderProps> = ({
 
       {!hideNavTabs && (
         <nav className="bg-white border-b border-slate-200 px-4 lg:px-8">
-          <div className="max-w-7xl mx-auto flex items-center justify-between overflow-x-auto no-scrollbar">
-            <div className="flex items-center space-x-1 sm:space-x-2 py-2">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 overflow-x-auto no-scrollbar">
+            <div className="flex items-center space-x-1 sm:space-x-2 py-2 shrink-0">
               <button
                 type="button"
                 onClick={() => handleTabSelect('jobs')}
@@ -387,8 +347,8 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             {!isExternalApplicantSession && (
-              <div className="hidden lg:flex items-center text-xs text-slate-600 gap-1.5">
-                <Award className="w-3.5 h-3.5 text-amber-600" />
+              <div className="hidden lg:flex items-center text-xs text-slate-600 gap-1.5 shrink-0 whitespace-nowrap">
+                <Award className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                 <span>PRC RA 1080 &amp; Civil Service Commission Integrated</span>
               </div>
             )}

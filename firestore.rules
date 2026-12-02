@@ -8,7 +8,7 @@ service cloud.firestore {
 
     function authEmail() {
       return isSignedIn() && request.auth.token.email != null
-        ? request.auth.token.email
+        ? request.auth.token.email.lower()
         : '';
     }
 
@@ -23,7 +23,6 @@ service cloud.firestore {
         : null;
     }
 
-    // Strictly HR Admin / HRMPSB: explicit hr_admin role on users/{uid} OR designated admin email
     function isHrAdmin() {
       return isSignedIn()
         && (
@@ -36,6 +35,30 @@ service cloud.firestore {
       return request.resource.size() < 250000;
     }
 
+    function isAppOwnerCreate() {
+      return isSignedIn()
+        && (
+          request.resource.data.applicantUid == request.auth.uid
+          || (
+            authEmail() != ''
+            && request.resource.data.pdsData.personalInfo.email is string
+            && request.resource.data.pdsData.personalInfo.email.lower() == authEmail()
+          )
+        );
+    }
+
+    function isAppOwnerExisting() {
+      return isSignedIn()
+        && (
+          resource.data.applicantUid == request.auth.uid
+          || (
+            authEmail() != ''
+            && resource.data.pdsData.personalInfo.email is string
+            && resource.data.pdsData.personalInfo.email.lower() == authEmail()
+          )
+        );
+    }
+
     match /users/{uid} {
       allow read: if isSignedIn() && (request.auth.uid == uid || isHrAdmin());
 
@@ -45,16 +68,20 @@ service cloud.firestore {
         && request.resource.data.email is string
         && request.resource.data.emailVerified is bool
         && (
+          request.resource.data.emailVerified == false
+          || request.auth.token.email_verified == true
+        )
+        && (
           (
             request.resource.data.role == 'bfar_employee'
             && (
-              request.resource.data.email.matches('.*@bfar\\.da\\.gov\\.ph$')
-              || request.resource.data.email.matches('.*@gmail\\.com$')
+              request.resource.data.email.lower().matches('.*@bfar\\.da\\.gov\\.ph$')
+              || request.resource.data.email.lower().matches('.*@gmail\\.com$')
             )
           )
           || (
             request.resource.data.role == 'external_applicant'
-            && !request.resource.data.email.matches('.*@bfar\\.da\\.gov\\.ph$')
+            && !request.resource.data.email.lower().matches('.*@bfar\\.da\\.gov\\.ph$')
           )
         );
 
@@ -66,84 +93,74 @@ service cloud.firestore {
           && request.resource.data.email == resource.data.email
           && (
             resource.data.role != 'bfar_employee'
-            || !request.resource.data.email.matches('.*@bfar\\.da\\.gov\\.ph$')
+            || !request.resource.data.email.lower().matches('.*@bfar\\.da\\.gov\\.ph$')
+          )
+          && (
+            resource.data.emailVerified == true
+            || request.resource.data.emailVerified == false
+            || request.auth.token.email_verified == true
           )
         );
 
       allow delete: if isHrAdmin();
     }
 
-    // Username uniqueness check and registration mapping (OTP lives in sessionStorage only)
     match /usernames/{usernameKey} {
       allow read: if true;
       allow create: if isSignedIn()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.username is string
         && request.resource.data.email is string;
-      allow update, delete: if isHrAdmin()
-        || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow update: if isHrAdmin()
+        || (isSignedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid);
+      allow delete: if isHrAdmin();
     }
 
-    // Job vacancies: public read for careers portal; write restricted to HR Admin
     match /job_vacancies/{jobId} {
       allow read: if true;
       allow create, update, delete: if isHrAdmin();
     }
 
-    // Applications: signed-in users can create/read/update own application; HR Admin has full access
     match /applications/{appId} {
       allow create: if isSignedIn()
         && isValidAppSize()
+        && !('monthlySalary' in request.resource.data)
         && (
           isHrAdmin()
-          || request.resource.data.applicantUid == request.auth.uid
           || (
-            authEmail() != ''
-            && request.resource.data.pdsData.personalInfo.email == authEmail()
+            isAppOwnerCreate()
+            && (!('status' in request.resource.data) || request.resource.data.status == 'Submitted')
           )
         );
 
-      allow read: if isHrAdmin()
-        || (
-          isSignedIn()
-          && (
-            resource.data.applicantUid == request.auth.uid
-            || (
-              authEmail() != ''
-              && resource.data.pdsData.personalInfo.email == authEmail()
-            )
-          )
-        );
+      allow read: if isHrAdmin() || isAppOwnerExisting();
 
-      allow update: if isHrAdmin()
-        || (
-          isSignedIn()
-          && isValidAppSize()
-          && (
-            resource.data.applicantUid == request.auth.uid
-            || (
-              authEmail() != ''
-              && resource.data.pdsData.personalInfo.email == authEmail()
-            )
+      allow update: if isSignedIn()
+        && isValidAppSize()
+        && !('monthlySalary' in request.resource.data)
+        && (
+          isHrAdmin()
+          || (
+            isAppOwnerExisting()
+            && request.resource.data.applicantUid == resource.data.applicantUid
+            && (!('status' in request.resource.data) || request.resource.data.status == resource.data.status)
           )
         );
 
       allow delete: if isHrAdmin();
     }
 
-    // Internal employees: signed-in users can read; write/delete restricted to HR Admin
     match /internal_employees/{empId} {
       allow read: if isSignedIn();
       allow create, update, delete: if isHrAdmin();
     }
 
-    // Authorized staff: readable by Employee ID verification flow; write restricted to HR Admin
+    // Restrict public enumeration of staff directory; require sign-in to read
     match /authorized_staff/{staffId} {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isHrAdmin();
     }
 
-    // Blocks all other collections (including any legacy/unused OTP or mail collections)
     match /{document=**} {
       allow read, write: if false;
     }

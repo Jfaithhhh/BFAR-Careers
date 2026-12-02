@@ -9,7 +9,8 @@ import {
   verifyBfarEmployeeId,
   BfarEmploymentStatus,
 } from '../lib/firestoreService';
-import { auth, signInWithGoogle } from '../lib/firebase';
+import { auth, db, signInWithGoogle } from '../lib/firebase';
+import { collection, getDocs, query, where } from 'firebase/firestore';
 import {
   UserCheck,
   Briefcase,
@@ -82,6 +83,83 @@ function createZeroStorageProfile(params: {
   } as unknown as VerifiedInternalProfile;
 }
 
+async function resolveAuthorizedGoogleProfile(
+  email: string,
+  displayName: string | null | undefined,
+  fallbackIdInput: string
+): Promise<VerifiedInternalProfile | null> {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!normalizedEmail) return null;
+
+  const record = await lookupInternalEmployee(normalizedEmail);
+  if (record) {
+    return createZeroStorageProfile({
+      ...record,
+      email: record.email || normalizedEmail,
+    });
+  }
+
+  let isAuthorized =
+    normalizedEmail === 'jaiciervo7@gmail.com' ||
+    normalizedEmail.endsWith('@bfar.da.gov.ph');
+
+  let staffRole: string | undefined;
+
+  if (!isAuthorized) {
+    try {
+      const staffQuery = query(
+        collection(db, 'authorized_staff'),
+        where('email', '==', normalizedEmail)
+      );
+      const staffSnap = await getDocs(staffQuery);
+      if (!staffSnap.empty) {
+        const staffDoc = staffSnap.docs[0].data() as {
+          role?: string;
+          active?: boolean;
+          fullName?: string;
+        };
+        if (staffDoc.active !== false) {
+          isAuthorized = true;
+          staffRole = staffDoc.role;
+        }
+      }
+    } catch (err) {
+      console.warn('Error checking authorized_staff for Google account:', err);
+    }
+  }
+
+  if (!isAuthorized) {
+    return null;
+  }
+
+  const derivedId =
+    fallbackIdInput.trim().toUpperCase() ||
+    normalizedEmail.split('@')[0].toUpperCase();
+
+  return createZeroStorageProfile({
+    employeeId: derivedId,
+    fullName: displayName || normalizedEmail.split('@')[0],
+    division: 'BFAR Central Office',
+    currentPositionTitle: normalizedEmail.endsWith('@bfar.da.gov.ph')
+      ? 'DA-BFAR Personnel (@bfar.da.gov.ph)'
+      : staffRole
+      ? `DA-BFAR Personnel (${staffRole})`
+      : 'Authorized DA-BFAR Personnel',
+    currentPlantillaItem: normalizedEmail.endsWith('@bfar.da.gov.ph')
+      ? 'VERIFIED-BFAR-DOMAIN'
+      : 'AUTHORIZED-GMAIL-STAFF',
+    salaryGrade: 11,
+    yearsInBfar: 1,
+    eligibility: normalizedEmail.endsWith('@bfar.da.gov.ph')
+      ? 'Official @bfar.da.gov.ph Account'
+      : 'Authorized HR / Staff Registry',
+    ipcrPeriod: 'Verified via Google Sign-In',
+    latestIpcrRating: 4.5,
+    trainingHours: 8,
+    email: normalizedEmail,
+  });
+}
+
 const normalizePlantillaItemNo = (job: PlantillaJob): string =>
   (job.plantillaItemNumber || job.itemNo || '').trim();
 
@@ -101,6 +179,7 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
 
   const employeeIdInputRef = useRef(employeeIdInput);
   const authCheckIdRef = useRef(0);
+  const hasExitedSessionRef = useRef(false);
 
   useEffect(() => {
     employeeIdInputRef.current = employeeIdInput;
@@ -111,6 +190,11 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
       const checkId = ++authCheckIdRef.current;
 
       if (!user) {
+        hasExitedSessionRef.current = false;
+        return;
+      }
+
+      if (hasExitedSessionRef.current) {
         return;
       }
 
@@ -120,40 +204,15 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
       }
 
       try {
-        const record = await lookupInternalEmployee(email);
-        if (checkId !== authCheckIdRef.current) return;
+        const resolvedProfile = await resolveAuthorizedGoogleProfile(
+          email,
+          user.displayName,
+          employeeIdInputRef.current
+        );
+        if (checkId !== authCheckIdRef.current || hasExitedSessionRef.current) return;
 
-        if (record) {
-          setActiveEmployee(
-            createZeroStorageProfile({
-              ...record,
-              email: record.email || email,
-            })
-          );
-          setVerificationError(null);
-          return;
-        }
-
-        if (email.endsWith('@bfar.da.gov.ph')) {
-          const derivedId =
-            employeeIdInputRef.current.trim().toUpperCase() ||
-            email.split('@')[0].toUpperCase();
-          setActiveEmployee(
-            createZeroStorageProfile({
-              employeeId: derivedId,
-              fullName: user.displayName || email.split('@')[0],
-              division: 'BFAR Central Office',
-              currentPositionTitle: 'DA-BFAR Personnel (@bfar.da.gov.ph)',
-              currentPlantillaItem: 'VERIFIED-BFAR-DOMAIN',
-              salaryGrade: 11,
-              yearsInBfar: 1,
-              eligibility: 'Official @bfar.da.gov.ph Account',
-              ipcrPeriod: 'Verified via Workspace Domain',
-              latestIpcrRating: 4.5,
-              trainingHours: 8,
-              email,
-            })
-          );
+        if (resolvedProfile) {
+          setActiveEmployee(resolvedProfile);
           setVerificationError(null);
         }
       } catch (err) {
@@ -178,6 +237,7 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
       return;
     }
 
+    hasExitedSessionRef.current = false;
     setIsVerifying(true);
     setVerificationError(null);
 
@@ -189,7 +249,9 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
         setActiveEmployee(
           createZeroStorageProfile({
             employeeId: verified.normalizedId,
-            fullName: record?.fullName || `DA-BFAR ${verified.employmentStatus} Personnel (${verified.normalizedId})`,
+            fullName:
+              record?.fullName ||
+              `DA-BFAR ${verified.employmentStatus} Personnel (${verified.normalizedId})`,
             employmentStatus: verified.employmentStatus,
             badgeLabel: verified.label,
             division: record?.division || 'BFAR Central Office',
@@ -229,48 +291,26 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
   };
 
   const handleBfarDomainSignIn = async () => {
+    hasExitedSessionRef.current = false;
     setVerificationError(null);
     setIsVerifying(true);
     try {
       const user = await signInWithGoogle();
       const email = user.email || '';
-      if (!email.endsWith('@bfar.da.gov.ph')) {
-        setVerificationError(
-          `Account ${email} is not an official @bfar.da.gov.ph address. Enter your Employee ID (e.g. COS4513) or sign in with @bfar.da.gov.ph.`
-        );
-        return;
-      }
-
-      const existingRecord = await lookupInternalEmployee(email);
-      if (existingRecord) {
-        setActiveEmployee(
-          createZeroStorageProfile({
-            ...existingRecord,
-            email: existingRecord.email || email,
-          })
-        );
-        return;
-      }
-
-      const derivedId =
-        employeeIdInputRef.current.trim().toUpperCase() ||
-        email.split('@')[0].toUpperCase();
-      setActiveEmployee(
-        createZeroStorageProfile({
-          employeeId: derivedId,
-          fullName: user.displayName || email.split('@')[0],
-          division: 'BFAR Central Office',
-          currentPositionTitle: 'DA-BFAR Personnel (@bfar.da.gov.ph)',
-          currentPlantillaItem: 'VERIFIED-BFAR-DOMAIN',
-          salaryGrade: 11,
-          yearsInBfar: 1,
-          eligibility: 'Official @bfar.da.gov.ph Account',
-          ipcrPeriod: 'Verified via Workspace Domain',
-          latestIpcrRating: 4.5,
-          trainingHours: 8,
-          email,
-        })
+      const resolvedProfile = await resolveAuthorizedGoogleProfile(
+        email,
+        user.displayName,
+        employeeIdInputRef.current
       );
+
+      if (!resolvedProfile) {
+        setVerificationError(
+          `Account ${email} is not an authorized @bfar.da.gov.ph or registered staff Gmail address. Enter your Employee ID (e.g. COS4513) or use an authorized account.`
+        );
+        return;
+      }
+
+      setActiveEmployee(resolvedProfile);
     } catch {
       setVerificationError('Google sign-in was cancelled or could not be completed.');
     } finally {
@@ -279,6 +319,7 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
   };
 
   const handleClearVerification = () => {
+    hasExitedSessionRef.current = true;
     authCheckIdRef.current += 1;
     setActiveEmployee(null);
     setEmployeeIdInput('');
@@ -288,7 +329,6 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
   if (!activeEmployee) {
     return (
       <div className="space-y-6 max-w-4xl mx-auto">
-        {/* Official DA-BFAR Internal Portal Banner */}
         <div className="bg-sky-50 border-l-4 border-[#024794] p-5 sm:p-6 rounded-r-xl shadow-xs space-y-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 bg-[#024794] text-white text-[10px] font-bold px-2.5 py-0.5 rounded uppercase tracking-wide">
@@ -308,12 +348,11 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
           <p className="text-xs text-slate-600 leading-relaxed max-w-2xl">
             Strictly restricted to authorized personnel of the{' '}
             <strong>Bureau of Fisheries and Aquatic Resources (DA-BFAR)</strong>. Uses lightweight
-            ID verification and <strong>@bfar.da.gov.ph</strong> authentication to conserve
-            Firestore storage and writes.
+            ID verification and <strong>@bfar.da.gov.ph</strong> or authorized Gmail authentication
+            to conserve Firestore storage and writes.
           </p>
         </div>
 
-        {/* Verification Card */}
         <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
           <div className="p-5 sm:p-6 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
@@ -331,7 +370,7 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
                   <strong className="text-slate-800">CASUAL...</strong>,{' '}
                   <strong className="text-slate-800">PAKYAW...</strong>,{' '}
                   <strong className="text-slate-800">C-...</strong>, or Permanent ID) or verify with{' '}
-                  <strong className="text-[#024794]">@bfar.da.gov.ph</strong>.
+                  <strong className="text-[#024794]">@bfar.da.gov.ph</strong> or authorized Gmail.
                 </p>
               </div>
             </div>
@@ -434,7 +473,6 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
 
   return (
     <div className="space-y-6">
-      {/* Verified Session Bar */}
       <div className="bg-slate-900 text-white rounded-xl p-4 shadow-xs border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-400 flex items-center justify-center shrink-0">
@@ -469,7 +507,6 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
         </button>
       </div>
 
-      {/* Official Personnel Service Profile */}
       <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
         <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
           <h3 className="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -598,7 +635,6 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
         </div>
       </div>
 
-      {/* My Promotional Submissions */}
       <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
         <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -673,7 +709,6 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
         </div>
       </div>
 
-      {/* Available Promotional Plantilla Items */}
       <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
         <div className="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>

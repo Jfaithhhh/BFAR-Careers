@@ -55,6 +55,36 @@ interface AdminPortalProps {
   onDeleteJob?: (jobId: string) => void;
   onAuthChange?: (authenticated: boolean) => void;
   onBackToFrontPage?: () => void;
+  isExternalAdminAuthenticated?: boolean;
+}
+
+const SEED_ADMIN_EMAILS = ['jaiciervo7@gmail.com'];
+
+async function verifyAuthorizedAdminEmail(email?: string | null): Promise<{
+  authorized: boolean;
+  role?: AdminRole;
+}> {
+  const normalized = (email || '').trim().toLowerCase();
+  if (!normalized) return { authorized: false };
+
+  if (SEED_ADMIN_EMAILS.includes(normalized)) {
+    return { authorized: true, role: 'HR_Specialist' };
+  }
+
+  try {
+    const q = query(collection(db, 'authorized_staff'), where('email', '==', normalized));
+    const snap = await getDocs(q);
+    if (!snap.empty) {
+      const data = snap.docs[0].data() as { role?: AdminRole; active?: boolean };
+      if (data.active !== false) {
+        return { authorized: true, role: data.role };
+      }
+    }
+  } catch {
+    return { authorized: false };
+  }
+
+  return { authorized: false };
 }
 
 const getRoleLabel = (role: AdminRole) => {
@@ -133,19 +163,25 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   onDeleteJob,
   onAuthChange,
   onBackToFrontPage,
+  isExternalAdminAuthenticated = false,
 }) => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(Boolean(isExternalAdminAuthenticated));
   const [signInMethod, setSignInMethod] = useState<'credentials' | 'google'>('credentials');
   const [verifiedRole, setVerifiedRole] = useState<AdminRole>('HR_Specialist');
-  const [loginUsername, setLoginUsername] = useState('');
+  const [loginUsername, setLoginUsername] = useState(() =>
+    auth.currentUser ? auth.currentUser.displayName || auth.currentUser.email || '' : ''
+  );
   const [loginPassword, setLoginPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false);
 
   useEffect(() => {
-    onAuthChange?.(isAuthenticated);
-  }, [isAuthenticated, onAuthChange]);
+    setIsAuthenticated(Boolean(isExternalAdminAuthenticated));
+    if (isExternalAdminAuthenticated && !loginUsername && auth.currentUser) {
+      setLoginUsername(auth.currentUser.displayName || auth.currentUser.email || '');
+    }
+  }, [isExternalAdminAuthenticated, loginUsername]);
 
   const [adminTab, setAdminTab] = useState<'applicants' | 'plantilla' | 'matrix'>('applicants');
 
@@ -162,6 +198,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [finalBoardDecision, setFinalBoardDecision] =
     useState<ApplicationRecord['finalBoardDecision']>(undefined);
   const [isUpdating, setIsUpdating] = useState(false);
+  const [dossierError, setDossierError] = useState<string | null>(null);
 
   const [syncStatus, setSyncStatus] = useState<VacancySyncStatus | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -229,6 +266,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   });
 
   const handleOpenDossier = (app: ApplicationRecord) => {
+    setDossierError(null);
     setSelectedApp(app);
     setNewStatus(app.status);
     setAdminRemarks(app.adminRemarks || '');
@@ -239,6 +277,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const handleSaveStatus = async () => {
     if (!selectedApp) return;
     setIsUpdating(true);
+    setDossierError(null);
 
     const updates: Partial<ApplicationRecord> = {
       status: newStatus,
@@ -249,28 +288,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
     try {
       await updateApplicationInFirestore(selectedApp.id, updates);
-      let nextRecord: ApplicationRecord = { ...selectedApp, ...updates };
-
-      try {
-        const res = await fetch(`/api/applications/${selectedApp.id}`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(updates),
-        });
-        if (res.ok) {
-          const json = await res.json();
-          if (json?.success && json?.data) {
-            nextRecord = { ...nextRecord, ...json.data };
-          }
-        }
-      } catch {
-        // Optional API route on static hosting; Firestore update already succeeded
-      }
-
+      const nextRecord: ApplicationRecord = { ...selectedApp, ...updates };
       onUpdateApplication(selectedApp.id, nextRecord);
       setSelectedApp(nextRecord);
-    } catch (err) {
+    } catch (err: any) {
       console.error('Failed to save HRMPSB evaluation:', err);
+      setDossierError(err?.message || 'Nabigong i-save ang HRMPSB evaluation sa Firestore.');
     } finally {
       setIsUpdating(false);
     }
@@ -281,57 +304,35 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     setSyncFeedback(null);
 
     try {
-      const res = await fetch('/api/vacancies/sync', { method: 'POST' });
-      if (res.ok) {
-        const json = await res.json();
-        if (json?.success) {
-          setSyncStatus(json.data);
-          if (json.vacancies && Array.isArray(json.vacancies)) {
-            json.vacancies.forEach((v: PlantillaJob) => {
-              onUpdateJob(v.id, v);
-            });
-          }
-          setSyncFeedback({
-            type: 'success',
-            message: `Synchronized with official BFAR announcements. Total: ${json.data.totalVacancies} (${json.data.activeVacancies} Active, ${json.data.expiredVacancies} Expired).`,
-          });
-          return;
-        }
-      }
-      throw new Error('Backend sync route unavailable');
+      const latestVacancies = await getJobVacanciesFromFirestore();
+      const nowIso = new Date().toISOString();
+      const openCount = latestVacancies.filter((j) => j.status === 'Open').length;
+      const closedCount = latestVacancies.filter((j) => j.status !== 'Open').length;
+
+      setSyncStatus({
+        status: 'idle',
+        lastSuccessfulSync: nowIso,
+        totalVacancies: latestVacancies.length,
+        activeVacancies: openCount,
+        expiredVacancies: closedCount,
+        auditLogs: [
+          {
+            timestamp: nowIso,
+            action: 'FIRESTORE_REGISTRY_REFRESH',
+            details: `Refreshed ${latestVacancies.length} plantilla items from Firestore (${openCount} Open, ${closedCount} Closed).`,
+          },
+        ],
+      } as VacancySyncStatus);
+
+      setSyncFeedback({
+        type: 'success',
+        message: `Refreshed ${latestVacancies.length} plantilla vacancies from Firestore (${openCount} Active, ${closedCount} Closed).`,
+      });
     } catch {
-      try {
-        const latestVacancies = await getJobVacanciesFromFirestore();
-        latestVacancies.forEach((v) => onUpdateJob(v.id, v));
-        const nowIso = new Date().toISOString();
-        const openCount = latestVacancies.filter((j) => j.status === 'Open').length;
-        const closedCount = latestVacancies.filter((j) => j.status !== 'Open').length;
-
-        setSyncStatus({
-          status: 'idle',
-          lastSuccessfulSync: nowIso,
-          totalVacancies: latestVacancies.length,
-          activeVacancies: openCount,
-          expiredVacancies: closedCount,
-          auditLogs: [
-            {
-              timestamp: nowIso,
-              action: 'FIRESTORE_REGISTRY_REFRESH',
-              details: `Refreshed ${latestVacancies.length} plantilla items from Firestore (${openCount} Open, ${closedCount} Closed).`,
-            },
-          ],
-        } as VacancySyncStatus);
-
-        setSyncFeedback({
-          type: 'success',
-          message: `Refreshed ${latestVacancies.length} plantilla vacancies from Firestore (${openCount} Active, ${closedCount} Closed).`,
-        });
-      } catch {
-        setSyncFeedback({
-          type: 'error',
-          message: 'Unable to refresh plantilla vacancies from Firestore.',
-        });
-      }
+      setSyncFeedback({
+        type: 'error',
+        message: 'Unable to refresh plantilla vacancies from Firestore.',
+      });
     } finally {
       setIsSyncing(false);
     }
@@ -351,16 +352,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     try {
       await saveJobVacancyToFirestore(updatedJob);
       onUpdateJob(job.id, updatedJob);
-
-      try {
-        await fetch(`/api/vacancies/${job.id}/status`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: nextStatus }),
-        });
-      } catch {
-        // Optional API endpoint; Firestore is primary source of truth
-      }
 
       setSyncFeedback({
         type: 'success',
@@ -571,40 +562,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         setIsGoogleSigningIn(true);
         setLoginError(null);
         const user = await signInWithGoogle();
-        const normalizedEmail = (user.email || '').toLowerCase();
+        const normalizedEmail = (user.email || '').trim().toLowerCase();
+        const verification = await verifyAuthorizedAdminEmail(normalizedEmail);
 
-        let isAuthorized =
-          normalizedEmail === 'jaiciervo7@gmail.com' ||
-          normalizedEmail.endsWith('@bfar.da.gov.ph');
-
-        if (!isAuthorized && normalizedEmail) {
-          const staffQuery = query(
-            collection(db, 'authorized_staff'),
-            where('email', '==', normalizedEmail)
-          );
-          const staffSnap = await getDocs(staffQuery);
-          if (!staffSnap.empty) {
-            const staffDoc = staffSnap.docs[0].data() as {
-              role?: AdminRole;
-              active?: boolean;
-            };
-            if (staffDoc.active !== false) {
-              isAuthorized = true;
-              if (
-                staffDoc.role === 'HR_Specialist' ||
-                staffDoc.role === 'HR_Supervisor' ||
-                staffDoc.role === 'HR_Chief'
-              ) {
-                setVerifiedRole(staffDoc.role);
-              }
-            }
+        if (verification.authorized) {
+          if (
+            verification.role === 'HR_Specialist' ||
+            verification.role === 'HR_Supervisor' ||
+            verification.role === 'HR_Chief'
+          ) {
+            setVerifiedRole(verification.role);
           }
-        }
-
-        if (isAuthorized) {
           setLoginUsername(user.displayName || user.email || normalizedEmail);
           setLoginPassword('');
           setIsAuthenticated(true);
+          onAuthChange?.(true);
           setLoginError(null);
         } else {
           setLoginError(
@@ -630,7 +602,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         return;
       }
       if (!passkey) {
-        setLoginError('Please enter your authorized HRMIS security passkey.');
+        setLoginError('Please enter your authorized security passkey or password.');
         return;
       }
 
@@ -639,71 +611,24 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
         if (rawIdentifier.includes('@')) {
           const normalizedEmail = rawIdentifier.toLowerCase();
-          const staffQuery = query(
-            collection(db, 'authorized_staff'),
-            where('email', '==', normalizedEmail)
-          );
-          const staffQuerySnap = await getDocs(staffQuery);
-
-          let matchedStaff: {
-            employeeId?: string;
-            fullName?: string;
-            role?: AdminRole;
-            passkey?: string;
-            active?: boolean;
-          } | null = null;
-
-          if (!staffQuerySnap.empty) {
-            matchedStaff = staffQuerySnap.docs[0].data() as {
-              employeeId?: string;
-              fullName?: string;
-              role?: AdminRole;
-              passkey?: string;
-              active?: boolean;
-            };
-          } else {
-            const directStaffSnap = await getDoc(doc(db, 'authorized_staff', normalizedEmail));
-            if (directStaffSnap.exists()) {
-              matchedStaff = directStaffSnap.data() as {
-                employeeId?: string;
-                fullName?: string;
-                role?: AdminRole;
-                passkey?: string;
-                active?: boolean;
-              };
-            }
-          }
-
-          if (matchedStaff) {
-            if (matchedStaff.active === false) {
-              setLoginError('This Employee ID or Gmail is inactive or suspended. Contact HR Admin.');
-              return;
-            }
-            if (matchedStaff.passkey && matchedStaff.passkey !== passkey) {
-              setLoginError('Invalid Employee ID, Gmail, or security passkey.');
-              return;
-            }
-            if (
-              matchedStaff.role === 'HR_Specialist' ||
-              matchedStaff.role === 'HR_Supervisor' ||
-              matchedStaff.role === 'HR_Chief'
-            ) {
-              setVerifiedRole(matchedStaff.role);
-            }
-            setLoginUsername(
-              matchedStaff.fullName
-                ? `${normalizedEmail} — ${matchedStaff.fullName}`
-                : normalizedEmail
-            );
-            setLoginPassword('');
-            setIsAuthenticated(true);
+          const verification = await verifyAuthorizedAdminEmail(normalizedEmail);
+          if (!verification.authorized) {
+            setLoginError('Account is not authorized for HR Admin access.');
             return;
           }
 
           const cred = await signInWithEmailAndPassword(auth, normalizedEmail, passkey);
+          if (
+            verification.role === 'HR_Specialist' ||
+            verification.role === 'HR_Supervisor' ||
+            verification.role === 'HR_Chief'
+          ) {
+            setVerifiedRole(verification.role);
+          }
           setLoginUsername(cred.user.displayName || cred.user.email || normalizedEmail);
           setLoginPassword('');
           setIsAuthenticated(true);
+          onAuthChange?.(true);
           return;
         }
 
@@ -718,9 +643,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
         const staffData = staffSnap.data() as {
           employeeId?: string;
+          email?: string;
           fullName?: string;
           role?: AdminRole;
-          passkey?: string;
           active?: boolean;
         };
 
@@ -729,10 +654,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           return;
         }
 
-        if (!staffData.passkey || staffData.passkey !== passkey) {
-          setLoginError('Invalid Employee ID or security passkey.');
+        if (!staffData.email) {
+          setLoginError('No linked email found for this Employee ID. Contact HR Admin.');
           return;
         }
+
+        const cred = await signInWithEmailAndPassword(
+          auth,
+          staffData.email.trim().toLowerCase(),
+          passkey
+        );
 
         if (
           staffData.role === 'HR_Specialist' ||
@@ -742,13 +673,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           setVerifiedRole(staffData.role);
         }
 
-        setLoginUsername(staffData.fullName ? `${empId} — ${staffData.fullName}` : empId);
+        setLoginUsername(
+          staffData.fullName
+            ? `${empId} — ${staffData.fullName}`
+            : cred.user.email || empId
+        );
         setLoginPassword('');
         setIsAuthenticated(true);
+        onAuthChange?.(true);
       } catch (err) {
-        console.error('Firestore / Auth credential verification error:', err);
+        console.error('Admin credential verification error:', err);
         setLoginError(
-          'Invalid Employee ID, Gmail, or security passkey. Check account or Firestore rules.'
+          'Invalid credentials or unauthorized HR Admin account. Please verify your sign-in details.'
         );
       }
     };
@@ -902,31 +838,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     DA-BFAR Google Workspace / HR Admin SSO
                   </span>
                   <p className="text-[11px] text-slate-600 leading-relaxed">
-                    Use your official <strong className="text-slate-900">@bfar.da.gov.ph</strong>{' '}
-                    email or pre-registered HR Admin Google account for single sign-on access.
+                    Use your authorized HR Admin Google account for single sign-on access.
                   </p>
                 </div>
 
                 {renderGmailButton()}
-
-                {auth.currentUser &&
-                  (auth.currentUser.email === 'jaiciervo7@gmail.com' ||
-                    auth.currentUser.email?.endsWith('@bfar.da.gov.ph')) && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setLoginUsername(
-                          auth.currentUser?.displayName || auth.currentUser?.email || 'Admin'
-                        );
-                        setVerifiedRole('HR_Specialist');
-                        setIsAuthenticated(true);
-                      }}
-                      className="w-full bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white border border-emerald-200 py-2 px-3 rounded-xs font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <UserCheck className="w-4 h-4" />
-                      <span>Enter as {auth.currentUser.email}</span>
-                    </button>
-                  )}
               </div>
             ) : (
               <form onSubmit={handleDoLogin} className="space-y-3.5 text-xs">
@@ -970,7 +886,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         required
                         value={loginPassword}
                         onChange={(e) => setLoginPassword(e.target.value)}
-                        placeholder="Enter secure passkey"
+                        placeholder="Enter password or passkey"
                         className="w-full bg-slate-50 border border-slate-300 rounded-xs px-3 py-2 pr-9 text-xs font-mono text-slate-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#003366] focus:border-[#003366]"
                       />
                       <button
@@ -1058,13 +974,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <div className="flex items-center gap-3">
           <span className="text-[11px] text-sky-100 hidden md:inline">
             Logged in as:{' '}
-            <strong className="text-white">{loginUsername || 'Authorized Officer'}</strong>
+            <strong className="text-white">
+              {loginUsername ||
+                auth.currentUser?.displayName ||
+                auth.currentUser?.email ||
+                'Authorized Officer'}
+            </strong>
           </span>
           <button
             type="button"
             onClick={() => {
               setIsAuthenticated(false);
               setLoginPassword('');
+              onAuthChange?.(false);
             }}
             className="bg-white/10 hover:bg-white/20 text-white border border-amber-400/50 px-3 py-1.5 rounded-xs text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
           >
@@ -1862,6 +1784,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             </div>
 
             <div className="p-6 overflow-y-auto space-y-6 text-xs text-slate-600">
+              {dossierError && (
+                <div className="bg-rose-50 border border-rose-200 text-rose-800 text-xs p-3 rounded-xs flex items-center gap-2 font-semibold">
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span>{dossierError}</span>
+                </div>
+              )}
+
               <div className="bg-sky-50 border border-blue-200 p-4 rounded-md space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
+import { collection, getDocs, query, where } from 'firebase/firestore';
 import { Header } from './components/Header';
 import { PortalAccessGateway } from './components/PortalAccessGateway';
 import { PortalSignInGate } from './PortalSignInGate';
@@ -21,12 +22,39 @@ import {
   canViewApplicationRecord,
   isVacancyVisibleForRole,
 } from './lib/portalSession';
-import { auth, signOutUser } from './lib/firebase';
+import { auth, db, signOutUser } from './lib/firebase';
 import { getPortalUserProfile } from './lib/portalAuthService';
 import {
   subscribeToApplications,
   subscribeToJobVacancies,
 } from './lib/firestoreService';
+
+const SEED_ADMIN_EMAILS = ['jaiciervo7@gmail.com'];
+
+function isSeedAdminEmail(email?: string | null): boolean {
+  const normalized = (email || '').trim().toLowerCase();
+  if (!normalized) return false;
+  return SEED_ADMIN_EMAILS.includes(normalized);
+}
+
+async function isAuthorizedHrAdminEmail(email?: string | null): Promise<boolean> {
+  const normalized = (email || '').trim().toLowerCase();
+  if (!normalized) return false;
+  if (isSeedAdminEmail(normalized)) {
+    return true;
+  }
+  try {
+    const q = query(collection(db, 'authorized_staff'), where('email', '==', normalized));
+    const snap = await getDocs(q);
+    if (!snap.empty) {
+      const staffDoc = snap.docs[0].data() as { active?: boolean };
+      return staffDoc.active !== false;
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<'jobs' | 'apply' | 'internal' | 'track' | 'admin'>('jobs');
@@ -43,12 +71,22 @@ export default function App() {
   const [activeTrackingCode, setActiveTrackingCode] = useState<string>('');
   const [isLoadingJobs, setIsLoadingJobs] = useState(true);
 
-  const effectiveRole: ActivePortalPov | null = isAdminAuthenticated
-    ? 'hr_admin'
-    : portalUser?.role || portalRole;
+  const isLoggedInAdminSession = Boolean(isAdminAuthenticated);
 
-  const isExternalApplicantSession = !isAdminAuthenticated && effectiveRole === 'external_applicant';
-  const isAdminView = !isExternalApplicantSession && activeTab === 'admin';
+  const effectiveRole: ActivePortalPov | null =
+    isLoggedInAdminSession && activeTab === 'admin'
+      ? 'hr_admin'
+      : (portalUser?.role as ActivePortalPov | undefined) ||
+        (portalRole as ActivePortalPov | null) ||
+        (isLoggedInAdminSession ? 'bfar_employee' : null);
+
+  const isExternalApplicantSession =
+    !isLoggedInAdminSession && effectiveRole === 'external_applicant';
+
+  const isAdminView =
+    !isExternalApplicantSession && isLoggedInAdminSession && activeTab === 'admin';
+
+  const activeUserEmail = portalUser?.email || firebaseAuthUser?.email || '';
 
   useEffect(() => {
     if (isExternalApplicantSession && activeTab !== 'jobs' && activeTab !== 'apply') {
@@ -57,48 +95,78 @@ export default function App() {
   }, [isExternalApplicantSession, activeTab]);
 
   useEffect(() => {
-    if (activeTab !== 'admin') {
-      setIsAdminAuthenticated(false);
+    if (!isLoggedInAdminSession && activeTab === 'admin') {
+      setActiveTab('jobs');
     }
-  }, [activeTab]);
+  }, [isLoggedInAdminSession, activeTab]);
 
   useEffect(() => {
+    let isMounted = true;
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (!isMounted) return;
       setFirebaseAuthUser(firebaseUser);
 
       if (!firebaseUser) {
         setPortalUser(null);
         setPortalRole(null);
+        setIsAdminAuthenticated(false);
         setApplications([]);
         setIsCheckingPortalAuth(false);
         return;
       }
 
+      setIsCheckingPortalAuth(true);
       try {
-        const profile = await getPortalUserProfile(firebaseUser.uid);
-        const isVerified = Boolean(profile?.emailVerified || firebaseUser.emailVerified);
-        if (profile && isVerified) {
-          const verifiedProfile: PortalUserProfile = { ...profile, emailVerified: true };
-          setPortalUser(verifiedProfile);
-          setPortalRole(verifiedProfile.role);
+        const [authorizedByEmail, profile] = await Promise.all([
+          isAuthorizedHrAdminEmail(firebaseUser.email),
+          getPortalUserProfile(firebaseUser.uid),
+        ]);
+
+        if (!isMounted) return;
+
+        const isHrAdmin =
+          Boolean(authorizedByEmail) || (profile?.role as string) === 'hr_admin';
+
+        setIsAdminAuthenticated(isHrAdmin);
+
+        if (profile && (profile.role as string) !== 'hr_admin') {
+          const isVerified = Boolean(profile.emailVerified || firebaseUser.emailVerified);
+          if (isVerified) {
+            const verifiedProfile: PortalUserProfile = {
+              ...profile,
+              email: profile.email || firebaseUser.email || '',
+              emailVerified: true,
+            };
+            setPortalUser(verifiedProfile);
+            setPortalRole(verifiedProfile.role);
+          } else {
+            setPortalUser(null);
+            setPortalRole(null);
+          }
         } else {
           setPortalUser(null);
           setPortalRole(null);
         }
       } catch {
+        if (!isMounted) return;
         setPortalUser(null);
         setPortalRole(null);
+        setIsAdminAuthenticated(false);
       } finally {
-        setIsCheckingPortalAuth(false);
+        if (isMounted) {
+          setIsCheckingPortalAuth(false);
+        }
       }
     });
 
-    return () => unsubscribe();
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
-    setIsLoadingJobs(true);
-
     const unsubVacancies = subscribeToJobVacancies((firestoreJobs) => {
       setJobs(firestoreJobs || []);
       setIsLoadingJobs(false);
@@ -110,7 +178,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    // Huwag tumawag sa `applications` listener hangga't walang authenticated Firebase Auth user
     if (!firebaseAuthUser) {
       setApplications([]);
       return;
@@ -126,16 +193,22 @@ export default function App() {
   }, [firebaseAuthUser]);
 
   const handleReturnToFrontPage = () => {
-    setIsAdminAuthenticated(false);
-    setPortalUser(null);
-    setPortalRole(null);
     setSelectedInternalProfile(undefined);
+    setSelectedGateOption('bfar_employee');
     setActiveTab('jobs');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleGateAuthenticatedUser = (profile: PortalUserProfile) => {
-    setIsAdminAuthenticated(false);
+    if ((profile.role as string) === 'hr_admin') {
+      setIsAdminAuthenticated(true);
+      setSelectedGateOption('hr_admin');
+      setActiveTab('admin');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    setSelectedGateOption(profile.role as ActivePortalPov);
     setPortalUser(profile);
     setPortalRole(profile.role);
     setActiveTab('jobs');
@@ -143,19 +216,30 @@ export default function App() {
   };
 
   const handlePortalUserChange = (user: PortalUserProfile | null) => {
-    setPortalUser(user);
-    setPortalRole(user?.role || null);
-    if (user) {
-      setIsAdminAuthenticated(false);
-      setActiveTab('jobs');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!user) {
+      setPortalUser(null);
+      setPortalRole(null);
+      return;
     }
+
+    if ((user.role as string) === 'hr_admin') {
+      setIsAdminAuthenticated(true);
+      setSelectedGateOption('hr_admin');
+      setActiveTab('admin');
+    } else {
+      setSelectedGateOption(user.role as ActivePortalPov);
+      setPortalUser(user);
+      setPortalRole(user.role);
+      setActiveTab('jobs');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handlePortalSignOut = async () => {
     setIsAdminAuthenticated(false);
     setPortalUser(null);
     setPortalRole(null);
+    setSelectedGateOption('bfar_employee');
     setApplications([]);
     setSelectedInternalProfile(undefined);
     setActiveTab('jobs');
@@ -219,16 +303,11 @@ export default function App() {
   };
 
   const visibleJobs = jobs.filter((job) =>
-    isVacancyVisibleForRole(job, effectiveRole, isAdminAuthenticated)
+    isVacancyVisibleForRole(job, effectiveRole, isAdminView)
   );
 
   const visibleApplications = applications.filter((app) =>
-    canViewApplicationRecord(
-      app,
-      effectiveRole,
-      portalUser?.email || auth.currentUser?.email,
-      isAdminAuthenticated
-    )
+    canViewApplicationRecord(app, effectiveRole, activeUserEmail, isAdminView)
   );
 
   const pendingCount = visibleApplications.filter(
@@ -237,20 +316,40 @@ export default function App() {
 
   const internalCount = visibleApplications.filter((a) => a.applicantType === 'internal').length;
 
-  const showFrontPageGate = !isAdminView && !portalUser && !portalRole;
+  const showFrontPageGate =
+    !isCheckingPortalAuth &&
+    !isAdminView &&
+    !isLoggedInAdminSession &&
+    !portalUser &&
+    !portalRole &&
+    !firebaseAuthUser;
+
   const hideHeaderNav = showFrontPageGate || isAdminView;
 
   const headerActiveTab: 'jobs' | 'apply' | 'internal' | 'track' | 'admin' =
     isExternalApplicantSession && activeTab !== 'jobs' && activeTab !== 'apply'
       ? 'jobs'
+      : isLoggedInAdminSession && activeTab === 'admin'
+      ? 'admin'
+      : activeTab === 'admin'
+      ? 'jobs'
       : activeTab;
 
-  const openInlineHrAdminTab = () => {
-    setIsAdminAuthenticated(false);
-    setPortalUser(null);
-    setPortalRole(null);
-    setActiveTab('jobs');
+  const handleDirectAdminLoginSuccess = () => {
+    setIsAdminAuthenticated(true);
     setSelectedGateOption('hr_admin');
+    setActiveTab('admin');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openInlineHrAdminTab = () => {
+    if (isLoggedInAdminSession) {
+      setSelectedGateOption('hr_admin');
+      setActiveTab('admin');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setActiveTab('jobs');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -268,21 +367,24 @@ export default function App() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
           }
-          setIsAdminAuthenticated(false);
           setActiveTab(tab);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         pendingCount={pendingCount}
         openCount={visibleJobs.filter((j) => j.status === 'Open').length}
         internalCount={internalCount}
-        isAdminAuthenticated={isAdminAuthenticated}
+        isAdminAuthenticated={isLoggedInAdminSession}
         onAdminAuthChange={(authenticated) => {
           if (authenticated) {
-            openInlineHrAdminTab();
+            handleDirectAdminLoginSuccess();
             return;
           }
           setIsAdminAuthenticated(false);
+          if (activeTab === 'admin') {
+            setActiveTab('jobs');
+          }
         }}
+        onDirectAdminLoginSuccess={handleDirectAdminLoginSuccess}
         hideNavTabs={hideHeaderNav}
         isExternalApplicantSession={isExternalApplicantSession}
       />
@@ -300,10 +402,12 @@ export default function App() {
             onAddJob={handleAddJob}
             onUpdateJob={handleUpdateJob}
             onDeleteJob={handleDeleteJob}
+            isExternalAdminAuthenticated={isLoggedInAdminSession}
             onAuthChange={(authenticated) => {
               if (authenticated) {
-                setPortalUser(null);
-                setPortalRole(null);
+                setActiveTab('admin');
+              } else {
+                setActiveTab('jobs');
               }
               setIsAdminAuthenticated(authenticated);
             }}
@@ -314,13 +418,7 @@ export default function App() {
             selectedOption={selectedGateOption}
             onSelectOption={setSelectedGateOption}
             onAuthenticatedUser={handleGateAuthenticatedUser}
-            onProceedToHrPortal={() => {
-              setPortalUser(null);
-              setPortalRole(null);
-              setIsAdminAuthenticated(true);
-              setActiveTab('admin');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onProceedToHrPortal={handleDirectAdminLoginSuccess}
           />
         ) : isExternalApplicantSession ? (
           <>
@@ -352,7 +450,7 @@ export default function App() {
                   selectedJobId={selectedJobIdForApply}
                   initialInternalProfile={undefined}
                   isExternalApplicant={true}
-                  applicantEmail={portalUser?.email || ''}
+                  applicantEmail={activeUserEmail}
                   onApplicationSubmitted={handleApplicationSubmitted}
                   onNavigateToTrack={() => setActiveTab('jobs')}
                 />
@@ -403,7 +501,7 @@ export default function App() {
                 selectedJobId={selectedJobIdForApply}
                 initialInternalProfile={selectedInternalProfile}
                 isExternalApplicant={false}
-                applicantEmail={portalUser?.email || ''}
+                applicantEmail={activeUserEmail}
                 onApplicationSubmitted={handleApplicationSubmitted}
                 onNavigateToTrack={handleNavigateToTrack}
               />

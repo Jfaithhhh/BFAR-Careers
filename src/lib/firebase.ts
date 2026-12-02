@@ -3,50 +3,67 @@ import { getFirestore, doc, getDocFromServer } from 'firebase/firestore';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, User } from 'firebase/auth';
 import firebaseConfigData from '../../firebase-applet-config.json';
 
+interface FirebaseConfigWithOptionalDb {
+  apiKey: string;
+  authDomain: string;
+  projectId: string;
+  storageBucket: string;
+  messagingSenderId: string;
+  appId: string;
+  firestoreDatabaseId?: string;
+}
+
+const configData = firebaseConfigData as FirebaseConfigWithOptionalDb;
+
 const firebaseConfig = {
-  apiKey: firebaseConfigData.apiKey,
-  authDomain: firebaseConfigData.authDomain,
-  projectId: firebaseConfigData.projectId,
-  storageBucket: firebaseConfigData.storageBucket,
-  messagingSenderId: firebaseConfigData.messagingSenderId,
-  appId: firebaseConfigData.appId,
+  apiKey: configData.apiKey,
+  authDomain: configData.authDomain,
+  projectId: configData.projectId,
+  storageBucket: configData.storageBucket,
+  messagingSenderId: configData.messagingSenderId,
+  appId: configData.appId,
 };
 
 // Initialize Firebase App singleton
 const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
 
-// Initialize Firestore using the default database instance
-export const db = getFirestore(app);
+// Initialize Firestore (uses named database if present in config, otherwise default)
+export const db = configData.firestoreDatabaseId
+  ? getFirestore(app, configData.firestoreDatabaseId)
+  : getFirestore(app);
+
 export const auth = getAuth(app);
+
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 export async function signInWithGoogle(): Promise<User> {
   const result = await signInWithPopup(auth, googleProvider);
   return result.user;
-
 }
 
 export async function signOutUser(): Promise<void> {
   await signOut(auth);
 }
 
-// Connection validation test per Firebase guidelines
+// Connection validation test against Firestore server
 export async function testFirestoreConnection(): Promise<boolean> {
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
     return true;
-  } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.warn('Firestore connection: Client is offline or disconnected.');
+  } catch (error: unknown) {
+    const err = error as { code?: string; message?: string };
+    // Document not existing on server still confirms server reachability
+    if (err?.code === 'not-found') {
+      return true;
     }
-    // Document test/connection doesn't need to exist for connection to be valid
-    return true;
+    if (err?.code === 'unavailable' || err?.message?.includes('offline')) {
+      console.warn('Firestore connection: Client is offline or server is unreachable.');
+      return false;
+    }
+    return false;
   }
 }
-
-// Run connection check on app load
-testFirestoreConnection().catch((err) => console.log('Firestore connection checked:', err));
 
 export enum OperationType {
   CREATE = 'create',
@@ -75,7 +92,11 @@ export interface FirestoreErrorInfo {
 }
 
 // Firestore error handler helper with context
-export function handleFirestoreError(error: unknown, operation: string, path: string | null = null): string {
+export function handleFirestoreError(
+  error: unknown,
+  operation: string,
+  path: string | null = null
+): string {
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
     authInfo: {
@@ -84,10 +105,11 @@ export function handleFirestoreError(error: unknown, operation: string, path: st
       emailVerified: auth.currentUser?.emailVerified,
       isAnonymous: auth.currentUser?.isAnonymous,
       tenantId: auth.currentUser?.tenantId,
-      providerInfo: auth.currentUser?.providerData?.map((p) => ({
-        providerId: p.providerId,
-        email: p.email,
-      })) || [],
+      providerInfo:
+        auth.currentUser?.providerData?.map((p) => ({
+          providerId: p.providerId,
+          email: p.email,
+        })) || [],
     },
     operationType: operation,
     path,

@@ -1,6 +1,7 @@
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  sendEmailVerification,
   GoogleAuthProvider,
   EmailAuthProvider,
   linkWithCredential,
@@ -23,7 +24,7 @@ export const BFAR_DOMAIN_ERROR =
   'Access restricted: Please use your official @bfar.da.gov.ph email address.';
 
 const OTP_STORAGE_PREFIX = 'bfar_otp_session:';
-const OTP_TTL_MS = 10 * 60 * 1000; // 10 minutes (matches Apps Script email notice)
+const OTP_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
 interface SessionOtpRecord {
   uid: string;
@@ -69,7 +70,7 @@ function clearSessionOtp(email: string): void {
 export function assertValidSessionOtp(
   email: string,
   enteredCode: string,
-  consume = true
+  consume = false
 ): void {
   const cleanEmail = email.trim().toLowerCase();
   const cleanCode = enteredCode.trim();
@@ -115,7 +116,7 @@ export async function getPortalUserProfile(uid: string): Promise<PortalUserProfi
 
 /**
  * Generates a 6-digit OTP (10-minute expiry), stores it ONLY in `sessionStorage`
- * (0 bytes in Firestore), and sends the email via Google Apps Script Web App.
+ * (0 bytes in Firestore), and sends the email via webhook if configured.
  */
 export async function sendExternalApplicantOtp(
   emailOrUid: string,
@@ -218,21 +219,26 @@ export async function registerBfarEmployee(params: {
   let otpPassed = false;
 
   if (requiresOtp) {
-    assertValidSessionOtp(cleanEmail, params.code || '', true);
+    assertValidSessionOtp(cleanEmail, params.code || '', false);
     otpPassed = true;
   }
 
   let authUser = auth.currentUser;
+  let isNewAccount = false;
 
   try {
     const cred = await createUserWithEmailAndPassword(auth, cleanEmail, params.password);
     authUser = cred.user;
+    isNewAccount = true;
   } catch (err: unknown) {
     const firebaseErr = err as { code?: string };
     if (firebaseErr?.code === 'auth/email-already-in-use') {
-      // Email already exists via Google Sign-In: verify ownership via Google popup and link password
       const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ login_hint: cleanEmail, prompt: 'select_account' });
+      provider.setCustomParameters({
+        ...(isOfficialBfar ? { hd: 'bfar.da.gov.ph' } : {}),
+        login_hint: cleanEmail,
+        prompt: 'select_account',
+      });
       const googleCred = await signInWithPopup(auth, provider);
       const signedEmail = (googleCred.user.email || '').trim().toLowerCase();
 
@@ -264,6 +270,14 @@ export async function registerBfarEmployee(params: {
 
   await updateProfile(authUser, { displayName: params.fullName.trim() });
 
+  if (isNewAccount && !otpPassed && !authUser.emailVerified) {
+    try {
+      await sendEmailVerification(authUser);
+    } catch {
+      // Non-blocking if email verification quota or network check is skipped
+    }
+  }
+
   if (cleanEmpId) {
     await setDoc(
       doc(db, 'usernames', cleanEmpId.toLowerCase()),
@@ -286,11 +300,16 @@ export async function registerBfarEmployee(params: {
     division: params.division.trim(),
     currentPosition: (params.currentPosition || 'BFAR Personnel').trim(),
     employmentStatus: params.employmentStatus || 'Permanent',
-    emailVerified: otpPassed || Boolean(authUser.emailVerified),
+    emailVerified: otpPassed || isOfficialBfar || Boolean(authUser.emailVerified),
     createdAt: new Date().toISOString(),
   };
 
   await setDoc(doc(db, 'users', authUser.uid), profile, { merge: true });
+
+  if (otpPassed) {
+    clearSessionOtp(cleanEmail);
+  }
+
   return profile;
 }
 
@@ -414,7 +433,7 @@ export async function registerExternalApplicant(params: {
 
   const hasInlineCode = Boolean(params.code && params.code.trim().length > 0);
   if (hasInlineCode) {
-    assertValidSessionOtp(cleanEmail, params.code!.trim(), true);
+    assertValidSessionOtp(cleanEmail, params.code!.trim(), false);
   }
 
   const available = await isUsernameAvailable(normalizedUsername);
@@ -443,6 +462,10 @@ export async function registerExternalApplicant(params: {
   };
 
   await setDoc(doc(db, 'users', cred.user.uid), profile);
+
+  if (hasInlineCode) {
+    clearSessionOtp(cleanEmail);
+  }
 
   let sentCode = params.code?.trim() || '';
   if (!hasInlineCode) {
@@ -502,7 +525,7 @@ export async function loginExternalApplicant(
     if (!usernameSnap.exists()) {
       throw new Error('Username not found. Please check your username or register an account.');
     }
-    resolvedEmail = usernameSnap.data().email;
+    resolvedEmail = String(usernameSnap.data().email || '').trim().toLowerCase();
   }
 
   const cred = await signInWithEmailAndPassword(auth, resolvedEmail, password);

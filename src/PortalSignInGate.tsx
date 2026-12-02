@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Building2,
   CheckCircle2,
@@ -11,6 +11,9 @@ import {
   UserCheck,
   UserPlus,
 } from 'lucide-react';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { collection, getDocs, query, where } from 'firebase/firestore';
+import { auth, db, signInWithGoogle } from './lib/firebase';
 import { PortalUserProfile } from './types';
 import { ActivePortalPov } from './lib/portalSession';
 import {
@@ -27,6 +30,7 @@ interface PortalSignInGateProps {
   onSelectOption: (option: ActivePortalPov) => void;
   onAuthenticatedUser: (profile: PortalUserProfile) => void;
   onProceedToHrPortal?: () => void;
+  onNavigateToFrontPage?: () => void;
 }
 
 type EmployeeEmailOption = 'bfar_email' | 'personal_gmail';
@@ -36,12 +40,14 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
   onSelectOption,
   onAuthenticatedUser,
   onProceedToHrPortal,
+  onNavigateToFrontPage,
 }) => {
   const [empMode, setEmpMode] = useState<'login' | 'register'>('login');
   const [empEmailOption, setEmpEmailOption] = useState<EmployeeEmailOption>('bfar_email');
   const [empFullName, setEmpFullName] = useState('');
   const [empDivision, setEmpDivision] = useState('');
   const [empIdOrEmail, setEmpIdOrEmail] = useState('');
+  const [empIdInput, setEmpIdInput] = useState('');
   const [empGmail, setEmpGmail] = useState('');
   const [empOtpCode, setEmpOtpCode] = useState('');
   const [empOtpSent, setEmpOtpSent] = useState(false);
@@ -70,10 +76,29 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
   const [adminPasskey, setAdminPasskey] = useState('');
   const [showAdminPasskey, setShowAdminPasskey] = useState(false);
 
+  const [currentUser, setCurrentUser] = useState<User | null>(auth.currentUser);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false);
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setCurrentUser(user);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (
+      selectedOption !== 'bfar_employee' &&
+      selectedOption !== 'external_applicant' &&
+      selectedOption !== 'hr_admin'
+    ) {
+      onSelectOption('bfar_employee');
+    }
+  }, [selectedOption, onSelectOption]);
 
   const resetMessages = () => {
     setErrorMessage(null);
@@ -104,6 +129,28 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
     }
 
     return { previewCode, deliveredViaEmail };
+  };
+
+  const checkIsAuthorizedAdmin = async (email?: string | null): Promise<boolean> => {
+    const normalized = (email || '').trim().toLowerCase();
+    if (!normalized) return false;
+    if (normalized === 'jaiciervo7@gmail.com' || normalized.endsWith('@bfar.da.gov.ph')) {
+      return true;
+    }
+    try {
+      const staffQuery = query(
+        collection(db, 'authorized_staff'),
+        where('email', '==', normalized)
+      );
+      const staffSnap = await getDocs(staffQuery);
+      if (!staffSnap.empty) {
+        const staffDoc = staffSnap.docs[0].data() as { active?: boolean };
+        return staffDoc.active !== false;
+      }
+    } catch {
+      return false;
+    }
+    return false;
   };
 
   const handleSendEmployeeOtp = async () => {
@@ -203,7 +250,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
         }
 
         if (empEmailOption === 'personal_gmail') {
-          const employeeIdInput = empIdOrEmail.trim().toUpperCase();
+          const employeeIdInput = empIdInput.trim().toUpperCase();
           if (!employeeIdInput || employeeIdInput === '1234' || employeeIdInput.length < 3) {
             throw new Error(
               'Access denied: Please enter a valid, official DA-BFAR Employee ID when registering with Gmail.'
@@ -404,6 +451,40 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
     }
   };
 
+  const completeAdminLoginRedirect = () => {
+    onSelectOption('bfar_employee');
+    if (onProceedToHrPortal) {
+      onProceedToHrPortal();
+      return;
+    }
+    onNavigateToFrontPage?.();
+  };
+
+  const handleAdminGoogleSignIn = async () => {
+    resetMessages();
+    setIsGoogleSigningIn(true);
+    try {
+      const user = await signInWithGoogle();
+      const isAuthorized = await checkIsAuthorizedAdmin(user.email);
+
+      if (!isAuthorized) {
+        throw new Error(
+          `Gmail account ${user.email} is not authorized for HR Admin / HRMPSB access.`
+        );
+      }
+
+      completeAdminLoginRedirect();
+    } catch (caughtError: unknown) {
+      setErrorMessage(
+        caughtError instanceof Error
+          ? caughtError.message
+          : 'Gmail sign-in was cancelled or failed.'
+      );
+    } finally {
+      setIsGoogleSigningIn(false);
+    }
+  };
+
   const handleHrAdminSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     resetMessages();
@@ -445,12 +526,15 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
       const profile = await loginBfarEmployee(targetEmail, adminPasskey);
       if (!profile.emailVerified) {
-        throw new Error(
-          'Access denied: Your account email is not yet verified.'
-        );
+        throw new Error('Access denied: Your account email is not yet verified.');
       }
 
-      onProceedToHrPortal?.();
+      const authorized = await checkIsAuthorizedAdmin(profile.email || targetEmail);
+      if (!authorized) {
+        throw new Error('Access denied: This account is not authorized for HR Admin / HRMPSB.');
+      }
+
+      completeAdminLoginRedirect();
     } catch (caughtError: unknown) {
       setErrorMessage(
         caughtError instanceof Error
@@ -461,6 +545,18 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
       setIsSubmitting(false);
     }
   };
+
+  const isHrAdminActive = selectedOption === 'hr_admin';
+  const currentEmailLower = (currentUser?.email || '').trim().toLowerCase();
+  const isAdminSessionActive = Boolean(
+    currentUser &&
+      (currentEmailLower === 'jaiciervo7@gmail.com' ||
+        currentEmailLower.endsWith('@bfar.da.gov.ph'))
+  );
+
+  if (isAdminSessionActive) {
+    return null;
+  }
 
   return (
     <section className="bg-white border border-[#DCE2E8] rounded-sm overflow-hidden mb-6">
@@ -473,78 +569,61 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
           className="text-xl sm:text-2xl font-bold tracking-wide uppercase text-white"
           style={{ fontFamily: "'Libre Baskerville', 'Cormorant Garamond', Georgia, serif" }}
         >
-          PORTAL SIGN-IN
+          {isHrAdminActive ? 'HR ADMIN (HRMPSB PORTAL)' : 'PORTAL SIGN-IN'}
         </h2>
         <p className="text-xs text-[#DCE2E8] mt-1">
-          Choose your role to enter with scoped permissions and isolated data access.
+          {isHrAdminActive
+            ? 'Restricted staff verification mode enabled via header toggle.'
+            : 'Choose your portal role below to sign in with scoped permissions.'}
         </p>
       </div>
 
       <div className="p-5 sm:p-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
-          <button
-            type="button"
-            onClick={() => {
-              resetMessages();
-              onSelectOption('bfar_employee');
-            }}
-            className={`text-left p-4 rounded-sm border transition-colors cursor-pointer ${
-              selectedOption === 'bfar_employee'
-                ? 'border-[#0F3557] bg-[#FBF7EC] border-t-2 border-t-[#0F3557]'
-                : 'border-[#DCE2E8] hover:border-[#0F3557]/50 bg-white'
-            }`}
-          >
-            <div className="flex items-center gap-2.5 mb-1">
-              <UserCheck className="w-4 h-4 text-[#0F3557]" />
-              <span className="text-sm font-bold text-[#0F172A]">1. BFAR Employee</span>
-            </div>
-            <p className="text-[11px] text-[#475569]">
-              1st Choice: @bfar.da.gov.ph &bull; 2nd Option: Personal Gmail
-            </p>
-          </button>
+        {!isHrAdminActive && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
+            <button
+              type="button"
+              onClick={() => {
+                resetMessages();
+                onSelectOption('bfar_employee');
+              }}
+              className={`text-left p-4 rounded-sm border transition-colors cursor-pointer ${
+                selectedOption === 'bfar_employee'
+                  ? 'border-[#0F3557] bg-[#FBF7EC] border-t-2 border-t-[#0F3557]'
+                  : 'border-[#DCE2E8] hover:border-[#0F3557]/50 bg-white'
+              }`}
+            >
+              <div className="flex items-center gap-2.5 mb-1">
+                <UserCheck className="w-4 h-4 text-[#0F3557]" />
+                <span className="text-sm font-bold text-[#0F172A]">1. BFAR Employee</span>
+              </div>
+              <p className="text-[11px] text-[#475569]">
+                1st Choice: @bfar.da.gov.ph &bull; 2nd Option: Personal Gmail
+              </p>
+            </button>
 
-          <button
-            type="button"
-            onClick={() => {
-              resetMessages();
-              onSelectOption('external_applicant');
-            }}
-            className={`text-left p-4 rounded-sm border transition-colors cursor-pointer ${
-              selectedOption === 'external_applicant'
-                ? 'border-[#0D4F3C] bg-[#EBF5F1] border-t-2 border-t-[#0D4F3C]'
-                : 'border-[#DCE2E8] hover:border-[#0D4F3C]/50 bg-white'
-            }`}
-          >
-            <div className="flex items-center gap-2.5 mb-1">
-              <Building2 className="w-4 h-4 text-[#0D4F3C]" />
-              <span className="text-sm font-bold text-[#0F172A]">2. External Applicant</span>
-            </div>
-            <p className="text-[11px] text-[#475569]">
-              Personal Gmail + 6-Digit OTP &bull; Public/External Openings
-            </p>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              resetMessages();
-              onSelectOption('hr_admin');
-            }}
-            className={`text-left p-4 rounded-sm border transition-colors cursor-pointer ${
-              selectedOption === 'hr_admin'
-                ? 'border-[#C69214] bg-[#FBF7EC] border-t-2 border-t-[#C69214]'
-                : 'border-[#DCE2E8] hover:border-[#C69214]/60 bg-white'
-            }`}
-          >
-            <div className="flex items-center gap-2.5 mb-1">
-              <ShieldCheck className="w-4 h-4 text-[#C69214]" />
-              <span className="text-sm font-bold text-[#0F172A]">3. HR Admin (HRMPSB Portal)</span>
-            </div>
-            <p className="text-[11px] text-[#475569]">
-              Restricted Staff Verification &amp; Selection Board
-            </p>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={() => {
+                resetMessages();
+                onSelectOption('external_applicant');
+              }}
+              className={`text-left p-4 rounded-sm border transition-colors cursor-pointer ${
+                selectedOption === 'external_applicant'
+                  ? 'border-[#0D4F3C] bg-[#EBF5F1] border-t-2 border-t-[#0D4F3C]'
+                  : 'border-[#DCE2E8] hover:border-[#0D4F3C]/50 bg-white'
+              }`}
+            >
+              <div className="flex items-center gap-2.5 mb-1">
+                <Building2 className="w-4 h-4 text-[#0D4F3C]" />
+                <span className="text-sm font-bold text-[#0F172A]">2. External Applicant</span>
+              </div>
+              <p className="text-[11px] text-[#475569]">
+                Personal Gmail + 6-Digit OTP &bull; Public/External Openings
+              </p>
+            </button>
+          </div>
+        )}
 
         {errorMessage && (
           <div className="mb-4 p-3 rounded-sm bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
@@ -720,8 +799,8 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                       type="text"
                       required
                       autoComplete="off"
-                      value={empIdOrEmail}
-                      onChange={(e) => setEmpIdOrEmail(e.target.value)}
+                      value={empIdInput}
+                      onChange={(e) => setEmpIdInput(e.target.value)}
                       placeholder="Enter official BFAR Employee ID"
                       className="w-full px-3 py-2 text-sm border border-[#DCE2E8] rounded-sm bg-white text-[#0F172A]"
                     />
@@ -1163,7 +1242,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
           </div>
         )}
 
-        {selectedOption === 'hr_admin' && (
+        {isHrAdminActive && !isAdminSessionActive && (
           <div className="border border-[#DCE2E8] rounded-sm p-5 bg-[#F6F7F9]/70">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-[#DCE2E8]">
               <div className="flex items-center gap-2.5">
@@ -1177,6 +1256,17 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                   </p>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={() => {
+                  resetMessages();
+                  onSelectOption('bfar_employee');
+                  onNavigateToFrontPage?.();
+                }}
+                className="px-3 py-1 rounded-sm border border-[#DCE2E8] bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] cursor-pointer"
+              >
+                Front Page
+              </button>
             </div>
 
             <form onSubmit={handleHrAdminSubmit} className="space-y-3.5">
@@ -1248,14 +1338,45 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                 </div>
               </div>
 
-              <div className="flex justify-end pt-1">
+              <div className="space-y-2 pt-1">
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || isGoogleSigningIn}
                   className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm bg-[#0F3557] hover:bg-[#071A2F] text-white text-xs font-bold disabled:opacity-60 cursor-pointer"
                 >
                   <ShieldCheck className="w-4 h-4 text-[#C69214]" />
                   {isSubmitting ? 'Verifying Role...' : 'Verify Role & Enter Dashboard'}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isSubmitting || isGoogleSigningIn}
+                  onClick={handleAdminGoogleSignIn}
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-sm bg-white hover:bg-[#F6F7F9] text-[#0F172A] border border-[#DCE2E8] text-xs font-bold disabled:opacity-60 cursor-pointer"
+                >
+                  <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                    <path
+                      fill="#4285F4"
+                      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                    />
+                  </svg>
+                  <span>
+                    {isGoogleSigningIn
+                      ? 'Signing in with Gmail...'
+                      : 'Sign in with Gmail (HR Admin)'}
+                  </span>
                 </button>
               </div>
 

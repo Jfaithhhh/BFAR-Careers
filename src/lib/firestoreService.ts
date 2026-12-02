@@ -35,19 +35,29 @@ export interface VerifiedBfarIdResult {
   label: string;
 }
 
-function stripUndefined<T extends Record<string, any>>(obj: T): Record<string, any> {
-  const cleaned: Record<string, any> = {};
-  for (const [key, value] of Object.entries(obj)) {
-    if (value === undefined) continue;
-    cleaned[key] = value;
+function sanitizePayloadDeep<T>(value: T): T {
+  if (Array.isArray(value)) {
+    return value
+      .filter((item) => item !== undefined)
+      .map((item) => sanitizePayloadDeep(item)) as unknown as T;
   }
-  return cleaned;
+
+  if (value !== null && typeof value === 'object') {
+    const cleaned: Record<string, any> = {};
+    for (const [k, v] of Object.entries(value as Record<string, any>)) {
+      if (v === undefined || k === 'monthlySalary') continue;
+      cleaned[k] = sanitizePayloadDeep(v);
+    }
+    return cleaned as T;
+  }
+
+  return value;
 }
 
 // Instant client-side DA-BFAR Employee ID verification & status detection
 export function verifyBfarEmployeeId(rawId: string): VerifiedBfarIdResult | null {
   const clean = rawId.trim().toUpperCase();
-  if (!clean || clean.length < 3) return null;
+  if (!clean || clean.length < 3 || clean.length > 24) return null;
 
   if (/^COS-?\d{2,}$/.test(clean)) {
     return {
@@ -186,40 +196,45 @@ export function subscribeToSingleApplication(
   onError?: (err: Error) => void
 ): Unsubscribe {
   const trimmed = trackingCodeOrId.trim();
-  if (!trimmed) {
-    onUpdate(null);
-    return () => {};
-  }
-
-  if (!auth.currentUser) {
+  if (!trimmed || !auth.currentUser) {
     onUpdate(null);
     return () => {};
   }
 
   const upper = trimmed.toUpperCase();
   const colRef = collection(db, APPLICATIONS_COLLECTION);
-
-  // Query by trackingCode first so we do not download the entire collection
   const qByTracking = query(colRef, where('trackingCode', '==', upper), limit(1));
 
   try {
     let fallbackUnsub: Unsubscribe | null = null;
+    let matchedByTracking = false;
+
+    const cleanupFallback = () => {
+      if (fallbackUnsub) {
+        fallbackUnsub();
+        fallbackUnsub = null;
+      }
+    };
 
     const primaryUnsub = onSnapshot(
       qByTracking,
       (snapshot) => {
         if (!snapshot.empty) {
+          matchedByTracking = true;
+          cleanupFallback();
           const d = snapshot.docs[0];
           onUpdate({ ...(d.data() as ApplicationRecord), id: d.id });
           return;
         }
 
-        // Fallback lookup by document ID if trackingCode query had no match
+        matchedByTracking = false;
+
         if (!fallbackUnsub) {
           const qById = query(colRef, where('id', '==', trimmed), limit(1));
           fallbackUnsub = onSnapshot(
             qById,
             (idSnap) => {
+              if (matchedByTracking) return;
               if (!idSnap.empty) {
                 const d = idSnap.docs[0];
                 onUpdate({ ...(d.data() as ApplicationRecord), id: d.id });
@@ -254,7 +269,7 @@ export function subscribeToSingleApplication(
 
     return () => {
       primaryUnsub();
-      if (fallbackUnsub) fallbackUnsub();
+      cleanupFallback();
     };
   } catch (err: any) {
     console.error('Failed to set up single app snapshot:', err);
@@ -263,45 +278,51 @@ export function subscribeToSingleApplication(
   }
 }
 
-// Save application to Firestore (Internal BFAR Applications Only)
+// Save application to Firestore (supports both Internal BFAR and External Applicants)
 export async function saveApplicationToFirestore(app: ApplicationRecord): Promise<void> {
-  const verifiedId = verifyBfarEmployeeId(app.bfarEmployeeId || '');
-  if (!verifiedId) {
+  const isExternal = app.applicantType === 'external';
+  const verifiedId = app.bfarEmployeeId ? verifyBfarEmployeeId(app.bfarEmployeeId) : null;
+
+  if (!isExternal && app.bfarEmployeeId && !verifiedId) {
     throw new Error(
-      'Access Denied: A valid DA-BFAR Employee ID is required to submit an internal application.'
+      'Invalid DA-BFAR Employee ID format. Please check your Employee ID or contact HR.'
     );
   }
 
+  const docId = app.id || `app-${Date.now()}`;
+
   try {
-    const docId = app.id || `app-${Date.now()}`;
     const docRef = doc(db, APPLICATIONS_COLLECTION, docId);
     const nowIso = new Date().toISOString();
-    const sg = app.currentSalaryGrade ? `SG ${app.currentSalaryGrade}` : 'SG 11';
+    const sg = app.currentSalaryGrade ? `SG ${app.currentSalaryGrade}` : undefined;
 
-    const payload: Record<string, any> = stripUndefined({
+    const payload: Record<string, any> = sanitizePayloadDeep({
       ...app,
       id: docId,
-      applicantType: 'internal',
-      bfarEmployeeId: verifiedId.normalizedId,
-      employmentStatus: (app as any).employmentStatus || verifiedId.employmentStatus,
+      applicantType: isExternal ? 'external' : 'internal',
+      ...(verifiedId
+        ? {
+            bfarEmployeeId: verifiedId.normalizedId,
+            employmentStatus: (app as any).employmentStatus || verifiedId.employmentStatus,
+          }
+        : {}),
       applicantName: app.personalInfo?.fullName || (app as any).applicantName || '',
       email: app.personalInfo?.email || (app as any).email || '',
       jobTitle: app.positionTitle || (app as any).jobTitle || '',
-      salaryGrade: (app as any).salaryGrade || sg,
+      ...(sg || (app as any).salaryGrade
+        ? { salaryGrade: (app as any).salaryGrade || sg }
+        : {}),
       status: app.status || 'Submitted',
       createdAt: (app as any).createdAt || nowIso,
       updatedAt: nowIso,
     });
-
-    // Absolute Salary Confidentiality Protection: never transmit or persist monthly numerical rate
-    delete payload.monthlySalary;
 
     await setDoc(docRef, payload);
   } catch (err) {
     const msg = handleFirestoreError(
       err,
       'saveApplicationToFirestore',
-      `${APPLICATIONS_COLLECTION}/${app.id}`
+      `${APPLICATIONS_COLLECTION}/${docId}`
     );
     console.error(msg);
     throw new Error(msg);
@@ -315,14 +336,29 @@ export async function updateApplicationInFirestore(
 ): Promise<void> {
   try {
     const docRef = doc(db, APPLICATIONS_COLLECTION, appId);
-    const safeUpdates = stripUndefined({
+    const safeUpdates = sanitizePayloadDeep({
       ...updates,
       updatedAt: new Date().toISOString(),
     });
-    delete safeUpdates.monthlySalary;
     await updateDoc(docRef, safeUpdates);
   } catch (err) {
     const msg = handleFirestoreError(err, 'updateApplicationInFirestore');
+    console.error(msg);
+    throw new Error(msg);
+  }
+}
+
+// Delete an application record from Firestore
+export async function deleteApplicationFromFirestore(appId: string): Promise<void> {
+  try {
+    const docRef = doc(db, APPLICATIONS_COLLECTION, appId);
+    await deleteDoc(docRef);
+  } catch (err) {
+    const msg = handleFirestoreError(
+      err,
+      'deleteApplicationFromFirestore',
+      `${APPLICATIONS_COLLECTION}/${appId}`
+    );
     console.error(msg);
     throw new Error(msg);
   }
@@ -394,12 +430,13 @@ export async function getJobVacanciesFromFirestore(): Promise<PlantillaJob[]> {
 
 // Save or update a single official job vacancy in Firestore
 export async function saveJobVacancyToFirestore(job: PlantillaJob): Promise<void> {
+  const docId = job.id || `vacancy-${Date.now()}`;
+
   try {
-    const docId = job.id || `vacancy-${Date.now()}`;
     const docRef = doc(db, JOB_VACANCIES_COLLECTION, docId);
     const nowIso = new Date().toISOString();
 
-    const payload: Record<string, any> = stripUndefined({
+    const payload: Record<string, any> = sanitizePayloadDeep({
       ...job,
       id: docId,
       plantillaItemNumber: job.plantillaItemNumber || job.itemNo || '',
@@ -412,15 +449,12 @@ export async function saveJobVacancyToFirestore(job: PlantillaJob): Promise<void
       verifiedByHr: true,
     });
 
-    // Absolute Salary Confidentiality Protection
-    delete payload.monthlySalary;
-
     await setDoc(docRef, payload, { merge: true });
   } catch (err) {
     const msg = handleFirestoreError(
       err,
       'saveJobVacancyToFirestore',
-      `${JOB_VACANCIES_COLLECTION}/${job.id}`
+      `${JOB_VACANCIES_COLLECTION}/${docId}`
     );
     console.error(msg);
     throw new Error(msg);
@@ -458,7 +492,7 @@ export async function syncVacanciesToFirestore(vacancies: PlantillaJob[]): Promi
       for (const job of slice) {
         const docId = job.id || `vacancy-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
         const docRef = doc(db, JOB_VACANCIES_COLLECTION, docId);
-        const payload: Record<string, any> = stripUndefined({
+        const payload: Record<string, any> = sanitizePayloadDeep({
           ...job,
           id: docId,
           plantillaItemNumber: job.plantillaItemNumber || job.itemNo || '',
@@ -470,7 +504,6 @@ export async function syncVacanciesToFirestore(vacancies: PlantillaJob[]): Promi
           lastSyncedAt: nowIso,
           verifiedByHr: true,
         });
-        delete payload.monthlySalary;
         batch.set(docRef, payload, { merge: true });
       }
 
