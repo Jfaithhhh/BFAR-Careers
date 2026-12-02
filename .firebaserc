@@ -1,5 +1,15 @@
 {
   "projects": {
     "default": "bfar-63ccf"
-  }
+  },
+  "targets": {
+    "bfar-63ccf": {
+      "hosting": {
+        "production": [
+          "bfar-co-recruitment"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }
