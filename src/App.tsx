@@ -192,10 +192,16 @@ export default function App() {
     };
   }, [firebaseAuthUser]);
 
-  const handleReturnToFrontPage = () => {
+  const resetToFrontPageState = () => {
     setSelectedInternalProfile(undefined);
+    setSelectedJobIdForApply('');
+    setActiveTrackingCode('');
     setSelectedGateOption('bfar_employee');
     setActiveTab('jobs');
+  };
+
+  const handleReturnToFrontPage = () => {
+    resetToFrontPageState();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -239,10 +245,8 @@ export default function App() {
     setIsAdminAuthenticated(false);
     setPortalUser(null);
     setPortalRole(null);
-    setSelectedGateOption('bfar_employee');
     setApplications([]);
-    setSelectedInternalProfile(undefined);
-    setActiveTab('jobs');
+    resetToFrontPageState();
     try {
       await signOutUser();
     } catch {
@@ -419,6 +423,7 @@ export default function App() {
             onSelectOption={setSelectedGateOption}
             onAuthenticatedUser={handleGateAuthenticatedUser}
             onProceedToHrPortal={handleDirectAdminLoginSuccess}
+            onNavigateToFrontPage={handleReturnToFrontPage}
           />
         ) : isExternalApplicantSession ? (
           <>

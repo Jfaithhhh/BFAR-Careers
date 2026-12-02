@@ -42,6 +42,8 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
   onProceedToHrPortal,
   onNavigateToFrontPage,
 }) => {
+  const [gateStep, setGateStep] = useState<'front_page' | 'form'>('front_page');
+
   const [empMode, setEmpMode] = useState<'login' | 'register'>('login');
   const [empEmailOption, setEmpEmailOption] = useState<EmployeeEmailOption>('bfar_email');
   const [empFullName, setEmpFullName] = useState('');
@@ -97,6 +99,9 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
       selectedOption !== 'hr_admin'
     ) {
       onSelectOption('bfar_employee');
+      setGateStep('front_page');
+    } else if (selectedOption === 'hr_admin') {
+      setGateStep('form');
     }
   }, [selectedOption, onSelectOption]);
 
@@ -222,6 +227,9 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
         if (!empFullName.trim()) {
           throw new Error('Please enter your full name.');
         }
+        if (!empDivision.trim()) {
+          throw new Error('Please enter your BFAR office or division.');
+        }
         if (empPassword.length < 6) {
           throw new Error('Password must be at least 6 characters.');
         }
@@ -249,6 +257,8 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
           throw new Error('2nd Option requires a valid @gmail.com email address.');
         }
 
+        let verifiedEmployeeId: string | undefined;
+
         if (empEmailOption === 'personal_gmail') {
           const employeeIdInput = empIdInput.trim().toUpperCase();
           if (!employeeIdInput || employeeIdInput === '1234' || employeeIdInput.length < 3) {
@@ -265,17 +275,18 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
           if ((verifiedRecord as unknown as { status?: string }).status === 'Inactive') {
             throw new Error('Access denied: This BFAR Employee ID is inactive.');
           }
+          verifiedEmployeeId = verifiedRecord.employeeId || employeeIdInput;
         }
 
-        const registerPayload = {
+        const profile = await registerBfarEmployee({
           email: primaryEmail,
           password: empPassword,
           fullName: empFullName.trim(),
           division: empDivision.trim(),
+          ...(verifiedEmployeeId ? { employeeId: verifiedEmployeeId } : {}),
           code: empOtpCode.trim(),
-        } as unknown as Parameters<typeof registerBfarEmployee>[0];
-
-        const profile = await registerBfarEmployee(registerPayload);
+          authChannel: empEmailOption,
+        });
 
         setEmpOtpVerified(true);
 
@@ -428,7 +439,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
           username: extUsername.trim(),
           password: extPassword,
           code: otpCode.trim(),
-        } as Parameters<typeof registerExternalApplicant>[0]);
+        });
 
         const profile = extractPortalProfile(regResult);
         setOtpVerified(true);
@@ -453,6 +464,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
   const completeAdminLoginRedirect = () => {
     onSelectOption('bfar_employee');
+    setGateStep('front_page');
     if (onProceedToHrPortal) {
       onProceedToHrPortal();
       return;
@@ -574,6 +586,8 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
         <p className="text-xs text-[#DCE2E8] mt-1">
           {isHrAdminActive
             ? 'Restricted staff verification mode enabled via header toggle.'
+            : gateStep === 'front_page'
+            ? 'Select your portal category on the front page to continue.'
             : 'Choose your portal role below to sign in with scoped permissions.'}
         </p>
       </div>
@@ -586,9 +600,10 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
               onClick={() => {
                 resetMessages();
                 onSelectOption('bfar_employee');
+                setGateStep('form');
               }}
               className={`text-left p-4 rounded-sm border transition-colors cursor-pointer ${
-                selectedOption === 'bfar_employee'
+                gateStep === 'form' && selectedOption === 'bfar_employee'
                   ? 'border-[#0F3557] bg-[#FBF7EC] border-t-2 border-t-[#0F3557]'
                   : 'border-[#DCE2E8] hover:border-[#0F3557]/50 bg-white'
               }`}
@@ -607,9 +622,10 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
               onClick={() => {
                 resetMessages();
                 onSelectOption('external_applicant');
+                setGateStep('form');
               }}
               className={`text-left p-4 rounded-sm border transition-colors cursor-pointer ${
-                selectedOption === 'external_applicant'
+                gateStep === 'form' && selectedOption === 'external_applicant'
                   ? 'border-[#0D4F3C] bg-[#EBF5F1] border-t-2 border-t-[#0D4F3C]'
                   : 'border-[#DCE2E8] hover:border-[#0D4F3C]/50 bg-white'
               }`}
@@ -637,7 +653,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
           </div>
         )}
 
-        {selectedOption === 'bfar_employee' && (
+        {!isHrAdminActive && gateStep === 'form' && selectedOption === 'bfar_employee' && (
           <div className="border border-[#DCE2E8] rounded-sm p-5 bg-[#F6F7F9]/70">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
@@ -650,31 +666,43 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                   verification.
                 </p>
               </div>
-              <div className="inline-flex rounded-sm border border-[#DCE2E8] bg-white p-0.5">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => {
                     resetMessages();
-                    setEmpMode('login');
+                    setGateStep('front_page');
                   }}
-                  className={`px-3 py-1 text-xs font-semibold rounded-sm cursor-pointer ${
-                    empMode === 'login' ? 'bg-[#0F3557] text-white' : 'text-[#475569]'
-                  }`}
+                  className="px-2.5 py-1 rounded-sm border border-[#DCE2E8] bg-white hover:bg-slate-50 text-xs font-semibold text-[#475569] cursor-pointer"
                 >
-                  Sign In
+                  Front Page
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    resetMessages();
-                    setEmpMode('register');
-                  }}
-                  className={`px-3 py-1 text-xs font-semibold rounded-sm cursor-pointer ${
-                    empMode === 'register' ? 'bg-[#0F3557] text-white' : 'text-[#475569]'
-                  }`}
-                >
-                  Register
-                </button>
+                <div className="inline-flex rounded-sm border border-[#DCE2E8] bg-white p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetMessages();
+                      setEmpMode('login');
+                    }}
+                    className={`px-3 py-1 text-xs font-semibold rounded-sm cursor-pointer ${
+                      empMode === 'login' ? 'bg-[#0F3557] text-white' : 'text-[#475569]'
+                    }`}
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetMessages();
+                      setEmpMode('register');
+                    }}
+                    className={`px-3 py-1 text-xs font-semibold rounded-sm cursor-pointer ${
+                      empMode === 'register' ? 'bg-[#0F3557] text-white' : 'text-[#475569]'
+                    }`}
+                  >
+                    Register
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1032,7 +1060,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
           </div>
         )}
 
-        {selectedOption === 'external_applicant' && (
+        {!isHrAdminActive && gateStep === 'form' && selectedOption === 'external_applicant' && (
           <div className="border border-[#DCE2E8] rounded-sm p-5 bg-[#F6F7F9]/70">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
@@ -1042,31 +1070,43 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                   6-Digit Gmail OTP.
                 </p>
               </div>
-              <div className="inline-flex rounded-sm border border-[#DCE2E8] bg-white p-0.5">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => {
                     resetMessages();
-                    setExtMode('register');
+                    setGateStep('front_page');
                   }}
-                  className={`px-3 py-1 text-xs font-semibold rounded-sm cursor-pointer ${
-                    extMode === 'register' ? 'bg-[#0D4F3C] text-white' : 'text-[#475569]'
-                  }`}
+                  className="px-2.5 py-1 rounded-sm border border-[#DCE2E8] bg-white hover:bg-slate-50 text-xs font-semibold text-[#475569] cursor-pointer"
                 >
-                  Register + OTP
+                  Front Page
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    resetMessages();
-                    setExtMode('login');
-                  }}
-                  className={`px-3 py-1 text-xs font-semibold rounded-sm cursor-pointer ${
-                    extMode === 'login' ? 'bg-[#0D4F3C] text-white' : 'text-[#475569]'
-                  }`}
-                >
-                  Sign In
-                </button>
+                <div className="inline-flex rounded-sm border border-[#DCE2E8] bg-white p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetMessages();
+                      setExtMode('register');
+                    }}
+                    className={`px-3 py-1 text-xs font-semibold rounded-sm cursor-pointer ${
+                      extMode === 'register' ? 'bg-[#0D4F3C] text-white' : 'text-[#475569]'
+                    }`}
+                  >
+                    Register + OTP
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetMessages();
+                      setExtMode('login');
+                    }}
+                    className={`px-3 py-1 text-xs font-semibold rounded-sm cursor-pointer ${
+                      extMode === 'login' ? 'bg-[#0D4F3C] text-white' : 'text-[#475569]'
+                    }`}
+                  >
+                    Sign In
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1260,6 +1300,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                 type="button"
                 onClick={() => {
                   resetMessages();
+                  setGateStep('front_page');
                   onSelectOption('bfar_employee');
                   onNavigateToFrontPage?.();
                 }}
