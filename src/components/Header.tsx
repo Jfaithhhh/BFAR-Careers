@@ -59,8 +59,14 @@ export const Header: React.FC<HeaderProps> = ({
   const [govSealSrcIdx, setGovSealSrcIdx] = useState(0);
   const [bfarLogoSrcIdx, setBfarLogoSrcIdx] = useState(0);
 
-  const govSealCandidates = ['/govph-seal.png', '/ph-seal.png', '/coat-of-arms.png'];
-  const bfarLogoCandidates = ['/bfar-logo.png', '/da-bfar-logo.png', '/bfar-seal.png'];
+  const govSealCandidates = [
+    '/assets/ph_coat_of_arms_transparent.png',
+    '/assets/ph_coat_of_arms.png',
+  ];
+  const bfarLogoCandidates = [
+    '/assets/bfar_da_logo_transparent.png',
+    '/assets/bfar_da_logo.png',
+  ];
 
   useEffect(() => {
     const timer = window.setInterval(() => {
