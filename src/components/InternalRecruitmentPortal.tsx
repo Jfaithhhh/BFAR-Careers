@@ -91,12 +91,16 @@ async function resolveAuthorizedGoogleProfile(
   const normalizedEmail = email.trim().toLowerCase();
   if (!normalizedEmail) return null;
 
-  const record = await lookupInternalEmployee(normalizedEmail);
-  if (record) {
-    return createZeroStorageProfile({
-      ...record,
-      email: record.email || normalizedEmail,
-    });
+  try {
+    const record = await lookupInternalEmployee(normalizedEmail);
+    if (record) {
+      return createZeroStorageProfile({
+        ...record,
+        email: record.email || normalizedEmail,
+      });
+    }
+  } catch (err) {
+    console.warn('Error looking up internal employee by email:', err);
   }
 
   let isAuthorized =
@@ -161,10 +165,10 @@ async function resolveAuthorizedGoogleProfile(
 }
 
 const normalizePlantillaItemNo = (job: PlantillaJob): string =>
-  (job.plantillaItemNumber || job.itemNo || '').trim();
+  (job.plantillaItemNumber || job.itemNo || '').trim() || 'N/A';
 
 const normalizeDeadline = (job: PlantillaJob): string =>
-  (job.applicationDeadline || job.closingDate || '').trim();
+  (job.applicationDeadline || job.closingDate || '').trim() || 'Open until filled';
 
 export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps> = ({
   jobs,
@@ -178,12 +182,17 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
   const [verificationError, setVerificationError] = useState<string | null>(null);
 
   const employeeIdInputRef = useRef(employeeIdInput);
+  const activeEmployeeRef = useRef(activeEmployee);
   const authCheckIdRef = useRef(0);
   const hasExitedSessionRef = useRef(false);
 
   useEffect(() => {
     employeeIdInputRef.current = employeeIdInput;
   }, [employeeIdInput]);
+
+  useEffect(() => {
+    activeEmployeeRef.current = activeEmployee;
+  }, [activeEmployee]);
 
   useEffect(() => {
     const unsubscribe = auth.onAuthStateChanged(async (user) => {
@@ -194,7 +203,7 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
         return;
       }
 
-      if (hasExitedSessionRef.current) {
+      if (hasExitedSessionRef.current || activeEmployeeRef.current) {
         return;
       }
 
@@ -209,7 +218,13 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
           user.displayName,
           employeeIdInputRef.current
         );
-        if (checkId !== authCheckIdRef.current || hasExitedSessionRef.current) return;
+        if (
+          checkId !== authCheckIdRef.current ||
+          hasExitedSessionRef.current ||
+          activeEmployeeRef.current
+        ) {
+          return;
+        }
 
         if (resolvedProfile) {
           setActiveEmployee(resolvedProfile);
@@ -238,12 +253,19 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
     }
 
     hasExitedSessionRef.current = false;
+    authCheckIdRef.current += 1;
     setIsVerifying(true);
     setVerificationError(null);
 
     try {
       const verified = verifyBfarEmployeeId(rawInput);
-      const record = await lookupInternalEmployee(rawInput);
+
+      let record: InternalEmployeeProfile | null = null;
+      try {
+        record = await lookupInternalEmployee(rawInput);
+      } catch (lookupErr) {
+        console.warn('Directory lookup failed, continuing with ID verification:', lookupErr);
+      }
 
       if (verified) {
         setActiveEmployee(
@@ -292,6 +314,7 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
 
   const handleBfarDomainSignIn = async () => {
     hasExitedSessionRef.current = false;
+    authCheckIdRef.current += 1;
     setVerificationError(null);
     setIsVerifying(true);
     try {
@@ -463,8 +486,11 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
   const myApplications = applications.filter(
     (app) =>
       app.applicantType === 'internal' &&
-      (app.bfarEmployeeId === activeEmployee.employeeId ||
-        app.personalInfo?.fullName?.toLowerCase() === activeEmployee.fullName.toLowerCase())
+      ((app.bfarEmployeeId &&
+        app.bfarEmployeeId.trim().toUpperCase() === activeEmployee.employeeId.toUpperCase()) ||
+        (app.personalInfo?.fullName &&
+          app.personalInfo.fullName.trim().toLowerCase() ===
+            activeEmployee.fullName.trim().toLowerCase()))
   );
 
   const promotionalVacancies = jobs.filter(

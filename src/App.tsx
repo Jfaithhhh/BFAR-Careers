@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { Header } from './components/Header';
-import { PortalAccessGateway } from './components/PortalAccessGateway';
 import { PortalSignInGate } from './PortalSignInGate';
 import { JobsTable } from './components/JobsTable';
 import { ApplicationForm } from './components/ApplicationForm';
@@ -30,6 +29,37 @@ import {
 } from './lib/firestoreService';
 
 const SEED_ADMIN_EMAILS = ['jaiciervo7@gmail.com'];
+const ROLE_SESSION_STORAGE_KEY = 'bfar_active_portal_role';
+
+const SERIF_HEADING_STYLE: React.CSSProperties = {
+  fontFamily: "'Cormorant Garamond', Georgia, serif",
+};
+
+function readPersistedPortalRole(): PortalRole | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const val = window.sessionStorage.getItem(ROLE_SESSION_STORAGE_KEY);
+    if (val === 'bfar_employee' || val === 'external_applicant') {
+      return val;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function writePersistedPortalRole(role: PortalRole | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (role) {
+      window.sessionStorage.setItem(ROLE_SESSION_STORAGE_KEY, role);
+    } else {
+      window.sessionStorage.removeItem(ROLE_SESSION_STORAGE_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function isSeedAdminEmail(email?: string | null): boolean {
   const normalized = (email || '').trim().toLowerCase();
@@ -59,7 +89,7 @@ async function isAuthorizedHrAdminEmail(email?: string | null): Promise<boolean>
 export default function App() {
   const [activeTab, setActiveTab] = useState<'jobs' | 'apply' | 'internal' | 'track' | 'admin'>('jobs');
   const [selectedGateOption, setSelectedGateOption] = useState<ActivePortalPov>('bfar_employee');
-  const [portalRole, setPortalRole] = useState<PortalRole | null>(null);
+  const [portalRole, setPortalRole] = useState<PortalRole | null>(() => readPersistedPortalRole());
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false);
   const [portalUser, setPortalUser] = useState<PortalUserProfile | null>(null);
   const [firebaseAuthUser, setFirebaseAuthUser] = useState<User | null>(() => auth.currentUser);
@@ -71,31 +101,39 @@ export default function App() {
   const [activeTrackingCode, setActiveTrackingCode] = useState<string>('');
   const [isLoadingJobs, setIsLoadingJobs] = useState(true);
 
+  const isSigningOutRef = useRef(false);
+  const authRequestIdRef = useRef(0);
+
   const isLoggedInAdminSession = Boolean(isAdminAuthenticated);
 
-  const effectiveRole: ActivePortalPov | null =
-    isLoggedInAdminSession && activeTab === 'admin'
-      ? 'hr_admin'
-      : (portalUser?.role as ActivePortalPov | undefined) ||
-        (portalRole as ActivePortalPov | null) ||
-        (isLoggedInAdminSession ? 'bfar_employee' : null);
+  const effectiveRole: ActivePortalPov | null = isLoggedInAdminSession
+    ? 'hr_admin'
+    : (portalUser?.role as ActivePortalPov | undefined) ||
+      (portalRole as ActivePortalPov | null) ||
+      readPersistedPortalRole() ||
+      (firebaseAuthUser
+        ? (firebaseAuthUser.email || '').toLowerCase().endsWith('@bfar.da.gov.ph')
+          ? 'bfar_employee'
+          : 'external_applicant'
+        : null);
 
   const isExternalApplicantSession =
     !isLoggedInAdminSession && effectiveRole === 'external_applicant';
 
-  const isAdminView =
-    !isExternalApplicantSession && isLoggedInAdminSession && activeTab === 'admin';
+  const isAdminView = !isExternalApplicantSession && isLoggedInAdminSession;
 
   const activeUserEmail = portalUser?.email || firebaseAuthUser?.email || '';
 
   useEffect(() => {
-    if (isExternalApplicantSession && activeTab !== 'jobs' && activeTab !== 'apply') {
+    if (isExternalApplicantSession && activeTab === 'internal') {
       setActiveTab('jobs');
     }
   }, [isExternalApplicantSession, activeTab]);
 
   useEffect(() => {
-    if (!isLoggedInAdminSession && activeTab === 'admin') {
+    if (isLoggedInAdminSession && activeTab !== 'admin') {
+      setActiveTab('admin');
+    } else if (!isLoggedInAdminSession && activeTab === 'admin') {
       setActiveTab('jobs');
     }
   }, [isLoggedInAdminSession, activeTab]);
@@ -105,11 +143,15 @@ export default function App() {
 
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (!isMounted) return;
+      if (isSigningOutRef.current) return;
+
+      const requestId = ++authRequestIdRef.current;
       setFirebaseAuthUser(firebaseUser);
 
       if (!firebaseUser) {
         setPortalUser(null);
         setPortalRole(null);
+        writePersistedPortalRole(null);
         setIsAdminAuthenticated(false);
         setApplications([]);
         setIsCheckingPortalAuth(false);
@@ -123,38 +165,89 @@ export default function App() {
           getPortalUserProfile(firebaseUser.uid),
         ]);
 
-        if (!isMounted) return;
+        if (!isMounted || isSigningOutRef.current || requestId !== authRequestIdRef.current) {
+          return;
+        }
 
         const isHrAdmin =
           Boolean(authorizedByEmail) || (profile?.role as string) === 'hr_admin';
 
         setIsAdminAuthenticated(isHrAdmin);
 
-        if (profile && (profile.role as string) !== 'hr_admin') {
-          const isVerified = Boolean(profile.emailVerified || firebaseUser.emailVerified);
-          if (isVerified) {
-            const verifiedProfile: PortalUserProfile = {
-              ...profile,
-              email: profile.email || firebaseUser.email || '',
-              emailVerified: true,
-            };
-            setPortalUser(verifiedProfile);
-            setPortalRole(verifiedProfile.role);
-          } else {
-            setPortalUser(null);
-            setPortalRole(null);
-          }
-        } else {
+        if (isHrAdmin) {
+          setSelectedGateOption('hr_admin');
+          setActiveTab('admin');
           setPortalUser(null);
           setPortalRole(null);
+          writePersistedPortalRole(null);
+        } else if (profile) {
+          const isVerified = Boolean(profile.emailVerified || firebaseUser.emailVerified);
+          const lockedRole: PortalRole =
+            profile.role ||
+            readPersistedPortalRole() ||
+            ((firebaseUser.email || '').toLowerCase().endsWith('@bfar.da.gov.ph')
+              ? 'bfar_employee'
+              : 'external_applicant');
+          const resolvedProfile: PortalUserProfile = {
+            ...profile,
+            role: lockedRole,
+            email: profile.email || firebaseUser.email || '',
+            emailVerified: isVerified,
+          };
+          writePersistedPortalRole(lockedRole);
+          setPortalUser((prev) =>
+            prev ? { ...prev, ...resolvedProfile, role: prev.role || lockedRole } : resolvedProfile
+          );
+          setPortalRole((prev) => prev || lockedRole);
+        } else {
+          const persistedRole = readPersistedPortalRole();
+          const fallbackEmail = (firebaseUser.email || '').trim().toLowerCase();
+          const fallbackRole: PortalRole =
+            persistedRole ||
+            (fallbackEmail.endsWith('@bfar.da.gov.ph')
+              ? 'bfar_employee'
+              : 'external_applicant');
+          writePersistedPortalRole(fallbackRole);
+          const fallbackProfile: PortalUserProfile = {
+            uid: firebaseUser.uid,
+            role: fallbackRole,
+            email: firebaseUser.email || '',
+            fullName: firebaseUser.displayName || fallbackEmail.split('@')[0] || 'Applicant',
+            emailVerified: Boolean(firebaseUser.emailVerified),
+            createdAt: new Date().toISOString(),
+          };
+          setPortalRole((prev) => prev || fallbackRole);
+          setPortalUser((prev) =>
+            prev ? { ...prev, role: prev.role || fallbackRole } : fallbackProfile
+          );
         }
       } catch {
-        if (!isMounted) return;
-        setPortalUser(null);
-        setPortalRole(null);
+        if (!isMounted || isSigningOutRef.current || requestId !== authRequestIdRef.current) {
+          return;
+        }
+        const persistedRole = readPersistedPortalRole();
+        const fallbackEmail = (firebaseUser.email || '').trim().toLowerCase();
+        const fallbackRole: PortalRole =
+          persistedRole ||
+          (fallbackEmail.endsWith('@bfar.da.gov.ph')
+            ? 'bfar_employee'
+            : 'external_applicant');
+        writePersistedPortalRole(fallbackRole);
+        const fallbackProfile: PortalUserProfile = {
+          uid: firebaseUser.uid,
+          role: fallbackRole,
+          email: firebaseUser.email || '',
+          fullName: firebaseUser.displayName || fallbackEmail.split('@')[0] || 'Applicant',
+          emailVerified: Boolean(firebaseUser.emailVerified),
+          createdAt: new Date().toISOString(),
+        };
+        setPortalRole((prev) => prev || fallbackRole);
+        setPortalUser((prev) =>
+          prev ? { ...prev, role: prev.role || fallbackRole } : fallbackProfile
+        );
         setIsAdminAuthenticated(false);
       } finally {
-        if (isMounted) {
+        if (isMounted && requestId === authRequestIdRef.current) {
           setIsCheckingPortalAuth(false);
         }
       }
@@ -206,6 +299,11 @@ export default function App() {
   };
 
   const handleGateAuthenticatedUser = (profile: PortalUserProfile) => {
+    isSigningOutRef.current = false;
+    authRequestIdRef.current += 1;
+    setIsCheckingPortalAuth(false);
+    setFirebaseAuthUser((prev) => prev || auth.currentUser);
+
     if ((profile.role as string) === 'hr_admin') {
       setIsAdminAuthenticated(true);
       setSelectedGateOption('hr_admin');
@@ -214,44 +312,53 @@ export default function App() {
       return;
     }
 
-    setSelectedGateOption(profile.role as ActivePortalPov);
-    setPortalUser(profile);
-    setPortalRole(profile.role);
+    const lockedRole: PortalRole =
+      profile.role ||
+      (selectedGateOption === 'external_applicant' ? 'external_applicant' : 'bfar_employee');
+
+    writePersistedPortalRole(lockedRole);
+
+    const normalizedProfile: PortalUserProfile = {
+      ...profile,
+      role: lockedRole,
+      email: profile.email || auth.currentUser?.email || '',
+      fullName:
+        profile.fullName ||
+        auth.currentUser?.displayName ||
+        (profile.email || auth.currentUser?.email || '').split('@')[0] ||
+        'Portal User',
+      emailVerified: Boolean(profile.emailVerified || auth.currentUser?.emailVerified),
+      createdAt: profile.createdAt || new Date().toISOString(),
+    };
+
+    setIsAdminAuthenticated(false);
+    setSelectedGateOption(lockedRole as ActivePortalPov);
+    setPortalUser(normalizedProfile);
+    setPortalRole(lockedRole);
     setActiveTab('jobs');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handlePortalUserChange = (user: PortalUserProfile | null) => {
-    if (!user) {
-      setPortalUser(null);
-      setPortalRole(null);
-      return;
-    }
-
-    if ((user.role as string) === 'hr_admin') {
-      setIsAdminAuthenticated(true);
-      setSelectedGateOption('hr_admin');
-      setActiveTab('admin');
-    } else {
-      setSelectedGateOption(user.role as ActivePortalPov);
-      setPortalUser(user);
-      setPortalRole(user.role);
-      setActiveTab('jobs');
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   const handlePortalSignOut = async () => {
+    isSigningOutRef.current = true;
+    authRequestIdRef.current += 1;
+    writePersistedPortalRole(null);
     setIsAdminAuthenticated(false);
     setPortalUser(null);
     setPortalRole(null);
+    setFirebaseAuthUser(null);
+    setIsCheckingPortalAuth(false);
     setApplications([]);
     resetToFrontPageState();
+
     try {
       await signOutUser();
     } catch {
       // Ignore if already signed out
+    } finally {
+      isSigningOutRef.current = false;
     }
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -276,10 +383,6 @@ export default function App() {
   };
 
   const handleNavigateToTrack = (trackingCode: string) => {
-    if (isExternalApplicantSession) {
-      setActiveTab('jobs');
-      return;
-    }
     setActiveTrackingCode(trackingCode);
     setActiveTab('track');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -320,39 +423,62 @@ export default function App() {
 
   const internalCount = visibleApplications.filter((a) => a.applicantType === 'internal').length;
 
+  const hasAuthenticatedPortalSession = Boolean(
+    isLoggedInAdminSession || portalUser || portalRole || firebaseAuthUser
+  );
+
   const showFrontPageGate =
-    !isCheckingPortalAuth &&
-    !isAdminView &&
-    !isLoggedInAdminSession &&
-    !portalUser &&
-    !portalRole &&
-    !firebaseAuthUser;
+    !hasAuthenticatedPortalSession && !isCheckingPortalAuth && !isAdminView;
 
   const hideHeaderNav = showFrontPageGate || isAdminView;
 
   const headerActiveTab: 'jobs' | 'apply' | 'internal' | 'track' | 'admin' =
-    isExternalApplicantSession && activeTab !== 'jobs' && activeTab !== 'apply'
+    isExternalApplicantSession && activeTab === 'internal'
       ? 'jobs'
-      : isLoggedInAdminSession && activeTab === 'admin'
+      : isLoggedInAdminSession
       ? 'admin'
       : activeTab === 'admin'
       ? 'jobs'
       : activeTab;
 
   const handleDirectAdminLoginSuccess = () => {
+    isSigningOutRef.current = false;
+    authRequestIdRef.current += 1;
+    setIsCheckingPortalAuth(false);
     setIsAdminAuthenticated(true);
     setSelectedGateOption('hr_admin');
     setActiveTab('admin');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const openInlineHrAdminTab = () => {
+  const openHrAdminPortalMode = async () => {
     if (isLoggedInAdminSession) {
       setSelectedGateOption('hr_admin');
       setActiveTab('admin');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
+
+    if (portalUser || portalRole || firebaseAuthUser) {
+      isSigningOutRef.current = true;
+      authRequestIdRef.current += 1;
+      writePersistedPortalRole(null);
+      setPortalUser(null);
+      setPortalRole(null);
+      setFirebaseAuthUser(null);
+      setApplications([]);
+      try {
+        await signOutUser();
+      } catch {
+        // Ignore if already signed out
+      } finally {
+        isSigningOutRef.current = false;
+      }
+    }
+
+    setIsCheckingPortalAuth(false);
+    setIsAdminAuthenticated(false);
+    setSelectedGateOption('hr_admin');
     setActiveTab('jobs');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -363,11 +489,11 @@ export default function App() {
         activeTab={headerActiveTab}
         setActiveTab={(tab) => {
           if (tab === 'admin') {
-            openInlineHrAdminTab();
+            void openHrAdminPortalMode();
             return;
           }
-          if (isExternalApplicantSession) {
-            setActiveTab(tab === 'apply' ? 'apply' : 'jobs');
+          if (isExternalApplicantSession && tab === 'internal') {
+            setActiveTab('jobs');
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
           }
@@ -383,19 +509,19 @@ export default function App() {
             handleDirectAdminLoginSuccess();
             return;
           }
-          setIsAdminAuthenticated(false);
-          if (activeTab === 'admin') {
-            setActiveTab('jobs');
-          }
+          void handlePortalSignOut();
         }}
         onDirectAdminLoginSuccess={handleDirectAdminLoginSuccess}
         hideNavTabs={hideHeaderNav}
         isExternalApplicantSession={isExternalApplicantSession}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 lg:px-8 py-8">
-        {isCheckingPortalAuth && !isAdminView ? (
-          <div className="bg-white border border-[#DCE2E8] rounded-sm p-8 text-center text-xs font-semibold text-[#475569]">
+      <main className="portal-main-maximized flex-1 w-full px-3 sm:px-6 lg:px-8 py-6">
+        {isCheckingPortalAuth && !hasAuthenticatedPortalSession && !isAdminView ? (
+          <div
+            className="bg-white border border-[#DCE2E8] rounded-sm p-8 text-center text-sm font-bold text-[#475569]"
+            style={SERIF_HEADING_STYLE}
+          >
             Checking portal session...
           </div>
         ) : isAdminView ? (
@@ -409,11 +535,11 @@ export default function App() {
             isExternalAdminAuthenticated={isLoggedInAdminSession}
             onAuthChange={(authenticated) => {
               if (authenticated) {
+                setIsAdminAuthenticated(true);
                 setActiveTab('admin');
               } else {
-                setActiveTab('jobs');
+                void handlePortalSignOut();
               }
-              setIsAdminAuthenticated(authenticated);
             }}
             onBackToFrontPage={handleReturnToFrontPage}
           />
@@ -427,16 +553,24 @@ export default function App() {
           />
         ) : isExternalApplicantSession ? (
           <>
-            <PortalAccessGateway
-              portalUser={portalUser}
-              onPortalUserChange={handlePortalUserChange}
-              onPortalSignOut={handlePortalSignOut}
-              onOpenAdminPortal={openInlineHrAdminTab}
-              onNavigateTab={(tab) => {
-                setActiveTab(tab === 'apply' ? 'apply' : 'jobs');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-            />
+            <div className="mb-5 flex items-center justify-between gap-4 bg-white border border-[#DCE2E8] rounded-xl px-5 py-3.5 shadow-2xs">
+              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#475569]">
+                <span>Signed in as</span>
+                <span className="font-bold text-sm text-[#0F172A]" style={SERIF_HEADING_STYLE}>
+                  {portalUser?.fullName || activeUserEmail}
+                </span>
+                <span className="px-2.5 py-1 text-[11px] font-bold uppercase rounded-md bg-[#EBF5F1] text-[#0D4F3C] leading-none">
+                  External Applicant
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handlePortalSignOut()}
+                className="h-9 px-3.5 rounded-lg border border-rose-200 bg-rose-50/60 hover:bg-rose-100 text-xs sm:text-sm font-bold text-red-700 hover:text-red-800 transition-colors cursor-pointer shrink-0"
+              >
+                Sign Out
+              </button>
+            </div>
 
             {activeTab === 'apply' ? (
               <div className="space-y-4">
@@ -444,7 +578,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('jobs')}
-                    className="text-xs font-bold text-[#0F3557] hover:text-[#C69214] transition-colors cursor-pointer"
+                    className="h-9 px-3.5 rounded-lg bg-white border border-[#DCE2E8] text-xs sm:text-sm font-bold text-[#0F3557] hover:text-[#C69214] transition-colors cursor-pointer inline-flex items-center"
                   >
                     &larr; Back to Plantilla Vacancies
                   </button>
@@ -457,9 +591,14 @@ export default function App() {
                   isExternalApplicant={true}
                   applicantEmail={activeUserEmail}
                   onApplicationSubmitted={handleApplicationSubmitted}
-                  onNavigateToTrack={() => setActiveTab('jobs')}
+                  onNavigateToTrack={handleNavigateToTrack}
                 />
               </div>
+            ) : activeTab === 'track' ? (
+              <ApplicationTracker
+                initialTrackingCode={activeTrackingCode}
+                recentApplications={visibleApplications}
+              />
             ) : (
               <JobsTable
                 jobs={visibleJobs}
@@ -470,25 +609,31 @@ export default function App() {
           </>
         ) : (
           <>
-            {activeTab === 'jobs' && (
-              <>
-                <PortalAccessGateway
-                  portalUser={portalUser}
-                  onPortalUserChange={handlePortalUserChange}
-                  onPortalSignOut={handlePortalSignOut}
-                  onOpenAdminPortal={openInlineHrAdminTab}
-                  onNavigateTab={(tab: 'jobs' | 'apply' | 'internal' | 'track') => {
-                    setActiveTab(tab);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                />
+            <div className="mb-5 flex items-center justify-between gap-4 bg-white border border-[#DCE2E8] rounded-xl px-5 py-3.5 shadow-2xs">
+              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#475569]">
+                <span>Signed in as</span>
+                <span className="font-bold text-sm text-[#0F172A]" style={SERIF_HEADING_STYLE}>
+                  {portalUser?.fullName || activeUserEmail}
+                </span>
+                <span className="px-2.5 py-1 text-[11px] font-bold uppercase rounded-md bg-[#FBF7EC] text-[#0F3557] leading-none">
+                  BFAR Employee
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handlePortalSignOut()}
+                className="h-9 px-3.5 rounded-lg border border-rose-200 bg-rose-50/60 hover:bg-rose-100 text-xs sm:text-sm font-bold text-red-700 hover:text-red-800 transition-colors cursor-pointer shrink-0"
+              >
+                Sign Out
+              </button>
+            </div>
 
-                <JobsTable
-                  jobs={visibleJobs}
-                  onSelectJobForApply={handleSelectJobForApply}
-                  isLoading={isLoadingJobs}
-                />
-              </>
+            {activeTab === 'jobs' && (
+              <JobsTable
+                jobs={visibleJobs}
+                onSelectJobForApply={handleSelectJobForApply}
+                isLoading={isLoadingJobs}
+              />
             )}
 
             {activeTab === 'internal' && (

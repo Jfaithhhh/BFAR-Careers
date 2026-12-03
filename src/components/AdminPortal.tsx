@@ -8,7 +8,7 @@ import {
 } from '../lib/firestoreService';
 import { auth, db, signInWithGoogle } from '../lib/firebase';
 import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import {
   Users,
   Briefcase,
@@ -57,6 +57,10 @@ interface AdminPortalProps {
   onBackToFrontPage?: () => void;
   isExternalAdminAuthenticated?: boolean;
 }
+
+const SERIF_HEADING_STYLE: React.CSSProperties = {
+  fontFamily: "'Cormorant Garamond', Georgia, serif",
+};
 
 const SEED_ADMIN_EMAILS = ['jaiciervo7@gmail.com'];
 
@@ -175,13 +179,29 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isGoogleSigningIn, setIsGoogleSigningIn] = useState(false);
+  const [isSubmittingCredentials, setIsSubmittingCredentials] = useState(false);
 
   useEffect(() => {
     setIsAuthenticated(Boolean(isExternalAdminAuthenticated));
-    if (isExternalAdminAuthenticated && !loginUsername && auth.currentUser) {
-      setLoginUsername(auth.currentUser.displayName || auth.currentUser.email || '');
+    if (isExternalAdminAuthenticated && auth.currentUser) {
+      setLoginUsername((prev) =>
+        prev || auth.currentUser?.displayName || auth.currentUser?.email || ''
+      );
     }
-  }, [isExternalAdminAuthenticated, loginUsername]);
+  }, [isExternalAdminAuthenticated]);
+
+  useEffect(() => {
+    const unsubscribe = auth.onAuthStateChanged((user) => {
+      if (!user) {
+        setIsAuthenticated(false);
+        onAuthChange?.(false);
+      } else {
+        setLoginUsername((prev) => prev || user.displayName || user.email || '');
+      }
+    });
+
+    return () => unsubscribe();
+  }, [onAuthChange]);
 
   const [adminTab, setAdminTab] = useState<'applicants' | 'plantilla' | 'matrix'>('applicants');
 
@@ -253,12 +273,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const internalPromotionCount = applications.filter((a) => a.applicantType === 'internal').length;
 
   const filteredApps = applications.filter((app) => {
-    const s = searchTerm.toLowerCase();
+    const s = searchTerm.trim().toLowerCase();
     const fullName = app.personalInfo?.fullName || (app as any).applicantName || '';
+    const positionTitle = app.positionTitle || (app as any).jobTitle || '';
+    const trackingCode = app.trackingCode || '';
     const matchesSearch =
+      !s ||
       fullName.toLowerCase().includes(s) ||
-      (app.trackingCode || '').toLowerCase().includes(s) ||
-      (app.positionTitle || (app as any).jobTitle || '').toLowerCase().includes(s);
+      trackingCode.toLowerCase().includes(s) ||
+      positionTitle.toLowerCase().includes(s);
     const matchesStatus = statusFilter === 'All' || app.status === statusFilter;
     const matchesJob = jobFilter === 'All' || app.jobId === jobFilter;
     const matchesType = applicantTypeFilter === 'All' || app.applicantType === 'internal';
@@ -268,7 +291,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const handleOpenDossier = (app: ApplicationRecord) => {
     setDossierError(null);
     setSelectedApp(app);
-    setNewStatus(app.status);
+    setNewStatus(app.status || 'Submitted');
     setAdminRemarks(app.adminRemarks || '');
     setInterviewScore(app.interviewScore);
     setFinalBoardDecision(app.finalBoardDecision);
@@ -355,7 +378,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
       setSyncFeedback({
         type: 'success',
-        message: `"${job.positionTitle}" (${job.plantillaItemNumber || job.itemNo}) marked as ${
+        message: `"${job.positionTitle}" (${job.plantillaItemNumber || job.itemNo || 'N/A'}) marked as ${
           nextStatus === 'Open' ? 'Active / Open' : 'Expired / Closed'
         }.`,
       });
@@ -556,6 +579,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     }
   };
 
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth);
+    } catch {
+      // Ignore if already signed out
+    }
+    setIsAuthenticated(false);
+    setSelectedApp(null);
+    setLoginPassword('');
+    onAuthChange?.(false);
+  };
+
   if (!isAuthenticated) {
     const handleGmailAdminLogin = async () => {
       try {
@@ -607,6 +642,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       }
 
       try {
+        setIsSubmittingCredentials(true);
         setLoginError(null);
 
         if (rawIdentifier.includes('@')) {
@@ -686,6 +722,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         setLoginError(
           'Invalid credentials or unauthorized HR Admin account. Please verify your sign-in details.'
         );
+      } finally {
+        setIsSubmittingCredentials(false);
       }
     };
 
@@ -693,7 +731,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       <button
         type="button"
         onClick={handleGmailAdminLogin}
-        disabled={isGoogleSigningIn}
+        disabled={isGoogleSigningIn || isSubmittingCredentials}
         className="w-full bg-white hover:bg-slate-50 disabled:opacity-60 text-slate-900 border border-slate-300 py-2.5 px-4 rounded-xs font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-2xs cursor-pointer"
       >
         <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
@@ -723,8 +761,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     );
 
     return (
-      <div className="max-w-3xl mx-auto my-5 font-['DM_Sans','Plus_Jakarta_Sans',sans-serif] text-slate-900">
-        <div className="bg-white border border-slate-200 rounded-md shadow-xs overflow-hidden">
+      <div className="w-full my-5 font-['DM_Sans','Plus_Jakarta_Sans',sans-serif] text-slate-900">
+        <div className="w-full bg-white border border-slate-200 rounded-md shadow-xs overflow-hidden">
           <div className="bg-[#003366] px-6 py-4 text-white flex items-center justify-between gap-3 border-b-2 border-[#C69214]">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-9 h-9 rounded-xs bg-white/10 border border-amber-400/50 text-amber-300 flex items-center justify-center shrink-0">
@@ -734,7 +772,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 <div className="inline-block bg-white/10 border border-amber-400/50 text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-xs uppercase tracking-widest mb-1">
                   DA-BFAR RECRUITMENT PORTAL • HRMPSB ACCESS
                 </div>
-                <h2 className="text-sm sm:text-lg font-black tracking-tight text-white truncate">
+                <h2
+                  className="text-lg sm:text-xl font-bold tracking-tight text-white truncate"
+                  style={SERIF_HEADING_STYLE}
+                >
                   HR ADMIN &amp; HRMPSB SELECTION PORTAL
                 </h2>
                 <p className="text-[11px] text-sky-100/90 mt-0.5 truncate">
@@ -765,7 +806,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <KeyRound className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold tracking-tight text-slate-900">
+                  <h3
+                    className="text-base sm:text-lg font-bold tracking-tight text-slate-900"
+                    style={SERIF_HEADING_STYLE}
+                  >
                     Authorized Personnel Verification
                   </h3>
                   <p className="text-[11px] text-slate-600 leading-snug">
@@ -907,10 +951,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
                 <button
                   type="submit"
-                  className="w-full bg-[#003366] hover:bg-[#002244] text-white py-2.5 px-4 rounded-xs font-bold text-xs shadow-2xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  disabled={isSubmittingCredentials || isGoogleSigningIn}
+                  className="w-full bg-[#003366] hover:bg-[#002244] disabled:opacity-60 text-white py-2.5 px-4 rounded-xs font-bold text-xs shadow-2xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Lock className="w-3.5 h-3.5 text-amber-300" />
-                  <span>Verify Role &amp; Enter Dashboard</span>
+                  <span>
+                    {isSubmittingCredentials
+                      ? 'Verifying Credentials...'
+                      : 'Verify Role & Enter Dashboard'}
+                  </span>
                 </button>
 
                 <div className="pt-1">{renderGmailButton()}</div>
@@ -952,20 +1001,23 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   }
 
   return (
-    <div className="space-y-6 font-['DM_Sans','Plus_Jakarta_Sans',sans-serif] text-slate-900">
+    <div className="w-full space-y-6 font-['DM_Sans','Plus_Jakarta_Sans',sans-serif] text-slate-900">
       <div className="bg-[#003366] text-white rounded-md p-4 border-b-2 border-[#C69214] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xs bg-white/10 border border-amber-400/50 text-amber-300 flex items-center justify-center font-bold text-sm">
+          <div className="w-10 h-10 rounded-xs bg-white/10 border border-amber-400/50 text-amber-300 flex items-center justify-center font-bold text-sm shrink-0">
             <BadgeCheck className="w-5 h-5 text-amber-300" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="bg-amber-400 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded-xs uppercase tracking-wider">
                 Verified Session
               </span>
               <span className="text-sky-100 text-xs">Station: BFAR Central Office (NCR)</span>
             </div>
-            <h3 className="text-sm font-bold text-white mt-0.5">
+            <h3
+              className="text-base sm:text-lg font-bold text-white mt-0.5"
+              style={SERIF_HEADING_STYLE}
+            >
               Role: {getRoleLabel(verifiedRole)}
             </h3>
           </div>
@@ -983,12 +1035,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           </span>
           <button
             type="button"
-            onClick={() => {
-              setIsAuthenticated(false);
-              setLoginPassword('');
-              onAuthChange?.(false);
-            }}
-            className="bg-white/10 hover:bg-white/20 text-white border border-amber-400/50 px-3 py-1.5 rounded-xs text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+            onClick={handleSignOut}
+            className="bg-white/10 hover:bg-white/20 text-white border border-amber-400/50 px-3 py-1.5 rounded-xs text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
           >
             <LogOut className="w-3.5 h-3.5 text-amber-300" />
             <span>Sign Out</span>
@@ -1067,7 +1115,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           </div>
           <span className="text-[10px] text-slate-500">Deadline Passed</span>
         </div>
-        <div className="bg-white p-3.5 rounded-md border border-slate-200 shadow-2xs col-span-2 sm:col-span-1 lg:col-span-2">
+        <div className="bg-white p-3.5 rounded-md border border-slate-200 shadow-2xs col-span-2">
           <span className="text-[10px] font-bold text-slate-500 uppercase block">
             Internal Promotions
           </span>
@@ -1208,7 +1256,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         <div className="w-12 h-12 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500">
                           <FileText className="w-6 h-6" />
                         </div>
-                        <h4 className="font-bold text-slate-900 text-sm">
+                        <h4
+                          className="font-bold text-slate-900 text-base"
+                          style={SERIF_HEADING_STYLE}
+                        >
                           {applications.length === 0
                             ? 'No recruitment records are currently available.'
                             : 'No Matching Applications Found'}
@@ -1222,83 +1273,90 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     </td>
                   </tr>
                 ) : (
-                  filteredApps.map((app) => (
-                    <tr key={app.id} className="hover:bg-blue-50/50 transition-colors">
-                      <td className="py-3 px-3 font-mono font-bold text-[#003366]">
-                        {app.trackingCode}
-                      </td>
-                      <td className="py-3 px-3">
-                        <div className="font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
-                          <span>{app.personalInfo?.fullName || (app as any).applicantName}</span>
-                          {app.applicantType === 'internal' && (
-                            <span className="bg-amber-50 text-amber-950 text-[9px] font-bold px-1.5 py-0.5 rounded-xs inline-flex items-center gap-1 border border-amber-200">
-                              <UserCheck className="w-2.5 h-2.5 text-emerald-700" />
-                              <span>
-                                BFAR Staff
-                                {(app as any).employmentStatus
-                                  ? ` • ${(app as any).employmentStatus}`
-                                  : ''}{' '}
-                                (SG {app.currentSalaryGrade || 11})
+                  filteredApps.map((app) => {
+                    const applicantName =
+                      app.personalInfo?.fullName || (app as any).applicantName || 'Applicant';
+                    const applicantEmail =
+                      app.personalInfo?.email || (app as any).email || '';
+                    const positionTitle =
+                      app.positionTitle || (app as any).jobTitle || 'Plantilla Position';
+                    const itemNumber =
+                      app.plantillaItemNo || (app as any).itemNumber || 'N/A';
+
+                    return (
+                      <tr key={app.id} className="hover:bg-blue-50/50 transition-colors">
+                        <td className="py-3 px-3 font-mono font-bold text-[#003366]">
+                          {app.trackingCode || 'N/A'}
+                        </td>
+                        <td className="py-3 px-3">
+                          <div className="font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                            <span>{applicantName}</span>
+                            {app.applicantType === 'internal' && (
+                              <span className="bg-amber-50 text-amber-950 text-[9px] font-bold px-1.5 py-0.5 rounded-xs inline-flex items-center gap-1 border border-amber-200">
+                                <UserCheck className="w-2.5 h-2.5 text-emerald-700" />
+                                <span>
+                                  BFAR Staff
+                                  {(app as any).employmentStatus
+                                    ? ` • ${(app as any).employmentStatus}`
+                                    : ''}{' '}
+                                  (SG {app.currentSalaryGrade || 11})
+                                </span>
                               </span>
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          {app.personalInfo?.email || (app as any).email}
-                        </div>
-                      </td>
-                      <td className="py-3 px-3">
-                        <div className="font-semibold text-slate-900">
-                          {app.positionTitle || (app as any).jobTitle}
-                        </div>
-                        <div className="text-[10px] text-slate-500 font-mono">
-                          {app.plantillaItemNo || (app as any).itemNumber}
-                        </div>
-                      </td>
-                      <td className="py-3 px-3">
-                        <span
-                          className={`font-bold font-mono px-2 py-0.5 rounded-xs text-[11px] border ${
-                            (app.aiScreening?.overallScore || 0) >= 90
-                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                              : (app.aiScreening?.overallScore || 0) >= 80
-                              ? 'bg-sky-50 text-[#003366] border-blue-200'
-                              : 'bg-amber-50 text-amber-900 border-amber-200'
-                          }`}
-                        >
-                          {app.aiScreening?.overallScore || 85}%
-                        </span>
-                      </td>
-                      <td className="py-3 px-3">
-                        <span className="inline-block px-2 py-0.5 rounded-xs text-[10px] font-bold bg-sky-50 text-[#003366] border border-blue-200">
-                          {app.status}
-                        </span>
-                      </td>
-                      <td className="py-3 px-3 text-xs">
-                        {app.finalBoardDecision ? (
-                          <span className="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-xs border border-emerald-200">
-                            {app.finalBoardDecision}
-                          </span>
-                        ) : (
-                          <span className="text-slate-500 italic">Under Deliberation</span>
-                        )}
-                        {app.interviewScore !== undefined && (
-                          <div className="text-[10px] text-slate-500 font-mono mt-0.5">
-                            Interview: {app.interviewScore}/100
+                            )}
                           </div>
-                        )}
-                      </td>
-                      <td className="py-3 px-3 text-center">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenDossier(app)}
-                          className="bg-[#003366] hover:bg-[#002244] text-white px-3 py-1.5 rounded-xs text-xs font-semibold flex items-center justify-center gap-1 mx-auto shadow-2xs transition-colors cursor-pointer"
-                        >
-                          <Eye className="w-3.5 h-3.5 text-amber-300" />
-                          <span>Review Dossier</span>
-                        </button>
-                      </td>
-                    </tr>
-                  ))
+                          {applicantEmail && (
+                            <div className="text-[10px] text-slate-500">{applicantEmail}</div>
+                          )}
+                        </td>
+                        <td className="py-3 px-3">
+                          <div className="font-semibold text-slate-900">{positionTitle}</div>
+                          <div className="text-[10px] text-slate-500 font-mono">{itemNumber}</div>
+                        </td>
+                        <td className="py-3 px-3">
+                          <span
+                            className={`font-bold font-mono px-2 py-0.5 rounded-xs text-[11px] border ${
+                              (app.aiScreening?.overallScore || 0) >= 90
+                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                : (app.aiScreening?.overallScore || 0) >= 80
+                                ? 'bg-sky-50 text-[#003366] border-blue-200'
+                                : 'bg-amber-50 text-amber-900 border-amber-200'
+                            }`}
+                          >
+                            {app.aiScreening?.overallScore ?? 85}%
+                          </span>
+                        </td>
+                        <td className="py-3 px-3">
+                          <span className="inline-block px-2 py-0.5 rounded-xs text-[10px] font-bold bg-sky-50 text-[#003366] border border-blue-200">
+                            {app.status || 'Submitted'}
+                          </span>
+                        </td>
+                        <td className="py-3 px-3 text-xs">
+                          {app.finalBoardDecision ? (
+                            <span className="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-xs border border-emerald-200">
+                              {app.finalBoardDecision}
+                            </span>
+                          ) : (
+                            <span className="text-slate-500 italic">Under Deliberation</span>
+                          )}
+                          {app.interviewScore !== undefined && (
+                            <div className="text-[10px] text-slate-500 font-mono mt-0.5">
+                              Interview: {app.interviewScore}/100
+                            </div>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 text-center">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenDossier(app)}
+                            className="bg-[#003366] hover:bg-[#002244] text-white px-3 py-1.5 rounded-xs text-xs font-semibold flex items-center justify-center gap-1 mx-auto shadow-2xs transition-colors cursor-pointer"
+                          >
+                            <Eye className="w-3.5 h-3.5 text-amber-300" />
+                            <span>Review Dossier</span>
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </tbody>
             </table>
@@ -1318,7 +1376,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   </span>
                   <span className="text-sky-100 text-xs font-mono">DA-BFAR PORTAL REPOSITORY</span>
                 </div>
-                <h3 className="text-base font-black text-white">
+                <h3
+                  className="text-lg sm:text-xl font-bold text-white"
+                  style={SERIF_HEADING_STYLE}
+                >
                   Official Plantilla Vacancy Synchronization Engine
                 </h3>
                 <p className="text-xs text-sky-100 max-w-2xl leading-relaxed">
@@ -1473,7 +1534,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
             <div>
-              <h4 className="text-sm font-bold text-slate-900">
+              <h4
+                className="text-lg font-bold text-slate-900"
+                style={SERIF_HEADING_STYLE}
+              >
                 Official Plantilla Items Ledger ({visibleJobs.length})
               </h4>
               <p className="text-xs text-slate-600">
@@ -1482,7 +1546,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </p>
             </div>
 
-            <div className="flex items-center gap-1.5 text-xs">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
               <span className="text-slate-600 font-medium">Filter:</span>
               <button
                 type="button"
@@ -1529,8 +1593,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               })
               .map((job) => {
                 const isOpen = job.status === 'Open';
-                const deadline = job.applicationDeadline || job.closingDate;
-                const posted = job.datePosted || job.postingDate;
+                const deadline = job.applicationDeadline || job.closingDate || 'Open until filled';
+                const posted = job.datePosted || job.postingDate || 'N/A';
+                const itemNo = job.plantillaItemNumber || job.itemNo || 'N/A';
                 const isBusy = updatingJobId === job.id;
 
                 return (
@@ -1545,7 +1610,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-1 flex-wrap">
                         <span className="font-mono text-[10px] font-bold text-[#003366] bg-sky-50 px-2 py-0.5 rounded-xs border border-blue-200">
-                          {job.plantillaItemNumber || job.itemNo}
+                          {itemNo}
                         </span>
                         <div className="flex items-center gap-1.5">
                           <span className="font-mono text-[10px] font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-xs border border-slate-200">
@@ -1564,7 +1629,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       </div>
 
                       <div>
-                        <h5 className="font-bold text-slate-900 text-sm">{job.positionTitle}</h5>
+                        <h5
+                          className="font-bold text-[#003366] text-base sm:text-lg leading-snug"
+                          style={SERIF_HEADING_STYLE}
+                        >
+                          {job.positionTitle}
+                        </h5>
                         <p className="text-xs text-slate-600 font-medium mt-0.5">{job.division}</p>
                         <p className="text-[11px] text-slate-500">
                           {job.office || 'BFAR Central Office'}
@@ -1597,19 +1667,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         <div>
                           <strong className="text-slate-900">Education:</strong>{' '}
                           <span className="line-clamp-1">
-                            {job.qualificationStandards?.education}
+                            {job.qualificationStandards?.education || 'N/A'}
                           </span>
                         </div>
                         <div>
                           <strong className="text-slate-900">Eligibility:</strong>{' '}
                           <span className="line-clamp-1">
-                            {job.qualificationStandards?.eligibility}
+                            {job.qualificationStandards?.eligibility || 'N/A'}
                           </span>
                         </div>
                       </div>
                     </div>
 
-                    <div className="pt-2 border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+                    <div className="pt-2.5 border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap">
                       <a
                         href={
                           job.officialSourceUrl ||
@@ -1623,7 +1693,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         <ExternalLink className="w-3 h-3 text-[#003366]" />
                       </a>
 
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
                         <button
                           type="button"
                           onClick={() => handleOpenEditJob(job)}
@@ -1667,7 +1737,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       {adminTab === 'matrix' && (
         <div className="bg-white rounded-b-md border border-slate-200 shadow-xs p-5 space-y-4">
           <div>
-            <h3 className="text-sm font-bold text-slate-900">
+            <h3
+              className="text-lg sm:text-xl font-bold text-slate-900"
+              style={SERIF_HEADING_STYLE}
+            >
               Comparative Assessment Form (CAR) - Ranked Applicant Summary
             </h3>
             <p className="text-xs text-slate-600 mt-0.5">
@@ -1697,7 +1770,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     <td colSpan={9} className="py-12 text-center font-sans">
                       <div className="max-w-md mx-auto flex flex-col items-center justify-center text-center space-y-2">
                         <Scale className="w-8 h-8 text-slate-400" />
-                        <h4 className="font-bold text-slate-900 text-sm">
+                        <h4
+                          className="font-bold text-slate-900 text-base"
+                          style={SERIF_HEADING_STYLE}
+                        >
                           Comparative Assessment Matrix Empty
                         </h4>
                         <p className="text-xs text-slate-500">
@@ -1723,10 +1799,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       <tr key={app.id} className="hover:bg-blue-50/50">
                         <td className="p-2.5 font-bold text-slate-900">#{idx + 1}</td>
                         <td className="p-2.5 font-sans font-bold text-slate-900">
-                          {app.personalInfo?.fullName || (app as any).applicantName}
+                          {app.personalInfo?.fullName || (app as any).applicantName || 'Applicant'}
                         </td>
                         <td className="p-2.5 font-sans text-slate-600">
-                          {app.positionTitle || (app as any).jobTitle}
+                          {app.positionTitle || (app as any).jobTitle || 'Plantilla Position'}
                         </td>
                         <td className="p-2.5 text-center">{edu}%</td>
                         <td className="p-2.5 text-center">{exp}%</td>
@@ -1763,14 +1839,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     {selectedApp.trackingCode}
                   </span>
                 </div>
-                <h3 className="text-xl font-black">
-                  {selectedApp.personalInfo?.fullName || (selectedApp as any).applicantName}
+                <h3
+                  className="text-2xl font-bold text-white"
+                  style={SERIF_HEADING_STYLE}
+                >
+                  {selectedApp.personalInfo?.fullName ||
+                    (selectedApp as any).applicantName ||
+                    'Applicant'}
                 </h3>
                 <p className="text-xs text-sky-100 mt-0.5">
                   Applied for:{' '}
-                  <strong>{selectedApp.positionTitle || (selectedApp as any).jobTitle}</strong> •
-                  Plantilla Item:{' '}
-                  {selectedApp.plantillaItemNo || (selectedApp as any).itemNumber}
+                  <strong>
+                    {selectedApp.positionTitle || (selectedApp as any).jobTitle || 'N/A'}
+                  </strong>{' '}
+                  • Plantilla Item:{' '}
+                  {selectedApp.plantillaItemNo || (selectedApp as any).itemNumber || 'N/A'}
                 </p>
               </div>
 
@@ -1796,7 +1879,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <div className="flex items-center gap-2">
                     <Sparkles className="w-5 h-5 text-[#003366]" />
                     <div>
-                      <h4 className="font-bold text-sm text-[#003366]">
+                      <h4
+                        className="font-bold text-lg text-[#003366]"
+                        style={SERIF_HEADING_STYLE}
+                      >
                         Gemini AI HRMPSB Pre-Screening Evaluation
                       </h4>
                       <span className="text-[10px] text-slate-600">
@@ -1810,7 +1896,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       Suitability Index
                     </span>
                     <span className="text-2xl font-black text-[#003366]">
-                      {selectedApp.aiScreening?.overallScore || 90}/100
+                      {selectedApp.aiScreening?.overallScore ?? 90}/100
                     </span>
                   </div>
                 </div>
@@ -1867,7 +1953,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       {selectedApp.latestIpcrRating && (
                         <span className="bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-xs font-bold border border-emerald-200 flex items-center gap-1">
                           <BadgeCheck className="w-3 h-3 text-emerald-700" />
-                          IPCR: {selectedApp.latestIpcrRating.toFixed(2)}/5.00
+                          IPCR: {Number(selectedApp.latestIpcrRating).toFixed(2)}/5.00
                         </span>
                       )}
                     </div>
@@ -1920,7 +2006,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
 
               <div className="bg-[#003366] text-white p-4 rounded-md space-y-4 border-b-2 border-[#C69214]">
-                <h4 className="font-bold text-xs uppercase tracking-wider text-amber-300">
+                <h4
+                  className="font-bold text-base tracking-wide text-amber-300"
+                  style={SERIF_HEADING_STYLE}
+                >
                   HRMPSB Deliberation &amp; Application Result Console
                 </h4>
 
@@ -1969,6 +2058,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     </label>
                     <input
                       type="number"
+                      min={0}
+                      max={100}
                       placeholder="e.g. 94"
                       value={interviewScore ?? ''}
                       onChange={(e) =>
@@ -2027,7 +2118,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
             <div className="p-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
               <span className="text-[11px] text-slate-500">
-                Logged at: {selectedApp.submissionDate}
+                Logged at: {selectedApp.submissionDate || 'N/A'}
               </span>
               <div className="flex items-center space-x-2">
                 <button
@@ -2064,7 +2155,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     bfar.da.gov.ph / CS Form 9
                   </span>
                 </div>
-                <h3 className="text-base font-black text-white">
+                <h3
+                  className="text-xl font-bold text-white"
+                  style={SERIF_HEADING_STYLE}
+                >
                   {editingJob
                     ? `Edit Vacancy & Extend Deadline: ${editingJob.positionTitle}`
                     : 'Import & Verify Official Plantilla Vacancy'}

@@ -56,6 +56,10 @@ const APPOINTMENT_STATUS_OPTIONS: EmployeeStatus[] = [
   'CONSULTANT',
 ];
 
+const SERIF_HEADING_STYLE: React.CSSProperties = {
+  fontFamily: "'Cormorant Garamond', Georgia, serif",
+};
+
 function mapAppointmentStatusForAuth(status: EmployeeStatus): LegacyEmployeeStatus {
   switch (status) {
     case 'PERMANENT':
@@ -506,7 +510,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
   if (portalUser) {
     const isEmployee = portalUser.role === 'bfar_employee';
     return (
-      <div className="mb-4 bg-white border border-slate-200 rounded-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs font-['DM_Sans','Plus_Jakarta_Sans',sans-serif]">
+      <div className="w-full mb-4 bg-white border border-slate-200 rounded-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs font-['DM_Sans','Plus_Jakarta_Sans',sans-serif]">
         <div className="flex items-center gap-2 text-xs">
           <span
             className={`px-2.5 py-0.5 rounded-xs font-bold text-[10px] uppercase tracking-wider border ${
@@ -517,7 +521,9 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
           >
             {isEmployee ? 'BFAR Employee' : 'External Applicant'}
           </span>
-          <span className="font-bold text-slate-900">{portalUser.fullName}</span>
+          <span className="font-bold text-slate-900" style={SERIF_HEADING_STYLE}>
+            {portalUser.fullName}
+          </span>
           <span className="text-slate-500 hidden sm:inline">({portalUser.email})</span>
         </div>
 
@@ -534,12 +540,8 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
   }
 
   return (
-    <div className="py-5 sm:py-8 flex items-center justify-center font-['DM_Sans','Plus_Jakarta_Sans',sans-serif] text-slate-900">
-      <div
-        className={`w-full bg-white border border-slate-200 rounded-md shadow-xs overflow-hidden transition-all ${
-          selectedOption === 'admin' ? 'max-w-3xl' : 'max-w-md'
-        }`}
-      >
+    <div className="w-full py-5 sm:py-8 font-['DM_Sans','Plus_Jakarta_Sans',sans-serif] text-slate-900">
+      <div className="w-full bg-white border border-slate-200 rounded-md shadow-xs overflow-hidden transition-all">
         {/* Front-Page Matched Dark Navy + Gold Banner */}
         <div className="bg-[#024794] px-6 py-4 text-white flex items-center justify-between gap-3 border-b-2 border-[#C69214]">
           <div className="flex items-center gap-3 min-w-0">
@@ -549,7 +551,10 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                   ? 'DA-BFAR HRMIS • ROLE-BASED HRMPSB ACCESS'
                   : 'DA-BFAR RECRUITMENT PORTAL • ROLE-BASED POV'}
               </div>
-              <h1 className="text-sm sm:text-lg font-black tracking-tight text-white truncate">
+              <h1
+                className="text-lg sm:text-2xl font-bold tracking-wide text-white truncate"
+                style={SERIF_HEADING_STYLE}
+              >
                 {selectedOption === 'admin'
                   ? 'HR ADMIN (HRMPSB PORTAL)'
                   : authMode === 'login'
@@ -588,7 +593,10 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                   : 'bg-white border-slate-200 hover:border-slate-300'
               }`}
             >
-              <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#024794]">
+              <div
+                className="flex items-center gap-1.5 text-sm font-bold text-[#024794]"
+                style={SERIF_HEADING_STYLE}
+              >
                 <UserCheck className="w-3.5 h-3.5 text-[#024794] shrink-0" />
                 <span>1. BFAR Employee</span>
               </div>
@@ -606,7 +614,10 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                   : 'bg-white border-slate-200 hover:border-slate-300'
               }`}
             >
-              <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#024794]">
+              <div
+                className="flex items-center gap-1.5 text-sm font-bold text-[#024794]"
+                style={SERIF_HEADING_STYLE}
+              >
                 <Briefcase className="w-3.5 h-3.5 text-[#024794] shrink-0" />
                 <span>2. External Applicant</span>
               </div>
@@ -624,7 +635,10 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                   : 'bg-amber-50/60 border-amber-300/80 hover:bg-amber-50'
               }`}
             >
-              <div className="flex items-center gap-1.5 text-xs font-extrabold text-amber-950">
+              <div
+                className="flex items-center gap-1.5 text-sm font-bold text-amber-950"
+                style={SERIF_HEADING_STYLE}
+              >
                 <Shield className="w-3.5 h-3.5 text-[#C69214] shrink-0" />
                 <span>3. HR Admin (HRMPSB)</span>
               </div>
@@ -1036,7 +1050,10 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                     <KeyRound className="w-4 h-4" />
                   </div>
                   <div>
-                    <h2 className="text-sm font-bold tracking-tight text-slate-900">
+                    <h2
+                      className="text-base sm:text-lg font-bold tracking-wide text-slate-900"
+                      style={SERIF_HEADING_STYLE}
+                    >
                       Authorized Personnel Verification
                     </h2>
                     <p className="text-[11px] text-slate-600 leading-snug">
@@ -1098,7 +1115,10 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
               {adminSignInMethod === 'google' ? (
                 <div className="space-y-3.5">
                   <div className="bg-sky-50 border border-blue-200 rounded-xs p-3.5 text-xs text-slate-900 space-y-1">
-                    <span className="font-bold text-[#024794] block">
+                    <span
+                      className="font-bold text-sm text-[#024794] block"
+                      style={SERIF_HEADING_STYLE}
+                    >
                       DA-BFAR Google Workspace / HR Admin SSO
                     </span>
                     <p className="text-[11px] text-slate-600 leading-relaxed">
@@ -1198,9 +1218,9 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
 
               {/* Statutory Notice & Warning */}
               <div className="bg-amber-50 border border-amber-300/90 p-3.5 rounded-xs text-xs space-y-1 text-slate-700">
-                <div className="flex items-center gap-1.5 text-amber-950 font-bold text-[11px]">
+                <div className="flex items-center gap-1.5 text-amber-950 font-bold text-xs">
                   <Lock className="w-3.5 h-3.5 text-[#C69214] shrink-0" />
-                  <span>
+                  <span style={SERIF_HEADING_STYLE} className="text-sm">
                     Statutory Notice &amp; Warning (Republic Act No. 10173 &amp; CSC ORAOHRA):
                   </span>
                 </div>
@@ -1224,7 +1244,9 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
             <div className="bg-[#024794] text-white px-4 py-3 flex items-center justify-between border-b-2 border-[#C69214]">
               <div className="flex items-center gap-2">
                 <KeyRound className="w-4 h-4 text-amber-300" />
-                <h3 className="font-bold text-xs">6-Digit Account Verification</h3>
+                <h3 className="font-bold text-sm" style={SERIF_HEADING_STYLE}>
+                  6-Digit Account Verification
+                </h3>
               </div>
               <button
                 type="button"

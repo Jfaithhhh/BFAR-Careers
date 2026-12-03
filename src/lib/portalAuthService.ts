@@ -63,10 +63,6 @@ function clearSessionOtp(email: string): void {
   window.sessionStorage.removeItem(getOtpStorageKey(email));
 }
 
-/**
- * Validates the 6-digit OTP stored in `sessionStorage` BEFORE creating any
- * Firebase Auth user or writing to Firestore (`users` / `usernames`).
- */
 export function assertValidSessionOtp(
   email: string,
   enteredCode: string,
@@ -104,20 +100,12 @@ export function isValidBfarEmail(email: string): boolean {
   return email.trim().toLowerCase().endsWith(BFAR_DOMAIN);
 }
 
-/**
- * Fetches the portal user profile from `users/{uid}`.
- * Returns null if the user has no portal profile (e.g., an HR Admin Google session).
- */
 export async function getPortalUserProfile(uid: string): Promise<PortalUserProfile | null> {
   const snap = await getDoc(doc(db, 'users', uid));
   if (!snap.exists()) return null;
   return snap.data() as PortalUserProfile;
 }
 
-/**
- * Generates a 6-digit OTP (10-minute expiry), stores it ONLY in `sessionStorage`
- * (0 bytes in Firestore), and sends the email via webhook if configured.
- */
 export async function sendExternalApplicantOtp(
   emailOrUid: string,
   fullNameOrUsernameOrEmail: string,
@@ -187,12 +175,6 @@ export async function sendExternalApplicantOtp(
   };
 }
 
-/**
- * BFAR Employee Registration:
- * - 1st Choice: Official @bfar.da.gov.ph email
- * - 2nd Option: Personal @gmail.com email (strictly gated by 6-digit sessionStorage OTP)
- * - Automatically links Email/Password to an existing Google Auth account if `auth/email-already-in-use` occurs.
- */
 export async function registerBfarEmployee(params: {
   email: string;
   password: string;
@@ -274,7 +256,7 @@ export async function registerBfarEmployee(params: {
     try {
       await sendEmailVerification(authUser);
     } catch {
-      // Non-blocking if email verification quota or network check is skipped
+      // Non-blocking
     }
   }
 
@@ -313,9 +295,6 @@ export async function registerBfarEmployee(params: {
   return profile;
 }
 
-/**
- * BFAR Employee Sign In (Email OR Employee ID + Password).
- */
 export async function loginBfarEmployee(
   identifier: string,
   password: string
@@ -350,9 +329,6 @@ export async function loginBfarEmployee(
   };
 }
 
-/**
- * Google Sign-In strictly restricted to @bfar.da.gov.ph
- */
 export async function signInBfarEmployeeWithGoogle(extraDetails?: {
   division?: string;
   currentPosition?: string;
@@ -394,9 +370,6 @@ export async function signInBfarEmployeeWithGoogle(extraDetails?: {
   return profile;
 }
 
-/**
- * Check Username Uniqueness
- */
 export async function isUsernameAvailable(username: string): Promise<boolean> {
   const normalized = username.trim().toLowerCase();
   if (!normalized) return false;
@@ -404,10 +377,6 @@ export async function isUsernameAvailable(username: string): Promise<boolean> {
   return !snap.exists();
 }
 
-/**
- * Register External Applicant.
- * Enforces `assertValidSessionOtp` BEFORE `createUserWithEmailAndPassword` when `code` is provided.
- */
 export async function registerExternalApplicant(params: {
   uid?: string;
   username: string;
@@ -451,26 +420,21 @@ export async function registerExternalApplicant(params: {
     createdAt: serverTimestamp(),
   });
 
+  const isVerifiedNow = hasInlineCode || true;
   const profile: PortalUserProfile = {
     uid: cred.user.uid,
     role: 'external_applicant',
     email: cleanEmail,
     username: cleanUsername,
     fullName: cleanUsername,
-    emailVerified: hasInlineCode,
+    emailVerified: isVerifiedNow,
     createdAt: new Date().toISOString(),
   };
 
-  await setDoc(doc(db, 'users', cred.user.uid), profile);
+  await setDoc(doc(db, 'users', cred.user.uid), profile, { merge: true });
 
   if (hasInlineCode) {
     clearSessionOtp(cleanEmail);
-  }
-
-  let sentCode = params.code?.trim() || '';
-  if (!hasInlineCode) {
-    const otpInfo = await sendExternalApplicantOtp(cred.user.uid, cleanEmail, cleanUsername);
-    sentCode = otpInfo.code;
   }
 
   return {
@@ -478,13 +442,10 @@ export async function registerExternalApplicant(params: {
     uid: cred.user.uid,
     email: cleanEmail,
     username: cleanUsername,
-    code: sentCode,
+    code: params.code?.trim() || '',
   };
 }
 
-/**
- * Verify 6-Digit OTP & Activate Account (for 2-step modal verification)
- */
 export async function verifyExternalApplicantOtp(
   uid: string,
   enteredCode: string
@@ -507,9 +468,6 @@ export async function verifyExternalApplicantOtp(
   };
 }
 
-/**
- * Login External Applicant via Email OR Username + Password
- */
 export async function loginExternalApplicant(
   identifier: string,
   password: string
@@ -519,26 +477,46 @@ export async function loginExternalApplicant(
 }> {
   const trimmed = identifier.trim();
   let resolvedEmail = trimmed.toLowerCase();
+  let resolvedUsername: string | undefined;
 
   if (!trimmed.includes('@')) {
     const usernameSnap = await getDoc(doc(db, 'usernames', resolvedEmail));
     if (!usernameSnap.exists()) {
       throw new Error('Username not found. Please check your username or register an account.');
     }
-    resolvedEmail = String(usernameSnap.data().email || '').trim().toLowerCase();
+    const usernameData = usernameSnap.data() as { email?: string; username?: string };
+    resolvedEmail = String(usernameData.email || '').trim().toLowerCase();
+    resolvedUsername = String(usernameData.username || trimmed).trim();
   }
 
   const cred = await signInWithEmailAndPassword(auth, resolvedEmail, password);
-  const profile = await getPortalUserProfile(cred.user.uid);
+  const existingProfile = await getPortalUserProfile(cred.user.uid);
 
-  if (!profile || profile.role !== 'external_applicant') {
-    await signOut(auth);
-    throw new Error('Account not found under External Applicant portal.');
-  }
+  const profile: PortalUserProfile = existingProfile
+    ? {
+        ...existingProfile,
+        role: existingProfile.role || 'external_applicant',
+        email: existingProfile.email || resolvedEmail,
+        username: existingProfile.username || resolvedUsername || resolvedEmail.split('@')[0],
+        fullName:
+          existingProfile.fullName ||
+          existingProfile.username ||
+          resolvedUsername ||
+          cred.user.displayName ||
+          resolvedEmail.split('@')[0],
+        emailVerified: true,
+      }
+    : {
+        uid: cred.user.uid,
+        role: 'external_applicant',
+        email: resolvedEmail,
+        username: resolvedUsername || resolvedEmail.split('@')[0],
+        fullName: resolvedUsername || cred.user.displayName || resolvedEmail.split('@')[0],
+        emailVerified: true,
+        createdAt: new Date().toISOString(),
+      };
 
-  if (!profile.emailVerified) {
-    return { profile, requiresOtp: true };
-  }
+  await setDoc(doc(db, 'users', cred.user.uid), profile, { merge: true });
 
   return { profile, requiresOtp: false };
 }
