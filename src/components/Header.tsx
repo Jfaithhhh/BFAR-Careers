@@ -22,8 +22,8 @@ interface HeaderProps {
   isExternalApplicantSession?: boolean;
 }
 
-const PORTAL_SANS_STYLE: React.CSSProperties = {
-  fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+const MERRIWEATHER_FONT_STYLE: React.CSSProperties = {
+  fontFamily: "'Merriweather', Georgia, 'Times New Roman', serif",
 };
 
 function formatPstClock(date: Date): string {
@@ -62,10 +62,12 @@ export const Header: React.FC<HeaderProps> = ({
   const govSealCandidates = [
     '/assets/ph_coat_of_arms_transparent.png',
     '/assets/ph_coat_of_arms.png',
+    '/govph-seal.png',
   ];
   const bfarLogoCandidates = [
     '/assets/bfar_da_logo_transparent.png',
     '/assets/bfar_da_logo.png',
+    '/bfar-logo.png',
   ];
 
   useEffect(() => {
@@ -95,33 +97,33 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header
       className="w-full bg-white border-b border-slate-200 shadow-2xs text-slate-800"
-      style={PORTAL_SANS_STYLE}
+      style={MERRIWEATHER_FONT_STYLE}
     >
       {/* Top GOVPH Utility Strip */}
-      <div className="w-full bg-[#071A2F] text-white px-3 sm:px-6 lg:px-8 py-1.5 text-[11px]">
+      <div className="w-full bg-[#024794] text-white px-4 sm:px-6 lg:px-8 py-1.5 text-[11px]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <span className="bg-[#C69214] text-[#071A2F] font-extrabold px-1.5 py-0.5 rounded-xs text-[10px] tracking-wider uppercase shrink-0">
+            <span className="bg-[#C69214] text-[#071A2F] font-black px-1.5 py-0.5 rounded-xs text-[10px] tracking-wider uppercase shrink-0">
               GOVPH
             </span>
             <span className="font-bold tracking-wide uppercase text-white">
               Republic of the Philippines
             </span>
-            <span className="text-slate-400 hidden sm:inline">|</span>
-            <span className="text-slate-200 truncate">
+            <span className="text-sky-200/70 hidden sm:inline">|</span>
+            <span className="text-sky-100 truncate">
               Internal Recruitment &amp; Personnel Promotion Portal
             </span>
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-2.5">
-            <span className="text-[11px] font-medium text-[#FCD34D] tabular-nums">
+            <span className="text-[11px] font-normal text-[#FCD34D] tabular-nums">
               {pstLabel}
             </span>
             <a
               href="https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/"
               target="_blank"
               rel="noreferrer"
-              className="text-slate-200 hover:text-white inline-flex items-center gap-1 underline-offset-2 hover:underline shrink-0"
+              className="text-white hover:text-[#FCD34D] inline-flex items-center gap-1 underline-offset-2 hover:underline shrink-0"
             >
               <span>bfar.da.gov.ph/careers</span>
               <ExternalLink className="w-3 h-3 text-[#FCD34D]" />
@@ -131,10 +133,10 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={() => setActiveTab('admin')}
               aria-current={activeTab === 'admin' ? 'page' : undefined}
-              className={`h-6 px-2.5 rounded-md border text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0 ${
+              className={`h-6 px-2.5 rounded-md border text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0 ${
                 activeTab === 'admin'
                   ? 'bg-[#C69214] text-[#071A2F] border-[#C69214]'
-                  : 'bg-[#0F3557] hover:bg-[#164773] text-white border-slate-500/40'
+                  : 'bg-[#033670] hover:bg-[#042B59] text-white border-white/25'
               }`}
             >
               <LogIn className="w-3 h-3 text-[#FCD34D]" />
@@ -146,17 +148,17 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={handleAdminSwitchToggle}
               aria-pressed={isHrAdminMode}
               title="Toggle HR & HRMPSB Portal mode"
-              className={`h-6 pl-2.5 pr-1 rounded-full border inline-flex items-center gap-2 text-[10px] font-semibold cursor-pointer shrink-0 transition-colors ${
+              className={`h-6 pl-2.5 pr-1 rounded-full border inline-flex items-center gap-2 text-[10px] font-bold cursor-pointer shrink-0 transition-colors ${
                 isHrAdminMode
-                  ? 'bg-[#123D66] border-[#C69214] text-white'
-                  : 'bg-[#0D2B49] hover:bg-[#13395F] border-slate-500/50 text-slate-100'
+                  ? 'bg-[#033670] border-[#C69214] text-white'
+                  : 'bg-[#033670]/90 hover:bg-[#042B59] border-white/25 text-white'
               }`}
             >
               <ShieldCheck className="w-3 h-3 text-[#FCD34D] shrink-0" />
               <span>HR &amp; HRMPSB Portal (Restricted)</span>
               <span
                 className={`w-4 h-4 rounded-full inline-flex items-center justify-center transition-colors ${
-                  isHrAdminMode ? 'bg-emerald-400 text-[#071A2F]' : 'bg-slate-600/80 text-slate-200'
+                  isHrAdminMode ? 'bg-emerald-400 text-[#071A2F]' : 'bg-white/25 text-white'
                 }`}
               >
                 <span className="w-2 h-2 rounded-full bg-current" />
@@ -167,15 +169,15 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Main Agency Masthead */}
-      <div className="w-full bg-white px-3 sm:px-6 lg:px-8 py-2.5 border-b border-slate-200">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="w-full bg-white px-4 sm:px-6 lg:px-8 py-3 border-b border-slate-200">
+        <div className="flex items-center gap-3.5 min-w-0">
           <div className="flex items-center gap-2 shrink-0">
             {activeGovSealSrc && (
               <img
                 src={activeGovSealSrc}
                 alt="Republic of the Philippines Seal"
                 onError={() => setGovSealSrcIdx((prev) => prev + 1)}
-                className="w-11 h-11 sm:w-12 sm:h-12 object-contain"
+                className="w-12 h-12 sm:w-14 sm:h-14 object-contain"
               />
             )}
 
@@ -184,30 +186,30 @@ export const Header: React.FC<HeaderProps> = ({
                 src={activeBfarLogoSrc}
                 alt="Department of Agriculture - Bureau of Fisheries and Aquatic Resources"
                 onError={() => setBfarLogoSrcIdx((prev) => prev + 1)}
-                className="w-11 h-11 sm:w-12 sm:h-12 object-contain"
+                className="w-12 h-12 sm:w-14 sm:h-14 object-contain"
               />
             )}
           </div>
 
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-600 leading-tight">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600 leading-tight">
               Republic of the Philippines
             </p>
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-600 leading-tight">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600 leading-tight">
               Department of Agriculture
             </p>
-            <h1 className="text-base sm:text-xl font-extrabold tracking-tight text-[#0F3557] uppercase leading-snug">
+            <h1 className="text-base sm:text-xl font-black tracking-tight text-[#024794] uppercase leading-snug">
               Bureau of Fisheries and Aquatic Resources
             </h1>
             <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px]">
-              <span className="bg-[#FBF7EC] text-[#9A6B00] border border-[#C69214]/50 font-bold px-2 py-0.5 rounded-xs">
+              <span className="bg-[#FBF7EC] text-[#9A6B00] border border-[#C69214]/60 font-bold px-2 py-0.5 rounded-xs">
                 Central Office (NCR) &bull; Quezon City
               </span>
               <span className="text-slate-600">
                 Fisheries Building Complex, BPI Compound, Brgy. Vasra, Visayas Avenue, Diliman
               </span>
               <span className="text-slate-300 hidden md:inline">|</span>
-              <span className="font-semibold text-[#0F3557]">
+              <span className="font-bold text-[#024794]">
                 Human Resource Merit Promotion and Selection Board (HRMPSB)
               </span>
             </div>
@@ -219,13 +221,13 @@ export const Header: React.FC<HeaderProps> = ({
       {!hideNavTabs && (
         <nav
           aria-label="Primary Portal Navigation"
-          className="w-full px-3 sm:px-6 lg:px-8 py-2 bg-white flex flex-wrap items-center gap-2"
+          className="w-full px-4 sm:px-6 lg:px-8 py-2 bg-white flex flex-wrap items-center gap-2"
         >
           <button
             type="button"
             onClick={() => setActiveTab('jobs')}
             aria-current={activeTab === 'jobs' ? 'page' : undefined}
-            className={`h-8 px-3 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+            className={`h-8 px-3 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
               activeTab === 'jobs'
                 ? 'bg-[#024794] text-white border-[#024794]'
                 : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300'
@@ -256,7 +258,7 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => setActiveTab('apply')}
                 aria-current={activeTab === 'apply' ? 'page' : undefined}
-                className={`h-8 px-3 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`h-8 px-3 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                   activeTab === 'apply'
                     ? 'bg-amber-50 border-amber-400 text-amber-950'
                     : 'bg-white hover:bg-amber-50/50 text-slate-800 border-slate-300'
@@ -273,7 +275,7 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => setActiveTab('internal')}
                 aria-current={activeTab === 'internal' ? 'page' : undefined}
-                className={`h-8 px-3 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                className={`h-8 px-3 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                   activeTab === 'internal'
                     ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
                     : 'bg-white hover:bg-emerald-50/40 text-slate-800 border-slate-300'
@@ -297,7 +299,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={() => setActiveTab('track')}
             aria-current={activeTab === 'track' ? 'page' : undefined}
-            className={`h-8 px-3 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+            className={`h-8 px-3 rounded-lg border text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
               activeTab === 'track'
                 ? 'bg-[#024794] text-white border-[#024794]'
                 : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300'

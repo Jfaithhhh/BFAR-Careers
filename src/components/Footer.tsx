@@ -1,234 +1,210 @@
 import React, { useState } from 'react';
 import { ExternalLink } from 'lucide-react';
 
-const FOOTER_FONT_STYLE: React.CSSProperties = {
-  fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-};
-
-const SERIF_HEADING_STYLE: React.CSSProperties = {
-  fontFamily: "'Cormorant Garamond', Georgia, serif",
+const MERRIWEATHER_FONT_STYLE: React.CSSProperties = {
+  fontFamily: "'Merriweather', Georgia, 'Times New Roman', serif",
 };
 
 export const Footer: React.FC = () => {
-  const [coatOfArmsError, setCoatOfArmsError] = useState(false);
-  const [bfarLogoError, setBfarLogoError] = useState(false);
+  const [govSealSrcIdx, setGovSealSrcIdx] = useState(0);
+  const [bfarLogoSrcIdx, setBfarLogoSrcIdx] = useState(0);
 
-  const showSealContainer = !coatOfArmsError || !bfarLogoError;
+  const govSealCandidates = [
+    '/assets/ph_coat_of_arms_transparent.png',
+    '/assets/ph_coat_of_arms.png',
+    '/govph-seal.png',
+  ];
+  const bfarLogoCandidates = [
+    '/assets/bfar_da_logo_transparent.png',
+    '/assets/bfar_da_logo.png',
+    '/bfar-logo.png',
+  ];
+
+  const activeGovSealSrc =
+    govSealSrcIdx < govSealCandidates.length ? govSealCandidates[govSealSrcIdx] : null;
+  const activeBfarLogoSrc =
+    bfarLogoSrcIdx < bfarLogoCandidates.length ? bfarLogoCandidates[bfarLogoSrcIdx] : null;
 
   return (
     <footer
-      style={FOOTER_FONT_STYLE}
-      className="w-full bg-[#0F3557] text-slate-200 text-xs mt-12 border-t-4 border-[#C69214] shadow-xs"
+      className="w-full bg-[#024794] text-white border-t-2 border-[#C69214]"
+      style={MERRIWEATHER_FONT_STYLE}
     >
-      <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          <div className="space-y-3">
-            <div className="flex items-center gap-3">
-              {showSealContainer && (
-                <div className="h-12 w-auto rounded-xl bg-white px-2.5 py-1 flex items-center gap-2 border border-[#DCE2E8] shadow-xs shrink-0">
-                  {!coatOfArmsError && (
-                    <img
-                      src="/assets/ph_coat_of_arms.png"
-                      alt="Coat of Arms of the Philippines"
-                      onError={() => setCoatOfArmsError(true)}
-                      className="h-9 w-auto object-contain"
-                    />
-                  )}
-                  {!bfarLogoError && (
-                    <img
-                      src="/assets/bfar_da_logo.png"
-                      alt="DA-BFAR Official Logo"
-                      onError={() => setBfarLogoError(true)}
-                      className="h-9 w-auto object-contain"
-                    />
-                  )}
-                </div>
-              )}
-              <div className="min-w-0">
-                <span
-                  className="font-bold text-white text-base block leading-tight tracking-wide"
-                  style={SERIF_HEADING_STYLE}
-                >
-                  REPUBLIC OF THE PHILIPPINES
-                </span>
-                <span className="text-[11px] text-[#C69214] font-semibold block mt-0.5">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-[11px] leading-relaxed">
+          {/* Column 1: Agency & Seal */}
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 shrink-0 bg-white px-2 py-1 rounded-xs">
+                {activeGovSealSrc && (
+                  <img
+                    src={activeGovSealSrc}
+                    alt="Republic of the Philippines Seal"
+                    onError={() => setGovSealSrcIdx((prev) => prev + 1)}
+                    className="w-9 h-9 object-contain"
+                  />
+                )}
+                {activeBfarLogoSrc && (
+                  <img
+                    src={activeBfarLogoSrc}
+                    alt="Department of Agriculture - BFAR Logo"
+                    onError={() => setBfarLogoSrcIdx((prev) => prev + 1)}
+                    className="w-9 h-9 object-contain"
+                  />
+                )}
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wide text-white">
+                  Republic of the Philippines
+                </p>
+                <p className="text-[10px] text-[#FCD34D] font-normal">
                   Department of Agriculture &bull; DA-BFAR
-                </span>
+                </p>
               </div>
             </div>
 
-            <p className="text-xs text-slate-200/90 leading-relaxed">
+            <p className="text-[10px] text-sky-100 font-normal">
               All content is in the public domain unless otherwise stated. Bureau of Fisheries and
-              Aquatic Resources (BFAR) Recruitment &amp; Selection Unit, PCA Bldg., Elliptical Road,
-              Diliman, Quezon City, Metro Manila.
+              Aquatic Resources (BFAR) Recruitment &amp; Selection Unit, Fisheries Building
+              Complex, BPI Compound, Brgy. Vasra, Visayas Avenue, Diliman, Quezon City.
             </p>
 
-            <div className="pt-1">
-              <span className="inline-block bg-[#071A2F] text-[#C69214] border border-[#C69214]/40 text-[11px] px-2.5 py-0.5 rounded font-mono font-semibold">
-                HRMIS Version 2.4-AI
-              </span>
-            </div>
+            <span className="inline-block bg-[#033670] text-[#FCD34D] border border-[#C69214]/50 text-[9px] font-bold px-2 py-0.5 rounded-xs uppercase tracking-wide">
+              HRMIS Version 2.4-AT
+            </span>
           </div>
 
-          <div>
-            <h4
-              className="font-bold text-white text-base uppercase tracking-wider mb-3"
-              style={SERIF_HEADING_STYLE}
-            >
-              ABOUT GOVPH
-            </h4>
-            <p className="text-xs text-slate-200/90 leading-relaxed mb-3">
-              Learn more about the Philippine government, its structure, how government works and the
-              people behind it.
+          {/* Column 2: About GOVPH */}
+          <div className="space-y-1.5">
+            <h2 className="text-[10px] font-bold uppercase tracking-wider text-[#FCD34D]">
+              About GOVPH
+            </h2>
+            <p className="text-[10px] text-sky-100 font-normal">
+              Learn more about the Philippine government, its structure, how government works and
+              the people behind it.
             </p>
-            <ul className="space-y-2 text-xs">
+            <ul className="space-y-1 text-[10px]">
               <li>
                 <a
-                  href="https://www.gov.ph"
+                  href="https://www.gov.ph/"
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#C69214] inline-flex items-center gap-1.5 transition-colors"
+                  rel="noreferrer"
+                  className="text-white hover:text-[#FCD34D] inline-flex items-center gap-1 underline-offset-2 hover:underline"
                 >
                   <span>GOV.PH</span>
-                  <ExternalLink className="w-3 h-3 text-[#C69214]/80 shrink-0" />
+                  <ExternalLink className="w-3 h-3 text-[#FCD34D]" />
                 </a>
               </li>
               <li>
                 <a
-                  href="https://data.gov.ph"
+                  href="https://data.gov.ph/"
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#C69214] inline-flex items-center gap-1.5 transition-colors"
+                  rel="noreferrer"
+                  className="text-white hover:text-[#FCD34D] inline-flex items-center gap-1 underline-offset-2 hover:underline"
                 >
                   <span>Open Data Portal</span>
-                  <ExternalLink className="w-3 h-3 text-[#C69214]/80 shrink-0" />
+                  <ExternalLink className="w-3 h-3 text-[#FCD34D]" />
                 </a>
               </li>
               <li>
                 <a
-                  href="https://www.officialgazette.gov.ph"
+                  href="https://www.officialgazette.gov.ph/"
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#C69214] inline-flex items-center gap-1.5 transition-colors"
+                  rel="noreferrer"
+                  className="text-white hover:text-[#FCD34D] inline-flex items-center gap-1 underline-offset-2 hover:underline"
                 >
                   <span>Official Gazette</span>
-                  <ExternalLink className="w-3 h-3 text-[#C69214]/80 shrink-0" />
+                  <ExternalLink className="w-3 h-3 text-[#FCD34D]" />
                 </a>
               </li>
             </ul>
           </div>
 
-          <div>
-            <h4
-              className="font-bold text-white text-base uppercase tracking-wider mb-3"
-              style={SERIF_HEADING_STYLE}
-            >
-              GOVERNMENT LINKS
-            </h4>
-            <ul className="space-y-2 text-xs">
+          {/* Column 3: Government Links */}
+          <div className="space-y-1.5">
+            <h2 className="text-[10px] font-bold uppercase tracking-wider text-[#FCD34D]">
+              Government Links
+            </h2>
+            <ul className="space-y-1 text-[10px]">
               <li>
                 <a
-                  href="https://president.gov.ph"
+                  href="https://op-proper.gov.ph/"
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#C69214] inline-flex items-center gap-1.5 transition-colors"
+                  rel="noreferrer"
+                  className="text-white hover:text-[#FCD34D] inline-flex items-center gap-1 underline-offset-2 hover:underline"
                 >
                   <span>Office of the President</span>
-                  <ExternalLink className="w-3 h-3 text-[#C69214]/80 shrink-0" />
+                  <ExternalLink className="w-3 h-3 text-[#FCD34D]" />
                 </a>
               </li>
               <li>
                 <a
-                  href="https://da.gov.ph"
+                  href="https://www.da.gov.ph/"
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#C69214] inline-flex items-center gap-1.5 transition-colors"
+                  rel="noreferrer"
+                  className="text-white hover:text-[#FCD34D] inline-flex items-center gap-1 underline-offset-2 hover:underline"
                 >
                   <span>Department of Agriculture (DA)</span>
-                  <ExternalLink className="w-3 h-3 text-[#C69214]/80 shrink-0" />
+                  <ExternalLink className="w-3 h-3 text-[#FCD34D]" />
                 </a>
               </li>
               <li>
                 <a
-                  href="https://csc.gov.ph"
+                  href="https://csc.gov.ph/"
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#C69214] inline-flex items-center gap-1.5 transition-colors"
+                  rel="noreferrer"
+                  className="text-white hover:text-[#FCD34D] inline-flex items-center gap-1 underline-offset-2 hover:underline"
                 >
                   <span>Civil Service Commission (CSC Careers)</span>
-                  <ExternalLink className="w-3 h-3 text-[#C69214]/80 shrink-0" />
+                  <ExternalLink className="w-3 h-3 text-[#FCD34D]" />
                 </a>
               </li>
               <li>
                 <a
                   href="https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/"
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#C69214] hover:text-amber-300 font-semibold inline-flex items-center gap-1.5 transition-colors"
+                  rel="noreferrer"
+                  className="text-[#FCD34D] hover:underline font-bold"
                 >
-                  <span>BFAR Careers &amp; Vacancies (bfar.da.gov.ph)</span>
-                  <ExternalLink className="w-3 h-3 text-[#C69214] shrink-0" />
+                  BFAR Careers &amp; Vacancies (bfar.da.gov.ph/careers)
                 </a>
               </li>
               <li>
                 <a
-                  href="https://portal.bfar.da.gov.ph/login"
+                  href="https://www.bfar.da.gov.ph/"
                   target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#C69214] inline-flex items-center gap-1.5 transition-colors"
+                  rel="noreferrer"
+                  className="text-white hover:text-[#FCD34D]"
                 >
-                  <span>BFAR Official Portal (portal.bfar.da.gov.ph)</span>
-                  <ExternalLink className="w-3 h-3 text-[#C69214]/80 shrink-0" />
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://hrmisv2.bfar.da.gov.ph/login"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-[#C69214] inline-flex items-center gap-1.5 transition-colors"
-                >
-                  <span>BFAR HRMIS (hrmisv2.bfar.da.gov.ph)</span>
-                  <ExternalLink className="w-3 h-3 text-[#C69214]/80 shrink-0" />
+                  BFAR Official Portal (bfar.da.gov.ph)
                 </a>
               </li>
             </ul>
           </div>
 
-          <div>
-            <h4
-              className="font-bold text-white text-base uppercase tracking-wider mb-3"
-              style={SERIF_HEADING_STYLE}
-            >
-              EQUAL OPPORTUNITY PRINCIPLE
-            </h4>
-            <p className="text-xs text-slate-200/90 leading-relaxed mb-3">
-              The Bureau of Fisheries and Aquatic Resources adheres to the Civil Service Commission’s
-              Equal Employment Opportunity Principle (EEOP). There shall be no discrimination in the
-              selection of employees on account of age, sex, sexual orientation and gender identity,
-              civil status, disability, religion, ethnicity, or political affiliation.
+          {/* Column 4: Equal Opportunity Principle */}
+          <div className="space-y-1.5">
+            <h2 className="text-[10px] font-bold uppercase tracking-wider text-[#FCD34D]">
+              Equal Opportunity Principle
+            </h2>
+            <p className="text-[10px] text-sky-100 font-normal">
+              The Bureau of Fisheries and Aquatic Resources adheres to the Civil Service
+              Commission&apos;s Equal Employment Opportunity Principle (EEOP). There shall be no
+              discrimination in the selection of employees on account of age, sex, sexual orientation
+              and gender identity, civil status, disability, religion, ethnicity, or political
+              affiliation.
             </p>
-            <div className="text-xs text-slate-200 space-y-1 bg-[#071A2F]/60 p-3 rounded-lg border border-white/10">
-              <div>
-                Hotline: <span className="text-white font-semibold">(02) 8539-5685</span>
-              </div>
-              <div>
-                Email:{' '}
-                <a
-                  href="mailto:hrmpsb@bfar.da.gov.ph"
-                  className="text-[#C69214] hover:underline font-semibold"
-                >
-                  hrmpsb@bfar.da.gov.ph
-                </a>
-              </div>
-            </div>
+            <p className="text-[10px] text-[#FCD34D] font-bold">
+              Hotline: (02) 8539-5685 &bull; Email: hrmpsb@bfar.da.gov.ph
+            </p>
           </div>
         </div>
       </div>
 
-      <div className="bg-[#071A2F] py-3.5 text-center text-xs text-slate-300 border-t border-white/10 px-4">
-        Bureau of Fisheries and Aquatic Resources &bull; Department of Agriculture &bull; Republic of
-        the Philippines. All Rights Reserved.
+      {/* Bottom Copyright Strip */}
+      <div className="w-full bg-[#071A2F] border-t border-white/15 px-4 sm:px-6 lg:px-8 py-1.5 text-center text-[10px] text-sky-100">
+        Bureau of Fisheries and Aquatic Resources &bull; Department of Agriculture &bull; Republic
+        of the Philippines. All Rights Reserved.
       </div>
     </footer>
   );
