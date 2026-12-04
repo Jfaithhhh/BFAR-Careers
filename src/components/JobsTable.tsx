@@ -171,16 +171,16 @@ export const JobsTable: React.FC<JobsTableProps> = ({
       style={PORTAL_SANS_STYLE}
     >
       {/* Compact Official CSC & DA-BFAR Banner */}
-      <div className="w-full bg-sky-50/90 border-l-4 border-[#024794] px-3.5 py-2.5 rounded-r-lg shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+      <div className="w-full bg-sky-50/90 border-l-4 border-[#024794] px-4 py-3 rounded-r-lg shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="space-y-0.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <h2 className="font-bold text-[#024794] text-xs sm:text-sm leading-snug">
               DA-BFAR Central Office Plantilla Vacancies
             </h2>
-            <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase">
+            <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase whitespace-nowrap">
               Central Office (NCR) &bull; Quezon City
             </span>
-            <span className="bg-blue-100 text-[#024794] border border-blue-200 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase">
+            <span className="bg-blue-100 text-[#024794] border border-blue-200 text-[9px] font-bold px-1.5 py-0.5 rounded uppercase whitespace-nowrap">
               RA 7041 / CSC Compliant
             </span>
           </div>
@@ -208,7 +208,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
             href="https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/"
             target="_blank"
             rel="noreferrer"
-            className="h-7 bg-white hover:bg-slate-50 text-[#024794] border border-blue-200 px-2.5 rounded-md text-[11px] font-semibold inline-flex items-center gap-1 shadow-2xs transition-colors whitespace-nowrap"
+            className="h-7 bg-white hover:bg-slate-50 text-[#024794] border border-blue-200 px-3 rounded-md text-[11px] font-semibold inline-flex items-center gap-1 shadow-2xs transition-colors whitespace-nowrap"
           >
             <span>Verify on Official Portal</span>
             <ExternalLink className="w-3 h-3 text-[#024794]" />
@@ -219,9 +219,9 @@ export const JobsTable: React.FC<JobsTableProps> = ({
       {/* Full-Width Streamlined & Compact Table Container */}
       <div className="w-full bg-white rounded-lg shadow-2xs border border-slate-200 overflow-hidden">
         {/* Single-Row Controls Bar */}
-        <div className="vacancies-filter-bar px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 text-[11px] font-medium text-slate-700 whitespace-nowrap">
+        <div className="vacancies-filter-bar px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 whitespace-nowrap">
               <span className="text-slate-600">Show</span>
               <select
                 value={entriesPerPage}
@@ -229,7 +229,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                   setEntriesPerPage(Number(e.target.value));
                   setCurrentPage(1);
                 }}
-                className="h-7 bg-white border border-slate-300 rounded-md px-1.5 text-[11px] font-medium tabular-nums focus:outline-hidden focus:ring-2 focus:ring-[#024794] cursor-pointer"
+                className="h-7 bg-white border border-slate-300 rounded-md px-2 text-[11px] font-medium tabular-nums focus:outline-hidden focus:ring-2 focus:ring-[#024794] cursor-pointer"
               >
                 <option value={5}>5</option>
                 <option value={10}>10</option>
@@ -238,7 +238,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
               <span className="text-slate-600">entries</span>
             </div>
 
-            <div className="flex items-center gap-1 text-[11px] whitespace-nowrap">
+            <div className="flex items-center gap-1.5 text-[11px] whitespace-nowrap">
               <span className="font-semibold text-slate-700">Division:</span>
               <select
                 value={divisionFilter}
@@ -246,7 +246,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                   setDivisionFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-7 bg-white border border-slate-300 rounded-md px-2 text-[11px] font-medium focus:outline-hidden focus:ring-2 focus:ring-[#024794] max-w-[165px] cursor-pointer"
+                className="h-7 bg-white border border-slate-300 rounded-md px-2 text-[11px] font-medium focus:outline-hidden focus:ring-2 focus:ring-[#024794] max-w-[175px] cursor-pointer"
               >
                 {divisions.map((d) => (
                   <option key={d} value={d}>
@@ -256,7 +256,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
               </select>
             </div>
 
-            <div className="flex items-center gap-1 text-[11px] whitespace-nowrap">
+            <div className="flex items-center gap-1.5 text-[11px] whitespace-nowrap">
               <span className="font-semibold text-slate-700">Salary Grade:</span>
               <select
                 value={sgFilter}
@@ -274,7 +274,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
               </select>
             </div>
 
-            <div className="flex items-center gap-1 text-[11px] whitespace-nowrap">
+            <div className="flex items-center gap-1.5 text-[11px] whitespace-nowrap">
               <span className="font-semibold text-slate-700">Publication Status:</span>
               <select
                 value={statusFilter}
@@ -324,16 +324,16 @@ export const JobsTable: React.FC<JobsTableProps> = ({
           </div>
         </div>
 
-        {/* Compact Job Listing Table (Position Title & Division -> Apply) */}
+        {/* Compact & Clean Job Listing Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-[11px] leading-snug font-normal tabular-nums border-collapse">
+          <table className="w-full text-xs leading-snug font-normal tabular-nums border-collapse">
             <thead>
               <tr className="bg-[#024794] text-white font-semibold border-b border-[#033b7a] select-none">
                 <th
                   onClick={() => handleSort('positionTitle')}
-                  className="py-2 px-3.5 align-middle cursor-pointer hover:bg-[#033b7a] transition-colors"
+                  className="py-2.5 px-4 text-left align-middle cursor-pointer hover:bg-[#033b7a] transition-colors"
                 >
-                  <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center justify-start gap-1.5">
                     <span className="text-[10px] font-bold uppercase tracking-wide">
                       Position Title &amp; Division
                     </span>
@@ -342,9 +342,9 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                 </th>
                 <th
                   onClick={() => handleSort('salaryGrade')}
-                  className="py-2 px-3 align-middle cursor-pointer hover:bg-[#033b7a] transition-colors whitespace-nowrap"
+                  className="py-2.5 px-3 text-center align-middle cursor-pointer hover:bg-[#033b7a] transition-colors whitespace-nowrap"
                 >
-                  <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center justify-center gap-1.5">
                     <span className="text-amber-300 font-bold uppercase tracking-wide text-[10px]">
                       Salary Grade
                     </span>
@@ -353,9 +353,9 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                 </th>
                 <th
                   onClick={() => handleSort('itemNo')}
-                  className="py-2 px-3 align-middle cursor-pointer hover:bg-[#033b7a] transition-colors whitespace-nowrap"
+                  className="py-2.5 px-3 text-center align-middle cursor-pointer hover:bg-[#033b7a] transition-colors whitespace-nowrap"
                 >
-                  <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center justify-center gap-1.5">
                     <span className="text-[10px] font-bold uppercase tracking-wide">
                       Plantilla Item No.
                     </span>
@@ -364,9 +364,9 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                 </th>
                 <th
                   onClick={() => handleSort('postingDate')}
-                  className="py-2 px-3 align-middle cursor-pointer hover:bg-[#033b7a] transition-colors whitespace-nowrap"
+                  className="py-2.5 px-3 text-center align-middle cursor-pointer hover:bg-[#033b7a] transition-colors whitespace-nowrap"
                 >
-                  <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center justify-center gap-1.5">
                     <span className="text-[10px] font-bold uppercase tracking-wide">
                       Date Posted
                     </span>
@@ -375,16 +375,16 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                 </th>
                 <th
                   onClick={() => handleSort('closingDate')}
-                  className="py-2 px-3 align-middle cursor-pointer hover:bg-[#033b7a] transition-colors whitespace-nowrap"
+                  className="py-2.5 px-3 text-center align-middle cursor-pointer hover:bg-[#033b7a] transition-colors whitespace-nowrap"
                 >
-                  <div className="flex items-center justify-between gap-1.5">
+                  <div className="flex items-center justify-center gap-1.5">
                     <span className="text-[10px] font-bold uppercase tracking-wide">
                       Application Deadline
                     </span>
                     <ArrowUpDown className="w-3 h-3 opacity-75 shrink-0" />
                   </div>
                 </th>
-                <th className="py-2 px-3.5 align-middle text-center whitespace-nowrap">
+                <th className="py-2.5 px-4 text-center align-middle whitespace-nowrap">
                   <span className="text-[10px] font-bold uppercase tracking-wide">
                     Official Notice &amp; Action
                   </span>
@@ -454,7 +454,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                       }`}
                     >
                       <td
-                        className={`py-3 px-3.5 align-middle ${
+                        className={`py-3 px-4 text-left align-middle ${
                           isOpenVacancy
                             ? 'border-l-4 border-l-[#024794]'
                             : 'border-l-4 border-l-slate-300'
@@ -468,7 +468,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                             {job.positionTitle}
                           </span>
                           {isOpenVacancy && (
-                            <span className="px-1.5 py-0.5 rounded bg-sky-100/90 text-[#024794] border border-sky-200/80 text-[10px] font-semibold leading-none">
+                            <span className="px-1.5 py-0.5 rounded bg-sky-100/90 text-[#024794] border border-sky-200/80 text-[10px] font-semibold leading-none whitespace-nowrap">
                               Open Position
                             </span>
                           )}
@@ -481,14 +481,14 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                             {job.office || 'BFAR Central Office'}
                           </span>
                           <span>&bull;</span>
-                          <span className="bg-emerald-50/90 text-emerald-800 font-semibold px-1.5 py-0.5 rounded border border-emerald-200/80 leading-none">
+                          <span className="bg-emerald-50/90 text-emerald-800 font-semibold px-1.5 py-0.5 rounded border border-emerald-200/80 leading-none whitespace-nowrap">
                             {job.plantillaType}
                           </span>
                         </div>
                       </td>
 
-                      <td className="py-3 px-3 align-middle whitespace-nowrap">
-                        <div className="flex flex-col items-start gap-0.5">
+                      <td className="py-3 px-3 text-center align-middle whitespace-nowrap">
+                        <div className="inline-flex flex-col items-center gap-0.5">
                           <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-[#0F3557] text-white tracking-wide leading-tight">
                             SALARY GRADE {job.salaryGrade}
                           </span>
@@ -498,46 +498,48 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                         </div>
                       </td>
 
-                      <td className="py-3 px-3 align-middle whitespace-nowrap">
-                        <span className="font-mono text-[10px] font-semibold text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200 inline-block w-fit leading-tight">
-                          {itemNo}
+                      <td className="py-3 px-3 text-center align-middle whitespace-nowrap">
+                        <span className="font-mono text-[10px] font-semibold text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200 inline-block leading-tight">
+                          {itemNo || 'N/A'}
                         </span>
                         <span className="text-[10px] text-slate-500 block mt-0.5 font-normal">
-                          Permanent Plantilla Item
+                          {job.plantillaType || 'Permanent'} Plantilla Item
                         </span>
                       </td>
 
-                      <td className="py-3 px-3 align-middle text-slate-700 whitespace-nowrap text-[11px] font-normal">
-                        {postedDate}
+                      <td className="py-3 px-3 text-center align-middle text-slate-700 whitespace-nowrap text-[11px] font-mono font-normal">
+                        {postedDate || 'N/A'}
                       </td>
 
-                      <td className="py-3 px-3 align-middle whitespace-nowrap">
-                        <span
-                          className={`px-2 py-0.5 rounded border text-[10px] inline-flex items-center gap-1 font-semibold leading-tight ${
-                            isExpired
-                              ? 'bg-rose-50 text-rose-800 border-rose-200'
-                              : 'bg-amber-50/90 text-amber-900 border-amber-200/90'
-                          }`}
-                        >
-                          <Clock
-                            className={`w-2.5 h-2.5 shrink-0 ${
-                              isExpired ? 'text-rose-600' : 'text-amber-700'
+                      <td className="py-3 px-3 text-center align-middle whitespace-nowrap">
+                        <div className="inline-flex flex-col items-center">
+                          <span
+                            className={`px-2 py-0.5 rounded border text-[10px] inline-flex items-center gap-1 font-semibold leading-tight ${
+                              isExpired
+                                ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                : 'bg-amber-50/90 text-amber-900 border-amber-200/90'
                             }`}
-                          />
-                          <span>{deadline}</span>
-                        </span>
-                        {isExpired ? (
-                          <span className="block text-[10px] text-rose-600 font-semibold mt-0.5">
-                            Application Closed (Deadline Passed)
+                          >
+                            <Clock
+                              className={`w-2.5 h-2.5 shrink-0 ${
+                                isExpired ? 'text-rose-600' : 'text-amber-700'
+                              }`}
+                            />
+                            <span>{deadline || 'N/A'}</span>
                           </span>
-                        ) : (
-                          <span className="block text-[10px] text-emerald-800 font-semibold mt-0.5">
-                            Accepting Applications
-                          </span>
-                        )}
+                          {isExpired ? (
+                            <span className="block text-[10px] text-rose-600 font-semibold mt-0.5">
+                              Application Closed (Deadline Passed)
+                            </span>
+                          ) : (
+                            <span className="block text-[10px] text-emerald-800 font-semibold mt-0.5">
+                              Accepting Applications
+                            </span>
+                          )}
+                        </div>
                       </td>
 
-                      <td className="py-3 px-3.5 align-middle text-center whitespace-nowrap">
+                      <td className="py-3 px-4 text-center align-middle whitespace-nowrap">
                         <div className="inline-flex items-center justify-center gap-1.5">
                           <a
                             href={
@@ -546,7 +548,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                             }
                             target="_blank"
                             rel="noreferrer"
-                            className="h-7 bg-white hover:bg-slate-100 text-[#0F3557] border border-slate-300 px-2 rounded text-[11px] font-semibold shadow-2xs inline-flex items-center gap-1 transition-all"
+                            className="h-7 bg-white hover:bg-slate-100 text-[#0F3557] border border-slate-300 px-2.5 rounded text-[11px] font-semibold shadow-2xs inline-flex items-center gap-1 transition-all"
                             title="View Official Vacancy Announcement on bfar.da.gov.ph"
                           >
                             <span>Notice</span>
@@ -556,7 +558,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                           <button
                             type="button"
                             onClick={() => setSelectedJobForModal(job)}
-                            className="h-7 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 rounded text-[11px] font-semibold shadow-2xs inline-flex items-center gap-1 transition-all cursor-pointer"
+                            className="h-7 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2.5 rounded text-[11px] font-semibold shadow-2xs inline-flex items-center gap-1 transition-all cursor-pointer"
                             title="View Qualification Standards and Details"
                           >
                             <Eye className="w-2.5 h-2.5 text-slate-600" />
@@ -567,7 +569,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                             <button
                               type="button"
                               disabled
-                              className="h-7 bg-slate-200 text-slate-400 px-2.5 rounded text-[11px] font-semibold cursor-not-allowed shadow-none inline-flex items-center justify-center"
+                              className="h-7 bg-slate-200 text-slate-400 px-3 rounded text-[11px] font-semibold cursor-not-allowed shadow-none inline-flex items-center justify-center"
                               title="The application deadline for this position has passed"
                             >
                               <span>Closed</span>
@@ -594,7 +596,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
         </div>
 
         {/* Compact Pagination & Footer */}
-        <div className="px-3.5 py-2 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-normal text-slate-600 tabular-nums">
+        <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-normal text-slate-600 tabular-nums">
           <div>
             Showing <strong className="font-semibold">{totalEntries === 0 ? 0 : startIndex + 1}</strong>{' '}
             to{' '}
