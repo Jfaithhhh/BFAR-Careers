@@ -170,7 +170,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
       className="w-full space-y-3 text-xs leading-normal font-normal tabular-nums text-slate-800"
       style={PORTAL_SANS_STYLE}
     >
-      {/* Compact Official CSC & DA-BFAR Banner */}
+      {/* Official CSC & DA-BFAR Banner */}
       <div className="w-full bg-sky-50/90 border-l-4 border-[#024794] px-4 py-3 rounded-r-lg shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="space-y-0.5">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -216,11 +216,11 @@ export const JobsTable: React.FC<JobsTableProps> = ({
         </div>
       </div>
 
-      {/* Full-Width Streamlined & Compact Table Container */}
+      {/* Main Vacancies Card */}
       <div className="w-full bg-white rounded-lg shadow-2xs border border-slate-200 overflow-hidden">
-        {/* Single-Row Controls Bar */}
-        <div className="vacancies-filter-bar px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap xl:flex-nowrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2.5">
+        {/* Filter & Search Bar */}
+        <div className="vacancies-filter-bar px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap xl:flex-nowrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-700 whitespace-nowrap">
               <span className="text-slate-600">Show</span>
               <select
@@ -246,7 +246,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                   setDivisionFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="h-7 bg-white border border-slate-300 rounded-md px-2 text-[11px] font-medium focus:outline-hidden focus:ring-2 focus:ring-[#024794] max-w-[175px] cursor-pointer"
+                className="h-7 bg-white border border-slate-300 rounded-md px-2 text-[11px] font-medium focus:outline-hidden focus:ring-2 focus:ring-[#024794] max-w-[180px] cursor-pointer"
               >
                 {divisions.map((d) => (
                   <option key={d} value={d}>
@@ -324,16 +324,20 @@ export const JobsTable: React.FC<JobsTableProps> = ({
           </div>
         </div>
 
-        {/* Compact & Clean Job Listing Table */}
+        {/* Aligned Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-xs leading-snug font-normal tabular-nums border-collapse">
             <thead>
-              <tr className="bg-[#024794] text-white font-semibold border-b border-[#033b7a] select-none">
+              <tr
+                className="bg-[#024794] text-white font-semibold border-b border-[#033b7a] select-none"
+                style={{ backgroundColor: '#024794', color: '#ffffff' }}
+              >
                 <th
                   onClick={() => handleSort('positionTitle')}
-                  className="py-2.5 px-4 text-left align-middle cursor-pointer hover:bg-[#033b7a] transition-colors"
+                  style={{ textAlign: 'left', verticalAlign: 'middle' }}
+                  className="py-2.5 px-4 cursor-pointer hover:bg-[#033b7a] transition-colors"
                 >
-                  <div className="flex items-center justify-start gap-1.5">
+                  <div className="inline-flex items-center gap-1.5">
                     <span className="text-[10px] font-bold uppercase tracking-wide">
                       Position Title &amp; Division
                     </span>
@@ -342,9 +346,10 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                 </th>
                 <th
                   onClick={() => handleSort('salaryGrade')}
-                  className="py-2.5 px-3 text-center align-middle cursor-pointer hover:bg-[#033b7a] transition-colors whitespace-nowrap"
+                  style={{ textAlign: 'center', verticalAlign: 'middle' }}
+                  className="py-2.5 px-3 cursor-pointer hover:bg-[#033b7a] transition-colors whitespace-nowrap"
                 >
-                  <div className="flex items-center justify-center gap-1.5">
+                  <div className="inline-flex items-center justify-center gap-1.5">
                     <span className="text-amber-300 font-bold uppercase tracking-wide text-[10px]">
                       Salary Grade
                     </span>
@@ -353,9 +358,10 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                 </th>
                 <th
                   onClick={() => handleSort('itemNo')}
-                  className="py-2.5 px-3 text-center align-middle cursor-pointer hover:bg-[#033b7a] transition-colors whitespace-nowrap"
+                  style={{ textAlign: 'center', verticalAlign: 'middle' }}
+                  className="py-2.5 px-3 cursor-pointer hover:bg-[#033b7a] transition-colors whitespace-nowrap"
                 >
-                  <div className="flex items-center justify-center gap-1.5">
+                  <div className="inline-flex items-center justify-center gap-1.5">
                     <span className="text-[10px] font-bold uppercase tracking-wide">
                       Plantilla Item No.
                     </span>
@@ -364,9 +370,10 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                 </th>
                 <th
                   onClick={() => handleSort('postingDate')}
-                  className="py-2.5 px-3 text-center align-middle cursor-pointer hover:bg-[#033b7a] transition-colors whitespace-nowrap"
+                  style={{ textAlign: 'center', verticalAlign: 'middle' }}
+                  className="py-2.5 px-3 cursor-pointer hover:bg-[#033b7a] transition-colors whitespace-nowrap"
                 >
-                  <div className="flex items-center justify-center gap-1.5">
+                  <div className="inline-flex items-center justify-center gap-1.5">
                     <span className="text-[10px] font-bold uppercase tracking-wide">
                       Date Posted
                     </span>
@@ -375,16 +382,20 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                 </th>
                 <th
                   onClick={() => handleSort('closingDate')}
-                  className="py-2.5 px-3 text-center align-middle cursor-pointer hover:bg-[#033b7a] transition-colors whitespace-nowrap"
+                  style={{ textAlign: 'center', verticalAlign: 'middle' }}
+                  className="py-2.5 px-3 cursor-pointer hover:bg-[#033b7a] transition-colors whitespace-nowrap"
                 >
-                  <div className="flex items-center justify-center gap-1.5">
+                  <div className="inline-flex items-center justify-center gap-1.5">
                     <span className="text-[10px] font-bold uppercase tracking-wide">
                       Application Deadline
                     </span>
                     <ArrowUpDown className="w-3 h-3 opacity-75 shrink-0" />
                   </div>
                 </th>
-                <th className="py-2.5 px-4 text-center align-middle whitespace-nowrap">
+                <th
+                  style={{ textAlign: 'center', verticalAlign: 'middle' }}
+                  className="py-2.5 px-4 whitespace-nowrap"
+                >
                   <span className="text-[10px] font-bold uppercase tracking-wide">
                     Official Notice &amp; Action
                   </span>
@@ -454,7 +465,8 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                       }`}
                     >
                       <td
-                        className={`py-3 px-4 text-left align-middle ${
+                        style={{ textAlign: 'left', verticalAlign: 'middle' }}
+                        className={`py-3 px-4 ${
                           isOpenVacancy
                             ? 'border-l-4 border-l-[#024794]'
                             : 'border-l-4 border-l-slate-300'
@@ -487,9 +499,15 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                         </div>
                       </td>
 
-                      <td className="py-3 px-3 text-center align-middle whitespace-nowrap">
+                      <td
+                        style={{ textAlign: 'center', verticalAlign: 'middle' }}
+                        className="py-3 px-3 whitespace-nowrap"
+                      >
                         <div className="inline-flex flex-col items-center gap-0.5">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-[#0F3557] text-white tracking-wide leading-tight">
+                          <span
+                            style={{ backgroundColor: '#0F3557', color: '#ffffff' }}
+                            className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-[#0F3557] text-white tracking-wide leading-tight"
+                          >
                             SALARY GRADE {job.salaryGrade}
                           </span>
                           <span className="text-[10px] text-slate-600 font-normal">
@@ -498,20 +516,31 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                         </div>
                       </td>
 
-                      <td className="py-3 px-3 text-center align-middle whitespace-nowrap">
-                        <span className="font-mono text-[10px] font-semibold text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200 inline-block leading-tight">
-                          {itemNo || 'N/A'}
-                        </span>
-                        <span className="text-[10px] text-slate-500 block mt-0.5 font-normal">
-                          {job.plantillaType || 'Permanent'} Plantilla Item
-                        </span>
+                      <td
+                        style={{ textAlign: 'center', verticalAlign: 'middle' }}
+                        className="py-3 px-3 whitespace-nowrap"
+                      >
+                        <div className="inline-flex flex-col items-center">
+                          <span className="font-mono text-[10px] font-semibold text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200 inline-block leading-tight">
+                            {itemNo || 'N/A'}
+                          </span>
+                          <span className="text-[10px] text-slate-500 block mt-0.5 font-normal">
+                            {job.plantillaType || 'Permanent'} Plantilla Item
+                          </span>
+                        </div>
                       </td>
 
-                      <td className="py-3 px-3 text-center align-middle text-slate-700 whitespace-nowrap text-[11px] font-mono font-normal">
+                      <td
+                        style={{ textAlign: 'center', verticalAlign: 'middle' }}
+                        className="py-3 px-3 text-slate-700 whitespace-nowrap text-[11px] font-mono font-normal"
+                      >
                         {postedDate || 'N/A'}
                       </td>
 
-                      <td className="py-3 px-3 text-center align-middle whitespace-nowrap">
+                      <td
+                        style={{ textAlign: 'center', verticalAlign: 'middle' }}
+                        className="py-3 px-3 whitespace-nowrap"
+                      >
                         <div className="inline-flex flex-col items-center">
                           <span
                             className={`px-2 py-0.5 rounded border text-[10px] inline-flex items-center gap-1 font-semibold leading-tight ${
@@ -539,7 +568,10 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                         </div>
                       </td>
 
-                      <td className="py-3 px-4 text-center align-middle whitespace-nowrap">
+                      <td
+                        style={{ textAlign: 'center', verticalAlign: 'middle' }}
+                        className="py-3 px-4 whitespace-nowrap"
+                      >
                         <div className="inline-flex items-center justify-center gap-1.5">
                           <a
                             href={
@@ -595,7 +627,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
           </table>
         </div>
 
-        {/* Compact Pagination & Footer */}
+        {/* Pagination & Footer */}
         <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-normal text-slate-600 tabular-nums">
           <div>
             Showing <strong className="font-semibold">{totalEntries === 0 ? 0 : startIndex + 1}</strong>{' '}
