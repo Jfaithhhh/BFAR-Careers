@@ -25,6 +25,10 @@ const PORTAL_SANS_STYLE: React.CSSProperties = {
   fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
 };
 
+const MERRIWEATHER_TITLE_STYLE: React.CSSProperties = {
+  fontFamily: "'Merriweather', Georgia, 'Times New Roman', serif",
+};
+
 const getItemNumber = (job: PlantillaJob): string =>
   (job.plantillaItemNumber || job.itemNo || '').trim();
 
@@ -170,21 +174,28 @@ export const JobsTable: React.FC<JobsTableProps> = ({
       className="w-full space-y-4 text-xs leading-normal font-normal tabular-nums text-slate-800"
       style={PORTAL_SANS_STYLE}
     >
-      {/* Official CSC & DA-BFAR Banner */}
-      <div className="w-full bg-sky-50/90 border-l-4 border-[#024794] px-4 py-3.5 rounded-r-lg shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="font-bold text-[#024794] text-sm sm:text-base leading-snug">
-              DA-BFAR Central Office Plantilla Vacancies
-            </h2>
-            <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded uppercase">
-              Central Office (NCR) • Quezon City
+      {/* Centered & Emphasized Official CSC & DA-BFAR Header */}
+      <div className="w-full bg-gradient-to-b from-sky-50/95 to-white border border-blue-200/80 border-t-4 border-t-[#024794] px-4 sm:px-8 py-6 sm:py-7 rounded-lg shadow-2xs text-center">
+        <div className="max-w-4xl mx-auto flex flex-col items-center">
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-2.5">
+            <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold px-2.5 py-0.5 rounded uppercase tracking-wider">
+              Central Office (NCR) &bull; Quezon City
             </span>
-            <span className="bg-blue-100 text-[#024794] border border-blue-200 text-[10px] font-bold px-2 py-0.5 rounded uppercase">
+            <span className="bg-blue-100 text-[#024794] border border-blue-200 text-[10px] font-bold px-2.5 py-0.5 rounded uppercase tracking-wider">
               RA 7041 / CSC Compliant
             </span>
           </div>
-          <p className="text-xs leading-relaxed font-normal text-slate-600">
+
+          <h2
+            className="text-xl sm:text-2xl lg:text-[26px] font-black tracking-tight text-[#024794] uppercase leading-snug"
+            style={MERRIWEATHER_TITLE_STYLE}
+          >
+            DA-BFAR Central Office Plantilla Vacancies
+          </h2>
+
+          <div className="w-20 h-1 bg-[#C69214] rounded-full my-3" />
+
+          <p className="text-xs sm:text-sm leading-relaxed font-normal text-slate-600 max-w-3xl">
             Official publication of authorized Plantilla positions at{' '}
             <strong className="font-semibold text-slate-800">
               BFAR Central Office, Fisheries Building Complex, BPI Compound, Brgy. Vasra, Visayas
@@ -202,17 +213,18 @@ export const JobsTable: React.FC<JobsTableProps> = ({
             </a>
             .
           </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <a
-            href="https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/"
-            target="_blank"
-            rel="noreferrer"
-            className="h-8 bg-white hover:bg-slate-50 text-[#024794] border border-blue-200 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 shadow-2xs transition-colors whitespace-nowrap"
-          >
-            <span>Verify on Official Portal</span>
-            <ExternalLink className="w-3 h-3 text-[#024794]" />
-          </a>
+
+          <div className="mt-4">
+            <a
+              href="https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/"
+              target="_blank"
+              rel="noreferrer"
+              className="h-9 bg-white hover:bg-slate-50 text-[#024794] border border-blue-200 px-4 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 shadow-2xs transition-colors whitespace-nowrap"
+            >
+              <span>Verify on Official Portal</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#024794]" />
+            </a>
+          </div>
         </div>
       </div>
 
