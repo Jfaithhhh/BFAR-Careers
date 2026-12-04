@@ -1126,71 +1126,72 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         </div>
       </div>
 
-      {/* Applicants & Dossiers -> Comparative Assessment Matrix (as-is layout) */}
-      <div className="w-full max-w-6xl mx-auto">
-        <div className="bg-white rounded-t-md border border-b-0 border-slate-200 px-4 pt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
-          <button
-            type="button"
-            onClick={() => setAdminTab('applicants')}
-            className={`py-2 px-4 rounded-t-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
+      {/* Tatlong tab sa gitna (as-is) */}
+      <div className="bg-white rounded-t-md border border-b-0 border-slate-200 px-4 pt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+        <button
+          type="button"
+          onClick={() => setAdminTab('applicants')}
+          className={`py-2 px-4 rounded-t-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
+            adminTab === 'applicants'
+              ? 'bg-[#003366] text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+          }`}
+        >
+          <Users className="w-3.5 h-3.5" />
+          <span>Applicants &amp; Dossiers</span>
+          <span
+            className={`text-[10px] px-1.5 py-0.5 rounded-xs font-bold ${
               adminTab === 'applicants'
-                ? 'bg-[#003366] text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                ? 'bg-white/20 text-white'
+                : 'bg-slate-100 text-slate-700'
             }`}
           >
-            <Users className="w-3.5 h-3.5" />
-            <span>Applicants &amp; Dossiers</span>
-            <span
-              className={`text-[10px] px-1.5 py-0.5 rounded-xs font-bold ${
-                adminTab === 'applicants'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-slate-100 text-slate-700'
-              }`}
-            >
-              {applications.length}
-            </span>
-          </button>
+            {applications.length}
+          </span>
+        </button>
 
-          <button
-            type="button"
-            onClick={() => setAdminTab('plantilla')}
-            className={`py-2 px-4 rounded-t-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
+        <button
+          type="button"
+          onClick={() => setAdminTab('plantilla')}
+          className={`py-2 px-4 rounded-t-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
+            adminTab === 'plantilla'
+              ? 'bg-[#003366] text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+          }`}
+        >
+          <Briefcase className="w-3.5 h-3.5" />
+          <span>Plantilla Vacancies</span>
+          <span
+            className={`text-[10px] px-1.5 py-0.5 rounded-xs font-bold ${
               adminTab === 'plantilla'
-                ? 'bg-[#003366] text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                ? 'bg-amber-400 text-slate-950'
+                : 'bg-amber-50 text-amber-950 border border-amber-200'
             }`}
           >
-            <Briefcase className="w-3.5 h-3.5" />
-            <span>Plantilla Vacancies</span>
-            <span
-              className={`text-[10px] px-1.5 py-0.5 rounded-xs font-bold ${
-                adminTab === 'plantilla'
-                  ? 'bg-amber-400 text-slate-950'
-                  : 'bg-amber-50 text-amber-950 border border-amber-200'
-              }`}
-            >
-              {visibleJobs.length}
-            </span>
-          </button>
+            {visibleJobs.length}
+          </span>
+        </button>
 
-          <button
-            type="button"
-            onClick={() => setAdminTab('matrix')}
-            className={`py-2 px-4 rounded-t-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
-              adminTab === 'matrix'
-                ? 'bg-[#003366] text-white'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-            }`}
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5" />
-            <span>Comparative Assessment Matrix</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => setAdminTab('matrix')}
+          className={`py-2 px-4 rounded-t-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
+            adminTab === 'matrix'
+              ? 'bg-[#003366] text-white'
+              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+          }`}
+        >
+          <FileSpreadsheet className="w-3.5 h-3.5" />
+          <span>Comparative Assessment Matrix</span>
+        </button>
+      </div>
 
+      {/* Pinalawak na seksyon sa ibaba (full width expansion) */}
+      <div className="w-full pb-8">
         {adminTab === 'applicants' && (
-          <div className="bg-white rounded-b-md border border-slate-200 shadow-xs overflow-hidden">
+          <div className="w-full bg-white rounded-b-md border border-slate-200 shadow-xs overflow-hidden">
             <div className="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-              <div className="relative flex-1 max-w-sm">
+              <div className="relative flex-1 max-w-md">
                 <input
                   type="text"
                   placeholder="Search applicant name, reference code, position..."
@@ -1237,38 +1238,24 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
             </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs border-collapse">
+            <div className="w-full overflow-x-auto">
+              <table className="w-full table-fixed text-xs border-collapse">
                 <thead>
                   <tr className="bg-[#003366] text-white font-semibold">
-                    <th className="py-2.5 px-3" style={{ textAlign: 'left' }}>
-                      Reference No.
-                    </th>
-                    <th className="py-2.5 px-3" style={{ textAlign: 'left' }}>
-                      Applicant Name
-                    </th>
-                    <th className="py-2.5 px-3" style={{ textAlign: 'left' }}>
-                      Plantilla Position
-                    </th>
-                    <th className="py-2.5 px-3" style={{ textAlign: 'left' }}>
-                      AI QS Fit Score
-                    </th>
-                    <th className="py-2.5 px-3" style={{ textAlign: 'left' }}>
-                      Current Milestone
-                    </th>
-                    <th className="py-2.5 px-3" style={{ textAlign: 'left' }}>
-                      Board Decision
-                    </th>
-                    <th className="py-2.5 px-3" style={{ textAlign: 'center' }}>
-                      Action
-                    </th>
+                    <th className="w-[14%] py-2.5 px-4 text-left">Reference No.</th>
+                    <th className="w-[18%] py-2.5 px-4 text-left">Applicant Name</th>
+                    <th className="w-[18%] py-2.5 px-4 text-left">Plantilla Position</th>
+                    <th className="w-[12%] py-2.5 px-4 text-left">AI QS Fit Score</th>
+                    <th className="w-[14%] py-2.5 px-4 text-left">Current Milestone</th>
+                    <th className="w-[12%] py-2.5 px-4 text-left">Board Decision</th>
+                    <th className="w-[12%] py-2.5 px-4 text-center">Action</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   {filteredApps.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-12 text-center">
-                        <div className="max-w-md mx-auto flex flex-col items-center justify-center text-center space-y-2">
+                      <td colSpan={7} className="py-16 px-6 text-center">
+                        <div className="max-w-xl mx-auto flex flex-col items-center justify-center text-center space-y-2.5">
                           <div className="w-12 h-12 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500">
                             <FileText className="w-6 h-6" />
                           </div>
@@ -1301,10 +1288,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
                       return (
                         <tr key={app.id} className="hover:bg-blue-50/50 transition-colors">
-                          <td className="py-3 px-3 font-mono font-bold text-[#003366]">
+                          <td className="py-3 px-4 font-mono font-bold text-[#003366] text-left">
                             {app.trackingCode || 'N/A'}
                           </td>
-                          <td className="py-3 px-3">
+                          <td className="py-3 px-4 text-left">
                             <div className="font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
                               <span>{applicantName}</span>
                               {app.applicantType === 'internal' && (
@@ -1324,11 +1311,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                               <div className="text-[10px] text-slate-500">{applicantEmail}</div>
                             )}
                           </td>
-                          <td className="py-3 px-3">
+                          <td className="py-3 px-4 text-left">
                             <div className="font-semibold text-slate-900">{positionTitle}</div>
                             <div className="text-[10px] text-slate-500 font-mono">{itemNumber}</div>
                           </td>
-                          <td className="py-3 px-3">
+                          <td className="py-3 px-4 text-left">
                             <span
                               className={`font-bold font-mono px-2 py-0.5 rounded-xs text-[11px] border ${
                                 (app.aiScreening?.overallScore || 0) >= 90
@@ -1341,12 +1328,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                               {app.aiScreening?.overallScore ?? 85}%
                             </span>
                           </td>
-                          <td className="py-3 px-3">
+                          <td className="py-3 px-4 text-left">
                             <span className="inline-block px-2 py-0.5 rounded-xs text-[10px] font-bold bg-sky-50 text-[#003366] border border-blue-200">
                               {app.status || 'Submitted'}
                             </span>
                           </td>
-                          <td className="py-3 px-3 text-xs">
+                          <td className="py-3 px-4 text-xs text-left">
                             {app.finalBoardDecision ? (
                               <span className="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-xs border border-emerald-200">
                                 {app.finalBoardDecision}
@@ -1360,11 +1347,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                               </div>
                             )}
                           </td>
-                          <td className="py-3 px-3 text-center">
+                          <td className="py-3 px-4 text-center">
                             <button
                               type="button"
                               onClick={() => handleOpenDossier(app)}
-                              className="bg-[#003366] hover:bg-[#002244] text-white px-3 py-1.5 rounded-xs text-xs font-semibold flex items-center justify-center gap-1 mx-auto shadow-2xs transition-colors cursor-pointer"
+                              className="bg-[#003366] hover:bg-[#002244] text-white px-3 py-1.5 rounded-xs text-xs font-semibold inline-flex items-center justify-center gap-1 mx-auto shadow-2xs transition-colors cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5 text-amber-300" />
                               <span>Review Dossier</span>
@@ -1381,7 +1368,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         )}
 
         {adminTab === 'plantilla' && (
-          <div className="bg-white rounded-b-md border border-slate-200 shadow-xs p-5 space-y-6">
+          <div className="w-full bg-white rounded-b-md border border-slate-200 shadow-xs p-6 space-y-6">
             <div className="bg-[#003366] text-white rounded-md p-5 border-b-2 border-[#C69214] shadow-xs space-y-4">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
@@ -1398,7 +1385,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   >
                     Official Plantilla Vacancy Synchronization Engine
                   </h3>
-                  <p className="text-xs text-sky-100 max-w-2xl leading-relaxed">
+                  <p className="text-xs text-sky-100 max-w-3xl leading-relaxed">
                     All job opportunities are synchronized directly from the authoritative DA-BFAR
                     Careers Portal. Monetary salary amounts are strictly suppressed in compliance with
                     CSC rules; only official Salary Grades (SG) are published.
@@ -1751,7 +1738,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         )}
 
         {adminTab === 'matrix' && (
-          <div className="bg-white rounded-b-md border border-slate-200 shadow-xs p-5 space-y-4">
+          <div className="w-full bg-white rounded-b-md border border-slate-200 shadow-xs p-6 space-y-4">
             <div>
               <h3
                 className="text-lg sm:text-xl font-bold text-slate-900"
@@ -1765,27 +1752,19 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </p>
             </div>
 
-            <div className="overflow-x-auto rounded-xs border border-slate-200">
+            <div className="w-full overflow-x-auto rounded-xs border border-slate-200">
               <table className="w-full text-left text-xs border-collapse font-mono">
                 <thead>
                   <tr className="bg-[#003366] text-white">
-                    <th className="p-2.5" style={{ textAlign: 'left' }}>
-                      Rank
-                    </th>
-                    <th className="p-2.5 font-sans" style={{ textAlign: 'left' }}>
-                      Candidate Name
-                    </th>
-                    <th className="p-2.5 font-sans" style={{ textAlign: 'left' }}>
-                      Plantilla Item
-                    </th>
+                    <th className="p-2.5 text-left">Rank</th>
+                    <th className="p-2.5 font-sans text-left">Candidate Name</th>
+                    <th className="p-2.5 font-sans text-left">Plantilla Item</th>
                     <th className="p-2.5 text-center">Education (30%)</th>
                     <th className="p-2.5 text-center">Experience (30%)</th>
                     <th className="p-2.5 text-center">Qualifying Training (20%)</th>
                     <th className="p-2.5 text-center">Interview / Potential (20%)</th>
                     <th className="p-2.5 text-center font-bold">Total Rating</th>
-                    <th className="p-2.5 font-sans" style={{ textAlign: 'left' }}>
-                      Deliberation Decision
-                    </th>
+                    <th className="p-2.5 font-sans text-left">Deliberation Decision</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
