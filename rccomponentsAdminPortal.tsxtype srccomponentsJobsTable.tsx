@@ -1,0 +1,14 @@
+[35msrc/components/AdminPortal.tsx[m[36m:[m[32m61[m[36m:[mconst [1;31mSERIF_HEADING_STYLE[m: React.CSSProperties = {
+[35msrc/components/AdminPortal.tsx[m[36m:[m[32m777[m[36m:[m                  style={[1;31mSERIF_HEADING_STYLE[m}
+[35msrc/components/AdminPortal.tsx[m[36m:[m[32m811[m[36m:[m                    style={[1;31mSERIF_HEADING_STYLE[m}
+[35msrc/components/AdminPortal.tsx[m[36m:[m[32m1019[m[36m:[m              style={[1;31mSERIF_HEADING_STYLE[m}
+[35msrc/components/AdminPortal.tsx[m[36m:[m[32m1264[m[36m:[m                            style={[1;31mSERIF_HEADING_STYLE[m}
+[35msrc/components/AdminPortal.tsx[m[36m:[m[32m1384[m[36m:[m                    style={[1;31mSERIF_HEADING_STYLE[m}
+[35msrc/components/AdminPortal.tsx[m[36m:[m[32m1542[m[36m:[m                  style={[1;31mSERIF_HEADING_STYLE[m}
+[35msrc/components/AdminPortal.tsx[m[36m:[m[32m1637[m[36m:[m                            style={[1;31mSERIF_HEADING_STYLE[m}
+[35msrc/components/AdminPortal.tsx[m[36m:[m[32m1745[m[36m:[m                style={[1;31mSERIF_HEADING_STYLE[m}
+[35msrc/components/AdminPortal.tsx[m[36m:[m[32m1778[m[36m:[m                            style={[1;31mSERIF_HEADING_STYLE[m}
+[35msrc/components/AdminPortal.tsx[m[36m:[m[32m1848[m[36m:[m                  style={[1;31mSERIF_HEADING_STYLE[m}
+[35msrc/components/AdminPortal.tsx[m[36m:[m[32m1888[m[36m:[m                        style={[1;31mSERIF_HEADING_STYLE[m}
+[35msrc/components/AdminPortal.tsx[m[36m:[m[32m2015[m[36m:[m                  style={[1;31mSERIF_HEADING_STYLE[m}
+[35msrc/components/AdminPortal.tsx[m[36m:[m[32m2164[m[36m:[m                  style={[1;31mSERIF_HEADING_STYLE[m}

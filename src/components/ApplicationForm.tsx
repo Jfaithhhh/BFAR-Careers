@@ -81,13 +81,17 @@ interface CategoryConfig {
   sampleFileName: string;
 }
 
-const INTER_FONT_STYLE: React.CSSProperties = {
-  fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+const PORTAL_SANS_STYLE: React.CSSProperties = {
+  fontFamily: "'DM Sans', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   fontSize: '14px',
 };
 
+const PORTAL_HEADING_STYLE: React.CSSProperties = {
+  fontFamily: "'Cormorant Garamond', Georgia, serif",
+};
+
 const PORTAL_TAB_LABEL_STYLE: React.CSSProperties = {
-  fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  fontFamily: "'DM Sans', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   fontSize: '14px',
 };
 
@@ -1224,15 +1228,15 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
   if (submissionSuccess) {
     return (
       <div
-        className="w-full my-6 bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden text-sm leading-[1.55] font-normal tabular-nums"
-        style={INTER_FONT_STYLE}
+        className="w-full my-6 bg-white rounded-md shadow-2xs border border-[#DCE2E8] overflow-hidden text-sm leading-[1.55] font-normal tabular-nums text-[#0F172A]"
+        style={PORTAL_SANS_STYLE}
       >
         <div
           className={`p-6 sm:p-8 text-center space-y-3 ${
-            submissionSuccess.status === 'Rejected' ? 'bg-rose-700' : 'bg-[#024794]'
-          } text-white`}
+            submissionSuccess.status === 'Rejected' ? 'bg-rose-800' : 'bg-[#0F3557]'
+          } text-white border-b-2 border-[#C69214]`}
         >
-          <div className="w-14 h-14 bg-white/15 rounded-xl flex items-center justify-center mx-auto mb-1 border border-white/25">
+          <div className="w-14 h-14 bg-white/10 rounded-md flex items-center justify-center mx-auto mb-1 border border-[#C69214]/50">
             {submissionSuccess.status === 'Rejected' ? (
               <AlertCircle className="w-8 h-8 text-white" />
             ) : (
@@ -1240,24 +1244,29 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             )}
           </div>
           <span
-            className={`font-semibold text-xs px-3 py-1 rounded-md uppercase tracking-wide inline-block ${
+            className={`font-bold text-xs px-3 py-1 rounded-xs uppercase tracking-wider inline-block ${
               submissionSuccess.status === 'Rejected'
-                ? 'bg-white text-rose-900 shadow-xs'
-                : 'bg-amber-400 text-slate-950 shadow-xs'
+                ? 'bg-white text-rose-900 shadow-2xs'
+                : 'bg-[#C69214] text-[#071A2F] shadow-2xs'
             }`}
           >
             Status: {submissionSuccess.status}
           </span>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight leading-[1.3]">
+          <h2
+            className="text-2xl sm:text-3xl font-bold tracking-wide leading-[1.3]"
+            style={PORTAL_HEADING_STYLE}
+          >
             {submissionSuccess.status === 'Rejected'
               ? 'Preliminary Evaluation Completed'
               : 'Application Successfully Logged'}
           </h2>
-          <p className="text-sky-100 text-sm leading-[1.55] font-normal max-w-xl mx-auto">
+          <p className="text-slate-200 text-sm leading-[1.55] font-normal max-w-xl mx-auto">
             Your application for{' '}
-            <strong className="font-semibold">{submissionSuccess.positionTitle}</strong> has been
-            logged in the DA-BFAR Recruitment &amp; HRMIS portal under Plantilla Item No.{' '}
-            <strong className="font-mono font-semibold">
+            <strong className="font-semibold text-white">
+              {submissionSuccess.positionTitle}
+            </strong>{' '}
+            has been logged in the DA-BFAR Recruitment &amp; HRMIS portal under Plantilla Item No.{' '}
+            <strong className="font-mono font-semibold text-[#FBF7EC]">
               {submissionSuccess.plantillaItemNo}
             </strong>
             .
@@ -1265,33 +1274,33 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
         </div>
 
         <div className="p-6 sm:p-8 space-y-6">
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 text-center space-y-2">
-            <span className="text-xs uppercase font-semibold text-slate-500 tracking-wider">
+          <div className="bg-[#F6F7F9] border border-[#DCE2E8] rounded-md p-5 text-center space-y-2">
+            <span className="text-xs uppercase font-bold text-[#475569] tracking-wider">
               Official Application Reference Number
             </span>
-            <div className="text-2xl sm:text-3xl font-mono font-bold text-[#024794] select-all">
+            <div className="text-2xl sm:text-3xl font-mono font-bold text-[#0F3557] select-all">
               {submissionSuccess.trackingCode}
             </div>
             <div className="inline-flex items-center gap-2 mt-1">
               <span
-                className={`text-xs font-semibold px-3 py-1 rounded-md ${
+                className={`text-xs font-bold px-3 py-1 rounded-xs ${
                   submissionSuccess.status === 'Rejected'
                     ? 'bg-rose-100 text-rose-800 border border-rose-200'
-                    : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                    : 'bg-emerald-50 text-[#0D4F3C] border border-emerald-200'
                 }`}
               >
                 Initial Status: {submissionSuccess.status}
               </span>
             </div>
-            <p className="text-xs text-slate-500 font-normal">
+            <p className="text-xs text-[#475569] font-normal">
               Please retain this tracking reference code to check real-time evaluation and
               deliberation updates.
             </p>
           </div>
 
           {submissionSuccess.status === 'Rejected' && (
-            <div className="bg-rose-50 border border-rose-200 rounded-xl p-4 text-xs leading-[1.55] space-y-2 text-rose-900">
-              <div className="flex items-center gap-2 font-semibold text-rose-950">
+            <div className="bg-rose-50 border border-rose-200 rounded-md p-4 text-xs leading-[1.55] space-y-2 text-rose-900">
+              <div className="flex items-center gap-2 font-bold text-rose-950">
                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
                 <span>Notice of Disqualification / Minimum QS Non-Compliance</span>
               </div>
@@ -1300,19 +1309,19 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           )}
 
           {submissionSuccess.aiScreening && (
-            <div className="bg-sky-50 border border-blue-200 rounded-xl p-4 space-y-2.5 text-xs leading-[1.55]">
+            <div className="bg-[#FBF7EC] border border-[#C69214]/50 rounded-md p-4 space-y-2.5 text-xs leading-[1.55]">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#024794]" />
-                  <span className="font-semibold text-[#024794]">
+                  <Sparkles className="w-4 h-4 text-[#0F3557]" />
+                  <span className="font-bold text-[#0F3557]">
                     Civil Service Qualification Standards (QS) Evaluation:
                   </span>
                 </div>
-                <span className="font-bold text-[#024794] bg-white border border-blue-200 px-2.5 py-1 rounded shadow-2xs">
+                <span className="font-bold text-[#071A2F] bg-white border border-[#DCE2E8] px-2.5 py-1 rounded-xs shadow-2xs">
                   QS Score: {submissionSuccess.aiScreening.overallScore} / 100
                 </span>
               </div>
-              <p className="text-slate-700 font-normal">
+              <p className="text-[#0F172A] font-normal">
                 {submissionSuccess.aiScreening.summaryRecommendation}
               </p>
             </div>
@@ -1323,7 +1332,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
               type="button"
               onClick={() => onNavigateToTrack(submissionSuccess.trackingCode)}
               style={PORTAL_TAB_LABEL_STYLE}
-              className="w-full sm:w-auto min-h-[38px] bg-[#024794] hover:bg-[#033b7a] text-white px-6 py-2 rounded-lg text-sm font-semibold shadow-xs transition-all active:scale-95 flex items-center justify-center text-center cursor-pointer"
+              className="w-full sm:w-auto min-h-[38px] bg-[#0F3557] hover:bg-[#071A2F] text-white px-6 py-2 rounded-xs text-sm font-bold shadow-2xs transition-all active:scale-95 flex items-center justify-center text-center cursor-pointer"
             >
               <span className="w-full text-center leading-snug">
                 TRACK APPLICATION STATUS
@@ -1336,7 +1345,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 setActiveSection('letter');
               }}
               style={PORTAL_TAB_LABEL_STYLE}
-              className="w-full sm:w-auto min-h-[38px] bg-slate-100 hover:bg-slate-200 text-slate-800 px-6 py-2 rounded-lg text-sm font-semibold border border-slate-300 flex items-center justify-center text-center cursor-pointer"
+              className="w-full sm:w-auto min-h-[38px] bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F172A] px-6 py-2 rounded-xs text-sm font-bold border border-[#DCE2E8] flex items-center justify-center text-center cursor-pointer"
             >
               <span className="w-full text-center leading-snug">
                 Submit Another Application
@@ -1351,17 +1360,20 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
   if (jobs.length === 0 || !activeJob) {
     return (
       <div
-        className="w-full my-6 bg-white rounded-xl shadow-xs border border-slate-200 p-8 sm:p-12 text-center space-y-4 text-sm leading-[1.55] font-normal"
-        style={INTER_FONT_STYLE}
+        className="w-full my-6 bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-8 sm:p-12 text-center space-y-4 text-sm leading-[1.55] font-normal text-[#0F172A]"
+        style={PORTAL_SANS_STYLE}
       >
-        <div className="w-14 h-14 bg-blue-50 text-[#024794] rounded-xl flex items-center justify-center mx-auto border border-blue-200">
-          <Building2 className="w-7 h-7 text-[#024794]" />
+        <div className="w-14 h-14 bg-[#FBF7EC] text-[#0F3557] rounded-md flex items-center justify-center mx-auto border border-[#C69214]/60">
+          <Building2 className="w-7 h-7 text-[#0F3557]" />
         </div>
         <div className="max-w-lg mx-auto space-y-2">
-          <h3 className="text-xl sm:text-2xl font-bold text-slate-900 leading-[1.35]">
+          <h3
+            className="text-xl sm:text-2xl font-bold text-[#0F172A] leading-[1.35] tracking-wide"
+            style={PORTAL_HEADING_STYLE}
+          >
             No official job vacancies are currently available.
           </h3>
-          <p className="text-sm leading-[1.55] font-normal text-slate-500">
+          <p className="text-sm leading-[1.55] font-normal text-[#475569]">
             All plantilla vacancy postings are synchronized directly with the official DA-BFAR
             Careers directory (https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/).
             Applications can only be lodged against published and authorized Plantilla Item Numbers.
@@ -1372,10 +1384,10 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             href="https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/"
             target="_blank"
             rel="noreferrer"
-            className="h-9 inline-flex items-center gap-1.5 px-4 rounded-lg bg-[#024794] text-white text-xs font-semibold hover:bg-[#033b7a] transition-colors shadow-xs"
+            className="h-9 inline-flex items-center gap-1.5 px-4 rounded-xs bg-[#0F3557] text-white text-xs font-bold hover:bg-[#071A2F] transition-colors shadow-2xs"
           >
             <span>Visit Official BFAR Careers Page</span>
-            <ExternalLink className="w-3.5 h-3.5 text-sky-200" />
+            <ExternalLink className="w-3.5 h-3.5 text-[#C69214]" />
           </a>
         </div>
       </div>
@@ -1384,73 +1396,79 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
 
   return (
     <div
-      className="w-full space-y-6 text-sm leading-[1.55] font-normal tabular-nums"
-      style={INTER_FONT_STYLE}
+      className="w-full space-y-5 text-sm leading-[1.55] font-normal tabular-nums text-[#0F172A]"
+      style={PORTAL_SANS_STYLE}
     >
       {isExternalApplicant ? (
-        <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] border-l-4 border-l-[#0F3557] px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="bg-emerald-700 text-white text-xs font-semibold px-2.5 py-0.5 rounded uppercase tracking-wide leading-none">
+              <span className="bg-[#0D4F3C] text-white text-xs font-bold px-2.5 py-0.5 rounded-xs uppercase tracking-wider leading-none">
                 Public Recruitment Track
               </span>
-              <span className="text-xs font-semibold uppercase tracking-wide text-[#024794]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#0F3557]">
                 External Applicant Docket
               </span>
             </div>
-            <h3 className="text-lg font-bold text-slate-900 mt-1 leading-[1.35]">
+            <h3
+              className="text-lg sm:text-xl font-bold text-[#0F172A] mt-1 leading-[1.35] tracking-wide"
+              style={PORTAL_HEADING_STYLE}
+            >
               DA-BFAR Plantilla Application &amp; CS Form 212 Submission
             </h3>
           </div>
 
-          <div className="h-9 inline-flex items-center gap-2 bg-sky-50 border border-blue-200 text-[#024794] px-3.5 rounded-lg text-xs font-semibold shrink-0 whitespace-nowrap">
-            <Globe className="w-4 h-4 text-[#024794] shrink-0" />
+          <div className="h-9 inline-flex items-center gap-2 bg-[#F6F7F9] border border-[#DCE2E8] text-[#0F3557] px-3.5 rounded-xs text-xs font-bold shrink-0 whitespace-nowrap">
+            <Globe className="w-4 h-4 text-[#C69214] shrink-0" />
             <span>{personalInfo.email || applicantEmail || 'Verified Applicant'}</span>
           </div>
         </div>
       ) : (
-        <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
-          <div className="bg-sky-50 border-b border-slate-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] overflow-hidden">
+          <div className="bg-[#F6F7F9] border-b border-[#DCE2E8] px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="bg-[#024794] text-white text-xs font-semibold px-2.5 py-0.5 rounded uppercase tracking-wide leading-none">
+                <span className="bg-[#0F3557] text-white text-xs font-bold px-2.5 py-0.5 rounded-xs uppercase tracking-wider leading-none">
                   Restricted System
                 </span>
-                <span className="text-xs font-semibold uppercase tracking-wide text-[#024794]">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#0F3557]">
                   Internal DA-BFAR Employees &amp; Personnel Only
                 </span>
               </div>
-              <h3 className="text-lg font-bold text-slate-900 mt-1 leading-[1.35]">
+              <h3
+                className="text-lg sm:text-xl font-bold text-[#0F172A] mt-1 leading-[1.35] tracking-wide"
+                style={PORTAL_HEADING_STYLE}
+              >
                 Internal Personnel Service &amp; Promotion Docket
               </h3>
             </div>
 
-            <div className="h-9 inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800 px-3.5 rounded-lg text-xs font-semibold shrink-0 whitespace-nowrap">
-              <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+            <div className="h-9 inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200 text-[#0D4F3C] px-3.5 rounded-xs text-xs font-bold shrink-0 whitespace-nowrap">
+              <UserCheck className="w-4 h-4 text-[#0D4F3C] shrink-0" />
               <span>Active Employee Verification Required</span>
             </div>
           </div>
 
           <div className="p-4 space-y-3">
-            <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-3">
+            <div className="bg-[#F6F7F9] rounded-md p-4 border border-[#DCE2E8] space-y-3">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 rounded-lg bg-[#024794] text-white flex items-center justify-center font-bold shrink-0 shadow-2xs">
-                    <UserCheck className="w-5 h-5 text-amber-300" />
+                  <div className="w-9 h-9 rounded-xs bg-[#0F3557] text-white flex items-center justify-center font-bold shrink-0 shadow-2xs">
+                    <UserCheck className="w-5 h-5 text-[#C69214]" />
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span
                         style={PORTAL_TAB_LABEL_STYLE}
-                        className="font-bold text-sm text-slate-900 uppercase"
+                        className="font-bold text-sm text-[#0F172A] uppercase"
                       >
                         INTERNAL APPLICATION (FAST-FILL)
                       </span>
-                      <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold px-2 py-0.5 rounded">
+                      <span className="bg-emerald-50 text-[#0D4F3C] border border-emerald-200 text-xs font-bold px-2 py-0.5 rounded-xs">
                         HRMIS Integrated
                       </span>
                     </div>
-                    <p className="text-xs text-slate-600 font-normal">
+                    <p className="text-xs text-[#475569] font-normal">
                       Auto-populates service record, civil service eligibility, and verified IPCR
                       performance rating for promotion.
                     </p>
@@ -1458,7 +1476,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 </div>
 
                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
-                  <span className="font-semibold text-slate-700 whitespace-nowrap">
+                  <span className="font-bold text-[#0F172A] whitespace-nowrap">
                     Employee ID:
                   </span>
                   <div className="flex items-center gap-1.5 flex-1">
@@ -1467,13 +1485,13 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       placeholder="e.g. COS4513"
                       value={bfarEmployeeId}
                       onChange={(e) => setBfarEmployeeId(e.target.value)}
-                      className="h-9 bg-white border border-slate-300 rounded-lg px-2.5 text-xs font-mono font-semibold text-slate-900 shadow-2xs focus:ring-2 focus:ring-[#024794] focus:outline-hidden w-full sm:w-48"
+                      className="h-9 bg-white border border-[#DCE2E8] rounded-xs px-2.5 text-xs font-mono font-semibold text-[#0F172A] shadow-2xs focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden w-full sm:w-48"
                     />
                     <button
                       type="button"
                       onClick={handleVerifyInForm}
                       disabled={isVerifyingStaff}
-                      className="h-9 bg-[#024794] hover:bg-[#033b7a] text-white px-3.5 rounded-lg text-xs font-semibold transition-all shrink-0 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                      className="h-9 bg-[#0F3557] hover:bg-[#071A2F] text-white px-3.5 rounded-xs text-xs font-bold transition-all shrink-0 inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
                     >
                       {isVerifyingStaff ? 'Verifying...' : 'Verify ID'}
                     </button>
@@ -1482,47 +1500,47 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
               </div>
 
               {internalVerificationError && (
-                <div className="bg-rose-50 border border-rose-200 text-rose-800 text-xs p-3 rounded-lg flex items-center gap-2">
+                <div className="bg-rose-50 border border-rose-200 text-rose-800 text-xs p-3 rounded-xs flex items-center gap-2">
                   <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
                   <span>{internalVerificationError}</span>
                 </div>
               )}
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 text-xs">
-                <div className="bg-white p-2.5 rounded-lg border border-slate-200">
-                  <span className="text-xs uppercase font-semibold text-slate-500 block">
+                <div className="bg-white p-2.5 rounded-xs border border-[#DCE2E8]">
+                  <span className="text-xs uppercase font-bold text-[#475569] block">
                     Current Plantilla Item:
                   </span>
-                  <span className="font-semibold text-slate-900 truncate block mt-0.5">
+                  <span className="font-semibold text-[#0F172A] truncate block mt-0.5">
                     {currentPlantillaItem || 'Unverified'}
                   </span>
-                  <span className="text-xs text-[#024794] font-medium">
+                  <span className="text-xs text-[#0F3557] font-semibold">
                     {currentSalaryGrade !== ''
                       ? `Salary Grade ${currentSalaryGrade}`
                       : 'SG Pending'}
                   </span>
                 </div>
-                <div className="bg-white p-2.5 rounded-lg border border-slate-200">
-                  <span className="text-xs uppercase font-semibold text-slate-500 block">
+                <div className="bg-white p-2.5 rounded-xs border border-[#DCE2E8]">
+                  <span className="text-xs uppercase font-bold text-[#475569] block">
                     Years in Bureau:
                   </span>
-                  <span className="font-semibold text-slate-900 block mt-0.5">
+                  <span className="font-semibold text-[#0F172A] block mt-0.5">
                     {yearsInBfar !== ''
                       ? `${yearsInBfar} Years of Service`
                       : 'Pending Verification'}
                   </span>
-                  <span className="text-xs text-slate-500 font-normal">Service Record</span>
+                  <span className="text-xs text-[#475569] font-normal">Service Record</span>
                 </div>
-                <div className="bg-white p-2.5 rounded-lg border border-slate-200">
-                  <span className="text-xs uppercase font-semibold text-emerald-700 block">
+                <div className="bg-white p-2.5 rounded-xs border border-[#DCE2E8]">
+                  <span className="text-xs uppercase font-bold text-[#0D4F3C] block">
                     Latest IPCR Rating:
                   </span>
-                  <span className="font-bold text-emerald-700 text-sm block mt-0.5">
+                  <span className="font-bold text-[#0D4F3C] text-sm block mt-0.5">
                     {latestIpcrRating !== ''
                       ? `${Number(latestIpcrRating).toFixed(2)} / 5.00`
                       : 'Pending'}
                   </span>
-                  <span className="text-xs text-emerald-800 font-medium">
+                  <span className="text-xs text-[#0D4F3C] font-medium">
                     {latestIpcrRating !== ''
                       ? Number(latestIpcrRating) >= 4.5
                         ? 'Outstanding'
@@ -1530,8 +1548,8 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       : 'CSC Standard: Min 4.00'}
                   </span>
                 </div>
-                <div className="bg-white p-2.5 rounded-lg border border-slate-200">
-                  <span className="text-xs uppercase font-semibold text-slate-500 block">
+                <div className="bg-white p-2.5 rounded-xs border border-[#DCE2E8]">
+                  <span className="text-xs uppercase font-bold text-[#475569] block">
                     Promotion Track:
                   </span>
                   <select
@@ -1541,7 +1559,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                         e.target.value as 'Promotion' | 'Lateral Transfer' | 'Reassignment'
                       )
                     }
-                    className="bg-transparent font-semibold text-[#024794] text-xs w-full focus:outline-hidden mt-0.5 cursor-pointer"
+                    className="bg-transparent font-bold text-[#0F3557] text-xs w-full focus:outline-hidden mt-0.5 cursor-pointer"
                   >
                     <option value="Promotion">Promotion (Higher SG)</option>
                     <option value="Lateral Transfer">Lateral Transfer (Same SG)</option>
@@ -1555,37 +1573,37 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
       )}
 
       {/* 6-SECTION TOP STEPPER NAVIGATION */}
-      <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 p-2.5 sm:p-3">
+      <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-2.5 sm:p-3">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           <button
             type="button"
             onClick={() => setActiveSection('letter')}
-            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left transition-all cursor-pointer ${
+            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xs text-left transition-all cursor-pointer ${
               activeSection === 'letter'
-                ? 'bg-[#024794] text-white shadow-xs ring-2 ring-[#024794]/20'
-                : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200'
+                ? 'bg-[#0F3557] text-white shadow-2xs ring-2 ring-[#C69214]/40'
+                : 'bg-[#F6F7F9] hover:bg-slate-200/60 text-[#0F172A] border border-[#DCE2E8]'
             }`}
           >
             <div
-              className={`w-6 h-6 rounded-full flex items-center justify-center font-semibold text-xs shrink-0 ${
+              className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
                 activeSection === 'letter'
-                  ? 'bg-white text-[#024794]'
+                  ? 'bg-[#C69214] text-[#071A2F]'
                   : applicationLetterText || letterUploadedFileName
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-slate-200 text-slate-700'
+                  ? 'bg-emerald-100 text-[#0D4F3C]'
+                  : 'bg-slate-200 text-[#0F172A]'
               }`}
             >
               {(applicationLetterText || letterUploadedFileName) && activeSection !== 'letter' ? (
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <Check className="w-3.5 h-3.5 text-[#0D4F3C]" />
               ) : (
                 '1'
               )}
             </div>
             <div className="min-w-0">
-              <span className="font-semibold text-xs block truncate">1. Letter</span>
+              <span className="font-bold text-xs block truncate">1. Letter</span>
               <span
                 className={`text-xs block truncate font-normal ${
-                  activeSection === 'letter' ? 'text-sky-100' : 'text-slate-500'
+                  activeSection === 'letter' ? 'text-slate-200' : 'text-[#475569]'
                 }`}
               >
                 Application Letter
@@ -1596,32 +1614,32 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           <button
             type="button"
             onClick={() => setActiveSection('pds')}
-            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left transition-all cursor-pointer ${
+            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xs text-left transition-all cursor-pointer ${
               activeSection === 'pds'
-                ? 'bg-[#024794] text-white shadow-xs ring-2 ring-[#024794]/20'
-                : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200'
+                ? 'bg-[#0F3557] text-white shadow-2xs ring-2 ring-[#C69214]/40'
+                : 'bg-[#F6F7F9] hover:bg-slate-200/60 text-[#0F172A] border border-[#DCE2E8]'
             }`}
           >
             <div
-              className={`w-6 h-6 rounded-full flex items-center justify-center font-semibold text-xs shrink-0 ${
+              className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
                 activeSection === 'pds'
-                  ? 'bg-white text-[#024794]'
+                  ? 'bg-[#C69214] text-[#071A2F]'
                   : personalInfo.fullName
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-slate-200 text-slate-700'
+                  ? 'bg-emerald-100 text-[#0D4F3C]'
+                  : 'bg-slate-200 text-[#0F172A]'
               }`}
             >
               {personalInfo.fullName && activeSection !== 'pds' ? (
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <Check className="w-3.5 h-3.5 text-[#0D4F3C]" />
               ) : (
                 '2'
               )}
             </div>
             <div className="min-w-0">
-              <span className="font-semibold text-xs block truncate">2. PDS</span>
+              <span className="font-bold text-xs block truncate">2. PDS</span>
               <span
                 className={`text-xs block truncate font-normal ${
-                  activeSection === 'pds' ? 'text-sky-100' : 'text-slate-500'
+                  activeSection === 'pds' ? 'text-slate-200' : 'text-[#475569]'
                 }`}
               >
                 CS Form 212
@@ -1632,26 +1650,26 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           <button
             type="button"
             onClick={() => setActiveSection('position_qs')}
-            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left transition-all cursor-pointer ${
+            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xs text-left transition-all cursor-pointer ${
               activeSection === 'position_qs'
-                ? 'bg-[#024794] text-white shadow-xs ring-2 ring-[#024794]/20'
-                : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200'
+                ? 'bg-[#0F3557] text-white shadow-2xs ring-2 ring-[#C69214]/40'
+                : 'bg-[#F6F7F9] hover:bg-slate-200/60 text-[#0F172A] border border-[#DCE2E8]'
             }`}
           >
             <div
-              className={`w-6 h-6 rounded-full flex items-center justify-center font-semibold text-xs shrink-0 ${
+              className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
                 activeSection === 'position_qs'
-                  ? 'bg-white text-[#024794]'
-                  : 'bg-slate-200 text-slate-700'
+                  ? 'bg-[#C69214] text-[#071A2F]'
+                  : 'bg-slate-200 text-[#0F172A]'
               }`}
             >
               3
             </div>
             <div className="min-w-0">
-              <span className="font-semibold text-xs block truncate">3. Position</span>
+              <span className="font-bold text-xs block truncate">3. Position</span>
               <span
                 className={`text-xs block truncate font-normal ${
-                  activeSection === 'position_qs' ? 'text-sky-100' : 'text-slate-500'
+                  activeSection === 'position_qs' ? 'text-slate-200' : 'text-[#475569]'
                 }`}
               >
                 Description &amp; QS
@@ -1662,32 +1680,32 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           <button
             type="button"
             onClick={() => setActiveSection('file_uploads')}
-            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left transition-all cursor-pointer ${
+            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xs text-left transition-all cursor-pointer ${
               activeSection === 'file_uploads'
-                ? 'bg-[#024794] text-white shadow-xs ring-2 ring-[#024794]/20'
-                : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200'
+                ? 'bg-[#0F3557] text-white shadow-2xs ring-2 ring-[#C69214]/40'
+                : 'bg-[#F6F7F9] hover:bg-slate-200/60 text-[#0F172A] border border-[#DCE2E8]'
             }`}
           >
             <div
-              className={`w-6 h-6 rounded-full flex items-center justify-center font-semibold text-xs shrink-0 ${
+              className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
                 activeSection === 'file_uploads'
-                  ? 'bg-white text-[#024794]'
+                  ? 'bg-[#C69214] text-[#071A2F]'
                   : primaryUploadCount >= 4
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-slate-200 text-slate-700'
+                  ? 'bg-emerald-100 text-[#0D4F3C]'
+                  : 'bg-slate-200 text-[#0F172A]'
               }`}
             >
               {primaryUploadCount >= 4 && activeSection !== 'file_uploads' ? (
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <Check className="w-3.5 h-3.5 text-[#0D4F3C]" />
               ) : (
                 '4'
               )}
             </div>
             <div className="min-w-0">
-              <span className="font-semibold text-xs block truncate">4. Uploads</span>
+              <span className="font-bold text-xs block truncate">4. Uploads</span>
               <span
                 className={`text-xs block truncate font-normal ${
-                  activeSection === 'file_uploads' ? 'text-sky-100' : 'text-slate-500'
+                  activeSection === 'file_uploads' ? 'text-slate-200' : 'text-[#475569]'
                 }`}
               >
                 PL, Elig, WE ({primaryUploadCount}/4)
@@ -1698,32 +1716,32 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           <button
             type="button"
             onClick={() => setActiveSection('other_documents')}
-            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left transition-all cursor-pointer ${
+            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xs text-left transition-all cursor-pointer ${
               activeSection === 'other_documents'
-                ? 'bg-[#024794] text-white shadow-xs ring-2 ring-[#024794]/20'
-                : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200'
+                ? 'bg-[#0F3557] text-white shadow-2xs ring-2 ring-[#C69214]/40'
+                : 'bg-[#F6F7F9] hover:bg-slate-200/60 text-[#0F172A] border border-[#DCE2E8]'
             }`}
           >
             <div
-              className={`w-6 h-6 rounded-full flex items-center justify-center font-semibold text-xs shrink-0 ${
+              className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
                 activeSection === 'other_documents'
-                  ? 'bg-white text-[#024794]'
+                  ? 'bg-[#C69214] text-[#071A2F]'
                   : otherUploadCount >= 6
-                  ? 'bg-emerald-100 text-emerald-800'
-                  : 'bg-slate-200 text-slate-700'
+                  ? 'bg-emerald-100 text-[#0D4F3C]'
+                  : 'bg-slate-200 text-[#0F172A]'
               }`}
             >
               {otherUploadCount >= 6 && activeSection !== 'other_documents' ? (
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <Check className="w-3.5 h-3.5 text-[#0D4F3C]" />
               ) : (
                 '5'
               )}
             </div>
             <div className="min-w-0">
-              <span className="font-semibold text-xs block truncate">5. Other Docs</span>
+              <span className="font-bold text-xs block truncate">5. Other Docs</span>
               <span
                 className={`text-xs block truncate font-normal ${
-                  activeSection === 'other_documents' ? 'text-sky-100' : 'text-slate-500'
+                  activeSection === 'other_documents' ? 'text-slate-200' : 'text-[#475569]'
                 }`}
               >
                 TOR, Dipl, PCR ({otherUploadCount}/7)
@@ -1734,26 +1752,26 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           <button
             type="button"
             onClick={() => setActiveSection('review_submit')}
-            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-left transition-all cursor-pointer ${
+            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xs text-left transition-all cursor-pointer ${
               activeSection === 'review_submit'
-                ? 'bg-[#024794] text-white shadow-xs ring-2 ring-[#024794]/20'
-                : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200'
+                ? 'bg-[#0F3557] text-white shadow-2xs ring-2 ring-[#C69214]/40'
+                : 'bg-[#F6F7F9] hover:bg-slate-200/60 text-[#0F172A] border border-[#DCE2E8]'
             }`}
           >
             <div
-              className={`w-6 h-6 rounded-full flex items-center justify-center font-semibold text-xs shrink-0 ${
+              className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
                 activeSection === 'review_submit'
-                  ? 'bg-white text-[#024794]'
-                  : 'bg-slate-200 text-slate-700'
+                  ? 'bg-[#C69214] text-[#071A2F]'
+                  : 'bg-slate-200 text-[#0F172A]'
               }`}
             >
               6
             </div>
             <div className="min-w-0">
-              <span className="font-semibold text-xs block truncate">6. Review</span>
+              <span className="font-bold text-xs block truncate">6. Review</span>
               <span
                 className={`text-xs block truncate font-normal ${
-                  activeSection === 'review_submit' ? 'text-sky-100' : 'text-slate-500'
+                  activeSection === 'review_submit' ? 'text-slate-200' : 'text-[#475569]'
                 }`}
               >
                 Review &amp; Submit
@@ -1764,21 +1782,21 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
       </div>
 
       {autoCorrectionAlert && (
-        <div className="w-full bg-emerald-50 border-l-4 border-emerald-500 p-4 rounded-r-xl text-xs leading-[1.55] text-emerald-900 shadow-xs flex items-start justify-between gap-3">
+        <div className="w-full bg-emerald-50 border-l-4 border-[#0D4F3C] p-4 rounded-r-xs text-xs leading-[1.55] text-[#0D4F3C] shadow-2xs flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <Sparkles className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+            <Sparkles className="w-5 h-5 text-[#0D4F3C] shrink-0 mt-0.5" />
             <div>
-              <div className="font-semibold text-emerald-900 text-xs flex flex-wrap items-center gap-1.5">
+              <div className="font-bold text-[#0F172A] text-xs flex flex-wrap items-center gap-1.5">
                 <span>Intelligent Auto-Correction Applied!</span>
-                <span className="bg-emerald-200 text-emerald-950 text-xs px-2 py-0.5 rounded font-mono font-semibold">
+                <span className="bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60 text-xs px-2 py-0.5 rounded-xs font-mono font-bold">
                   {autoCorrectionAlert.targetSlot} → {autoCorrectionAlert.detectedCategory}
                 </span>
               </div>
-              <p className="text-emerald-800 text-xs mt-0.5 font-normal">
+              <p className="text-[#0F172A] text-xs mt-0.5 font-normal">
                 File <strong className="font-semibold">&quot;{autoCorrectionAlert.fileName}&quot;</strong>{' '}
                 was automatically organized into its designated category based on document contents.
               </p>
-              <p className="text-emerald-700 text-xs mt-0.5 italic font-normal">
+              <p className="text-[#475569] text-xs mt-0.5 italic font-normal">
                 {autoCorrectionAlert.reason}
               </p>
             </div>
@@ -1786,7 +1804,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           <button
             type="button"
             onClick={() => setAutoCorrectionAlert(null)}
-            className="text-emerald-600 hover:text-emerald-800 p-1 cursor-pointer"
+            className="text-[#0D4F3C] hover:text-[#0F172A] p-1 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -1794,7 +1812,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
       )}
 
       {formError && (
-        <div className="w-full bg-rose-50 border-l-4 border-rose-500 p-4 rounded-r-xl text-xs leading-[1.55] text-rose-800 flex items-center justify-between gap-2 shadow-xs">
+        <div className="w-full bg-rose-50 border-l-4 border-rose-600 p-4 rounded-r-xs text-xs leading-[1.55] text-rose-800 flex items-center justify-between gap-2 shadow-2xs">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
             <span className="font-normal">{formError}</span>
@@ -1811,21 +1829,24 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
 
       {/* SECTION 1: APPLICATION LETTER */}
       {activeSection === 'letter' && (
-        <div className="w-full space-y-6">
-          <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 p-6 space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+        <div className="w-full space-y-5">
+          <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-6 space-y-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#DCE2E8]">
               <div className="flex-1">
-                <span className="text-xs font-semibold uppercase text-[#024794] tracking-wider block mb-1">
+                <span className="text-xs font-bold uppercase text-[#0F3557] tracking-wider block mb-1">
                   Section 1 of 6 • Official Application Letter
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 leading-[1.3]">
+                <h2
+                  className="text-2xl sm:text-3xl font-bold text-[#0F172A] leading-[1.3] tracking-wide"
+                  style={PORTAL_HEADING_STYLE}
+                >
                   Application Letter addressed to the Chief, Human Resource Management Section (HRMS)
                 </h2>
-                <p className="text-sm leading-[1.55] font-normal text-slate-600 mt-1.5">
-                  <strong className="font-semibold text-slate-800">Mandatory Requirement:</strong>{' '}
+                <p className="text-sm leading-[1.55] font-normal text-[#475569] mt-1.5">
+                  <strong className="font-semibold text-[#0F172A]">Mandatory Requirement:</strong>{' '}
                   The Formal Application Letter (AL) must be written and submitted directly by the
                   applicant (no pre-drafted template provided by the system). Must be addressed to the{' '}
-                  <strong className="font-semibold text-slate-800">
+                  <strong className="font-semibold text-[#0F172A]">
                     Chief, Human Resource Management Section (HRMS)
                   </strong>{' '}
                   through the Chairperson of the HRMPSB, citing the target position title and
@@ -1833,25 +1854,25 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 </p>
               </div>
 
-              <div className="bg-slate-50 border border-slate-200 p-3.5 rounded-lg text-xs space-y-1 shrink-0 w-full md:w-72">
-                <span className="text-xs uppercase font-semibold text-slate-500 block">
+              <div className="bg-[#F6F7F9] border border-[#DCE2E8] p-3.5 rounded-xs text-xs space-y-1 shrink-0 w-full md:w-72">
+                <span className="text-xs uppercase font-bold text-[#475569] block">
                   Target Plantilla Vacancy:
                 </span>
-                <span className="font-bold text-[#024794] block truncate text-sm">
+                <span className="font-bold text-[#0F3557] block truncate text-sm">
                   {activeJob.positionTitle}
                 </span>
-                <span className="text-xs text-slate-600 block font-mono font-normal">
+                <span className="text-xs text-[#475569] block font-mono font-normal">
                   SG-{activeJob.salaryGrade} • Item No: {jobItemNo}
                 </span>
               </div>
             </div>
 
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs leading-[1.55] text-amber-950 space-y-1.5">
-              <div className="flex items-center gap-2 font-semibold text-amber-900">
-                <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+            <div className="bg-[#FBF7EC] border border-[#C69214]/60 rounded-xs p-3.5 text-xs leading-[1.55] text-[#071A2F] space-y-1.5">
+              <div className="flex items-center gap-2 font-bold text-[#0F3557]">
+                <AlertCircle className="w-4 h-4 text-[#C69214] shrink-0" />
                 <span>Mandatory Civil Service Application Letter Guidelines</span>
               </div>
-              <ul className="grid grid-cols-1 md:grid-cols-2 gap-1.5 text-xs pl-6 list-disc text-amber-900 font-normal">
+              <ul className="grid grid-cols-1 md:grid-cols-2 gap-1.5 text-xs pl-6 list-disc text-[#0F172A] font-normal">
                 <li>
                   Must be addressed to:{' '}
                   <strong className="font-semibold">
@@ -1872,7 +1893,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
               </ul>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-[#F6F7F9] p-3.5 rounded-xs border border-[#DCE2E8]">
               <div className="flex flex-wrap items-center gap-2.5">
                 <input
                   ref={letterFileInputRef}
@@ -1889,9 +1910,9 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 <button
                   type="button"
                   onClick={() => letterFileInputRef.current?.click()}
-                  className="h-9 bg-[#024794] hover:bg-[#033b7a] text-white text-xs font-semibold px-4 rounded-lg inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer whitespace-nowrap"
+                  className="h-9 bg-[#0F3557] hover:bg-[#071A2F] text-white text-xs font-bold px-4 rounded-xs inline-flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <Upload className="w-3.5 h-3.5" />
+                  <Upload className="w-3.5 h-3.5 text-[#C69214]" />
                   <span>Upload Signed PDF Application Letter</span>
                 </button>
 
@@ -1902,7 +1923,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       setApplicationLetterText('');
                       setLetterSuccessNotice('Cleared typed application letter text.');
                     }}
-                    className="h-9 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold px-3.5 rounded-lg inline-flex items-center transition-colors cursor-pointer whitespace-nowrap"
+                    className="h-9 bg-white hover:bg-[#F6F7F9] text-[#0F172A] border border-[#DCE2E8] text-xs font-bold px-3.5 rounded-xs inline-flex items-center transition-colors cursor-pointer whitespace-nowrap"
                   >
                     Clear Text
                   </button>
@@ -1910,16 +1931,16 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
               </div>
 
               {letterUploadedFileName && (
-                <div className="h-9 text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-3.5 rounded-lg inline-flex items-center gap-1.5 font-medium">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <div className="h-9 text-xs bg-emerald-50 text-[#0D4F3C] border border-emerald-200 px-3.5 rounded-xs inline-flex items-center gap-1.5 font-semibold">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#0D4F3C] shrink-0" />
                   <span>Attached: {letterUploadedFileName}</span>
                 </div>
               )}
             </div>
 
             {letterSuccessNotice && (
-              <div className="bg-sky-50 border-l-4 border-[#024794] p-3 rounded-r-lg text-xs text-[#024794] flex items-center gap-2 font-medium">
-                <Check className="w-4 h-4 text-emerald-600" />
+              <div className="bg-[#F6F7F9] border-l-4 border-[#0F3557] p-3 rounded-r-xs text-xs text-[#0F3557] flex items-center gap-2 font-semibold">
+                <Check className="w-4 h-4 text-[#0D4F3C]" />
                 <span>{letterSuccessNotice}</span>
               </div>
             )}
@@ -1927,11 +1948,11 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 pt-2">
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-[#024794]" />
+                  <label className="text-xs font-bold text-[#0F172A] flex items-center gap-1.5">
+                    <FileText className="w-3.5 h-3.5 text-[#0F3557]" />
                     <span>Editable Letter Content:</span>
                   </label>
-                  <span className="text-xs text-slate-500 font-normal">
+                  <span className="text-xs text-[#475569] font-normal">
                     Edits update the preview live
                   </span>
                 </div>
@@ -1940,50 +1961,53 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                   value={applicationLetterText}
                   onChange={(e) => setApplicationLetterText(e.target.value)}
                   placeholder="Address your formal application letter to the Chief, Human Resource Management Section (HRMS), DA-BFAR..."
-                  className="w-full bg-slate-50 border border-slate-300 rounded-xl p-4 text-xs font-mono leading-[1.6] text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                  className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-4 text-xs font-mono leading-[1.6] text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                 />
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-800 flex items-center gap-1.5">
-                    <Eye className="w-3.5 h-3.5 text-emerald-600" />
+                  <span className="text-xs font-bold text-[#0F172A] flex items-center gap-1.5">
+                    <Eye className="w-3.5 h-3.5 text-[#0D4F3C]" />
                     <span>Official Letterhead Document Preview:</span>
                   </span>
-                  <span className="text-xs bg-slate-100 text-slate-600 border border-slate-200 px-2 py-0.5 rounded font-mono font-medium">
+                  <span className="text-xs bg-[#F6F7F9] text-[#0F3557] border border-[#DCE2E8] px-2 py-0.5 rounded-xs font-mono font-semibold">
                     DA-BFAR HRMS Standard
                   </span>
                 </div>
 
-                <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 shadow-2xs space-y-4 text-xs leading-[1.6] text-slate-800 max-h-[440px] overflow-y-auto font-normal">
-                  <div className="text-center space-y-0.5 border-b border-slate-200 pb-3">
-                    <span className="text-xs uppercase tracking-wider block text-slate-500 font-semibold">
+                <div className="bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-6 shadow-2xs space-y-4 text-xs leading-[1.6] text-[#0F172A] max-h-[440px] overflow-y-auto font-normal">
+                  <div className="text-center space-y-0.5 border-b border-[#DCE2E8] pb-3">
+                    <span className="text-xs uppercase tracking-wider block text-[#475569] font-semibold">
                       Republic of the Philippines
                     </span>
-                    <span className="text-xs uppercase font-semibold text-slate-800 block">
+                    <span className="text-xs uppercase font-bold text-[#0F172A] block">
                       Department of Agriculture
                     </span>
-                    <span className="text-base font-bold text-[#024794] block tracking-wide">
+                    <span
+                      className="text-base sm:text-lg font-bold text-[#0F3557] block tracking-wide"
+                      style={PORTAL_HEADING_STYLE}
+                    >
                       BUREAU OF FISHERIES AND AQUATIC RESOURCES
                     </span>
-                    <span className="text-xs text-slate-500 block font-normal">
+                    <span className="text-xs text-[#475569] block font-normal">
                       PCA Building, Elliptical Road, Diliman, Quezon City • Human Resource
                       Management Section (HRMS)
                     </span>
                   </div>
 
-                  <div className="whitespace-pre-line text-xs leading-[1.6] text-slate-800 pt-1 font-normal">
+                  <div className="whitespace-pre-line text-xs leading-[1.6] text-[#0F172A] pt-1 font-normal">
                     {applicationLetterText ? (
                       applicationLetterText
                     ) : letterUploadedFileName ? (
-                      <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-emerald-900 space-y-1">
-                        <span className="font-semibold block">
+                      <div className="bg-emerald-50 border border-emerald-200 rounded-xs p-3 text-[#0D4F3C] space-y-1">
+                        <span className="font-bold block">
                           Signed PDF Application Letter Attached
                         </span>
                         <span className="font-mono text-xs">{letterUploadedFileName}</span>
                       </div>
                     ) : (
-                      <span className="text-slate-400 italic">
+                      <span className="text-[#475569] italic">
                         Write or paste your formal application letter addressed to the Chief, Human
                         Resource Management Section (HRMS), DA-BFAR...
                       </span>
@@ -1998,10 +2022,10 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             <button
               type="button"
               onClick={() => setActiveSection('pds')}
-              className="h-10 bg-[#024794] hover:bg-[#033b7a] text-white px-6 rounded-lg text-xs font-semibold inline-flex items-center gap-2 shadow-xs transition-all cursor-pointer whitespace-nowrap"
+              className="h-10 bg-[#0F3557] hover:bg-[#071A2F] text-white px-6 rounded-xs text-xs font-bold inline-flex items-center gap-2 shadow-2xs transition-all cursor-pointer whitespace-nowrap"
             >
               <span>Save &amp; Proceed to Section 2: Personal Data Sheet (PDS)</span>
-              <ArrowRight className="w-4 h-4 shrink-0" />
+              <ArrowRight className="w-4 h-4 shrink-0 text-[#C69214]" />
             </button>
           </div>
         </div>
@@ -2009,36 +2033,39 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
 
       {/* SECTION 2: PERSONAL DATA SHEET */}
       {activeSection === 'pds' && (
-        <div className="w-full space-y-6">
-          <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 p-5 space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 border-b border-slate-200">
+        <div className="w-full space-y-5">
+          <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-5 space-y-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 border-b border-[#DCE2E8]">
               <div>
-                <span className="bg-[#024794] text-white text-xs font-semibold px-2.5 py-0.5 rounded tracking-wide uppercase inline-block mb-1">
+                <span className="bg-[#0F3557] text-white text-xs font-bold px-2.5 py-0.5 rounded-xs tracking-wider uppercase inline-block mb-1">
                   CS Form No. 212 (Revised 2017)
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight leading-[1.3]">
+                <h2
+                  className="text-2xl sm:text-3xl font-bold text-[#0F172A] tracking-wide leading-[1.3]"
+                  style={PORTAL_HEADING_STYLE}
+                >
                   PERSONAL DATA SHEET
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5 font-normal">
+                <p className="text-xs text-[#475569] mt-0.5 font-normal">
                   Civil Service Commission prescribed format for government service appointments.
                 </p>
               </div>
             </div>
 
-            <div className="bg-sky-50/70 border border-blue-200 rounded-xl p-4 space-y-3">
+            <div className="bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-4 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-[#024794] text-white flex items-center justify-center shrink-0 shadow-2xs">
-                    <Sparkles className="w-4 h-4 text-amber-300" />
+                  <div className="w-8 h-8 rounded-xs bg-[#0F3557] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                    <Sparkles className="w-4 h-4 text-[#C69214]" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-semibold text-slate-900 flex flex-wrap items-center gap-1.5">
+                    <h4 className="text-sm font-bold text-[#0F172A] flex flex-wrap items-center gap-1.5">
                       <span>AI Fast-Fill PDS (CS Form 212)</span>
-                      <span className="bg-blue-100 text-[#024794] text-xs font-semibold px-2 py-0.5 rounded uppercase">
+                      <span className="bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60 text-xs font-bold px-2 py-0.5 rounded-xs uppercase">
                         Productivity Tool
                       </span>
                     </h4>
-                    <p className="text-xs text-slate-600 font-normal">
+                    <p className="text-xs text-[#475569] font-normal">
                       Paste your actual resume, CV, or service record text below to auto-populate PDS
                       tables in one click.
                     </p>
@@ -2052,11 +2079,11 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                   value={rawResumeText}
                   onChange={(e) => setRawResumeText(e.target.value)}
                   placeholder="Paste your resume or credentials text here (e.g. Full Name, College Degree, School, PRC/CSC Eligibility, Work Experience history, and Training hours)..."
-                  className="w-full bg-white border border-slate-300 rounded-lg p-3 text-xs font-mono text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-[#024794] focus:border-[#024794] focus:outline-hidden"
+                  className="w-full bg-white border border-[#DCE2E8] rounded-xs p-3 text-xs font-mono text-[#0F172A] placeholder-slate-400 focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557] focus:outline-hidden"
                 />
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs text-slate-500 font-normal">
+                  <span className="text-xs text-[#475569] font-normal">
                     Input is processed securely against CSC Form 212 standard schema. No demo or
                     sample profiles are inserted.
                   </span>
@@ -2065,7 +2092,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       <button
                         type="button"
                         onClick={() => setRawResumeText('')}
-                        className="h-9 text-xs text-slate-600 hover:text-slate-800 px-3 rounded-lg border border-slate-200 bg-white inline-flex items-center cursor-pointer whitespace-nowrap font-medium"
+                        className="h-9 text-xs text-[#0F172A] hover:bg-[#F6F7F9] px-3 rounded-xs border border-[#DCE2E8] bg-white inline-flex items-center cursor-pointer whitespace-nowrap font-bold"
                       >
                         Clear
                       </button>
@@ -2074,16 +2101,16 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       type="button"
                       onClick={handleParsePdsWithAI}
                       disabled={isParsingAi || !rawResumeText.trim()}
-                      className="h-9 bg-[#024794] hover:bg-[#033b7a] disabled:opacity-50 text-white px-4 rounded-lg text-xs font-semibold shadow-xs inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
+                      className="h-9 bg-[#0F3557] hover:bg-[#071A2F] disabled:opacity-50 text-white px-4 rounded-xs text-xs font-bold shadow-2xs inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
                     >
                       {isParsingAi ? (
                         <>
-                          <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-300" />
+                          <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#C69214]" />
                           <span>Extracting Credentials...</span>
                         </>
                       ) : (
                         <>
-                          <Wand2 className="w-3.5 h-3.5 text-amber-300" />
+                          <Wand2 className="w-3.5 h-3.5 text-[#C69214]" />
                           <span>AI Extract &amp; Auto-Fill PDS</span>
                         </>
                       )}
@@ -2094,20 +2121,20 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             </div>
 
             {aiParseStatus && (
-              <div className="bg-emerald-50 border border-emerald-200 p-2.5 rounded-lg text-xs text-emerald-800 flex items-center gap-2 font-medium">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <div className="bg-emerald-50 border border-emerald-200 p-2.5 rounded-xs text-xs text-[#0D4F3C] flex items-center gap-2 font-semibold">
+                <CheckCircle2 className="w-4 h-4 text-[#0D4F3C] shrink-0" />
                 <span>{aiParseStatus}</span>
               </div>
             )}
 
-            <div className="bg-amber-50 border border-amber-200 p-3 rounded-lg text-xs text-amber-950 leading-[1.55] font-normal">
-              <strong className="font-semibold">WARNING:</strong> Any misrepresentation made in the
+            <div className="bg-[#FBF7EC] border border-[#C69214]/60 p-3 rounded-xs text-xs text-[#071A2F] leading-[1.55] font-normal">
+              <strong className="font-bold">WARNING:</strong> Any misrepresentation made in the
               Personal Data Sheet and the Work Experience Sheet shall cause the filing of
               administrative/criminal case/s against the person concerned pursuant to CSC and
               Ombudsman rules.
             </div>
 
-            <div className="flex flex-wrap gap-1.5 border-b border-slate-200 pb-2.5 text-xs font-semibold">
+            <div className="flex flex-wrap gap-1.5 border-b border-[#DCE2E8] pb-2.5 text-xs font-bold">
               {(
                 [
                   { id: 'personal', label: 'I. Personal Info' },
@@ -2125,10 +2152,10 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setPdsActiveTab(tab.id)}
-                  className={`h-8 px-3 rounded-lg text-xs inline-flex items-center transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`h-8 px-3 rounded-xs text-xs inline-flex items-center transition-colors cursor-pointer whitespace-nowrap ${
                     pdsActiveTab === tab.id
-                      ? 'bg-[#024794] text-white font-semibold shadow-2xs'
-                      : 'bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium'
+                      ? 'bg-[#0F3557] text-white font-bold shadow-2xs'
+                      : 'bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F172A] border border-[#DCE2E8] font-medium'
                   }`}
                 >
                   {tab.label}
@@ -2138,15 +2165,18 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           </div>
 
           {pdsActiveTab === 'personal' && (
-            <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 p-5 space-y-4">
-              <h3 className="font-bold text-slate-900 text-lg pb-2 border-b border-slate-200 flex items-center gap-2 leading-[1.35]">
-                <User className="w-4 h-4 text-[#024794]" />
+            <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-5 space-y-4">
+              <h3
+                className="font-bold text-[#0F172A] text-lg pb-2 border-b border-[#DCE2E8] flex items-center gap-2 leading-[1.35] tracking-wide"
+                style={PORTAL_HEADING_STYLE}
+              >
+                <User className="w-4 h-4 text-[#0F3557]" />
                 <span>I. Personal Information (CS Form 212 Page 1)</span>
               </h3>
 
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">Surname</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">Surname</label>
                   <input
                     type="text"
                     value={personalInfo.surname}
@@ -2155,11 +2185,11 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       updated.fullName = buildFullName(updated);
                       setPersonalInfo(updated);
                     }}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">First Name</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">First Name</label>
                   <input
                     type="text"
                     value={personalInfo.firstName}
@@ -2168,11 +2198,11 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       updated.fullName = buildFullName(updated);
                       setPersonalInfo(updated);
                     }}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">Middle Name</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">Middle Name</label>
                   <input
                     type="text"
                     value={personalInfo.middleName}
@@ -2181,11 +2211,11 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       updated.fullName = buildFullName(updated);
                       setPersonalInfo(updated);
                     }}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">Name Extension</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">Name Extension</label>
                   <input
                     type="text"
                     placeholder="e.g. Jr., III, None"
@@ -2195,30 +2225,30 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       updated.fullName = buildFullName(updated);
                       setPersonalInfo(updated);
                     }}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
 
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">Date of Birth</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">Date of Birth</label>
                   <input
                     type="date"
                     value={personalInfo.birthDate}
                     onChange={(e) => setPersonalInfo({ ...personalInfo, birthDate: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">Place of Birth</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">Place of Birth</label>
                   <input
                     type="text"
                     value={personalInfo.birthPlace}
                     onChange={(e) => setPersonalInfo({ ...personalInfo, birthPlace: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">Sex</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">Sex</label>
                   <select
                     value={personalInfo.sex}
                     onChange={(e) =>
@@ -2227,7 +2257,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                         sex: e.target.value as 'Male' | 'Female' | '',
                       })
                     }
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   >
                     <option value="">Select</option>
                     <option value="Female">Female</option>
@@ -2235,7 +2265,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">Civil Status</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">Civil Status</label>
                   <select
                     value={personalInfo.civilStatus}
                     onChange={(e) =>
@@ -2249,7 +2279,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                           | 'Other',
                       })
                     }
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   >
                     <option value="Single">Single</option>
                     <option value="Married">Married</option>
@@ -2260,7 +2290,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 </div>
 
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">Citizenship</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">Citizenship</label>
                   <select
                     value={personalInfo.citizenship}
                     onChange={(e) =>
@@ -2269,14 +2299,14 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                         citizenship: e.target.value as 'Filipino' | 'Dual Citizenship' | '',
                       })
                     }
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   >
                     <option value="Filipino">Filipino</option>
                     <option value="Dual Citizenship">Dual Citizenship</option>
                   </select>
                 </div>
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">Height (m)</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">Height (m)</label>
                   <input
                     type="text"
                     placeholder="e.g. 1.65"
@@ -2284,80 +2314,80 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                     onChange={(e) =>
                       setPersonalInfo({ ...personalInfo, heightMeters: e.target.value })
                     }
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">Weight (kg)</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">Weight (kg)</label>
                   <input
                     type="text"
                     placeholder="e.g. 58"
                     value={personalInfo.weightKg}
                     onChange={(e) => setPersonalInfo({ ...personalInfo, weightKg: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">Blood Type</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">Blood Type</label>
                   <input
                     type="text"
                     placeholder="e.g. O+, A+, B+"
                     value={personalInfo.bloodType}
                     onChange={(e) => setPersonalInfo({ ...personalInfo, bloodType: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
 
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">GSIS ID No.</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">GSIS ID No.</label>
                   <input
                     type="text"
                     value={personalInfo.gsisNo}
                     onChange={(e) => setPersonalInfo({ ...personalInfo, gsisNo: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">PAG-IBIG ID No.</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">PAG-IBIG ID No.</label>
                   <input
                     type="text"
                     value={personalInfo.pagibigNo}
                     onChange={(e) => setPersonalInfo({ ...personalInfo, pagibigNo: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">PHILHEALTH No.</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">PHILHEALTH No.</label>
                   <input
                     type="text"
                     value={personalInfo.philhealthNo}
                     onChange={(e) =>
                       setPersonalInfo({ ...personalInfo, philhealthNo: e.target.value })
                     }
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">SSS No.</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">SSS No.</label>
                   <input
                     type="text"
                     value={personalInfo.sssNo}
                     onChange={(e) => setPersonalInfo({ ...personalInfo, sssNo: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="font-medium text-slate-700 block mb-1">TIN No.</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">TIN No.</label>
                   <input
                     type="text"
                     value={personalInfo.tinNo}
                     onChange={(e) => setPersonalInfo({ ...personalInfo, tinNo: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="font-medium text-slate-700 block mb-1">
+                  <label className="font-semibold text-[#0F172A] block mb-1">
                     Agency Employee No.
                   </label>
                   <input
@@ -2366,12 +2396,12 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                     onChange={(e) =>
                       setPersonalInfo({ ...personalInfo, agencyEmployeeNo: e.target.value })
                     }
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
 
                 <div className="sm:col-span-3">
-                  <label className="font-medium text-slate-700 block mb-1">
+                  <label className="font-semibold text-[#0F172A] block mb-1">
                     Residential Address
                   </label>
                   <input
@@ -2381,24 +2411,24 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       setPersonalInfo({ ...personalInfo, residentialAddress: e.target.value })
                     }
                     placeholder="House/Block/Lot No., Street, Subdivision/Village, Barangay, City/Municipality, Province"
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">ZIP Code</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">ZIP Code</label>
                   <input
                     type="text"
                     value={personalInfo.residentialZip}
                     onChange={(e) =>
                       setPersonalInfo({ ...personalInfo, residentialZip: e.target.value })
                     }
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
 
                 <div className="sm:col-span-3">
                   <div className="flex items-center justify-between mb-1">
-                    <label className="font-medium text-slate-700">Permanent Address</label>
+                    <label className="font-semibold text-[#0F172A]">Permanent Address</label>
                     <button
                       type="button"
                       onClick={() =>
@@ -2408,7 +2438,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                           permanentZip: personalInfo.residentialZip,
                         })
                       }
-                      className="text-xs font-semibold text-[#024794] hover:underline cursor-pointer"
+                      className="text-xs font-bold text-[#0F3557] hover:underline cursor-pointer"
                     >
                       Same as Residential Address
                     </button>
@@ -2419,50 +2449,50 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                     onChange={(e) =>
                       setPersonalInfo({ ...personalInfo, permanentAddress: e.target.value })
                     }
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">Permanent ZIP</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">Permanent ZIP</label>
                   <input
                     type="text"
                     value={personalInfo.permanentZip}
                     onChange={(e) =>
                       setPersonalInfo({ ...personalInfo, permanentZip: e.target.value })
                     }
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="font-medium text-slate-700 block mb-1">Email Address</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">Email Address</label>
                   <input
                     type="email"
                     value={personalInfo.email}
                     onChange={(e) => setPersonalInfo({ ...personalInfo, email: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">
+                  <label className="font-semibold text-[#0F172A] block mb-1">
                     Mobile Contact No.
                   </label>
                   <input
                     type="tel"
                     value={personalInfo.phone}
                     onChange={(e) => setPersonalInfo({ ...personalInfo, phone: e.target.value })}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
                 <div>
-                  <label className="font-medium text-slate-700 block mb-1">Telephone No.</label>
+                  <label className="font-semibold text-[#0F172A] block mb-1">Telephone No.</label>
                   <input
                     type="text"
                     value={personalInfo.telephoneNumber}
                     onChange={(e) =>
                       setPersonalInfo({ ...personalInfo, telephoneNumber: e.target.value })
                     }
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2 text-slate-900 focus:bg-white focus:ring-2 focus:ring-[#024794] focus:outline-hidden"
+                    className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-2 text-[#0F172A] focus:bg-white focus:ring-2 focus:ring-[#0F3557] focus:outline-hidden"
                   />
                 </div>
               </div>
@@ -2470,20 +2500,23 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           )}
 
           {pdsActiveTab === 'family' && (
-            <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 p-5 space-y-4">
-              <h3 className="font-bold text-slate-900 text-lg pb-2 border-b border-slate-200 flex items-center gap-2 leading-[1.35]">
-                <Users className="w-4 h-4 text-[#024794]" />
+            <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-5 space-y-4">
+              <h3
+                className="font-bold text-[#0F172A] text-lg pb-2 border-b border-[#DCE2E8] flex items-center gap-2 leading-[1.35] tracking-wide"
+                style={PORTAL_HEADING_STYLE}
+              >
+                <Users className="w-4 h-4 text-[#0F3557]" />
                 <span>II. Family Background</span>
               </h3>
 
               <div className="space-y-4 text-xs">
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                  <span className="font-semibold text-slate-800 block text-xs">
+                <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-3">
+                  <span className="font-bold text-[#0F172A] block text-xs">
                     Spouse&apos;s Information (if applicable)
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <div>
-                      <label className="font-medium text-slate-700 block mb-1">Surname</label>
+                      <label className="font-semibold text-[#0F172A] block mb-1">Surname</label>
                       <input
                         type="text"
                         value={familyBackground.spouseSurname}
@@ -2493,11 +2526,11 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             spouseSurname: e.target.value,
                           })
                         }
-                        className="w-full bg-white border border-slate-300 rounded-lg p-2"
+                        className="w-full bg-white border border-[#DCE2E8] rounded-xs p-2"
                       />
                     </div>
                     <div>
-                      <label className="font-medium text-slate-700 block mb-1">First Name</label>
+                      <label className="font-semibold text-[#0F172A] block mb-1">First Name</label>
                       <input
                         type="text"
                         value={familyBackground.spouseFirstName}
@@ -2507,11 +2540,11 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             spouseFirstName: e.target.value,
                           })
                         }
-                        className="w-full bg-white border border-slate-300 rounded-lg p-2"
+                        className="w-full bg-white border border-[#DCE2E8] rounded-xs p-2"
                       />
                     </div>
                     <div>
-                      <label className="font-medium text-slate-700 block mb-1">Middle Name</label>
+                      <label className="font-semibold text-[#0F172A] block mb-1">Middle Name</label>
                       <input
                         type="text"
                         value={familyBackground.spouseMiddleName}
@@ -2521,11 +2554,11 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             spouseMiddleName: e.target.value,
                           })
                         }
-                        className="w-full bg-white border border-slate-300 rounded-lg p-2"
+                        className="w-full bg-white border border-[#DCE2E8] rounded-xs p-2"
                       />
                     </div>
                     <div>
-                      <label className="font-medium text-slate-700 block mb-1">Occupation</label>
+                      <label className="font-semibold text-[#0F172A] block mb-1">Occupation</label>
                       <input
                         type="text"
                         value={familyBackground.spouseOccupation}
@@ -2535,19 +2568,19 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             spouseOccupation: e.target.value,
                           })
                         }
-                        className="w-full bg-white border border-slate-300 rounded-lg p-2"
+                        className="w-full bg-white border border-[#DCE2E8] rounded-xs p-2"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                  <span className="font-semibold text-slate-800 block text-xs">
+                <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-3">
+                  <span className="font-bold text-[#0F172A] block text-xs">
                     Parents&apos; Information
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="font-medium text-slate-700 block mb-1">
+                      <label className="font-semibold text-[#0F172A] block mb-1">
                         Father&apos;s Surname
                       </label>
                       <input
@@ -2559,11 +2592,11 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             fatherSurname: e.target.value,
                           })
                         }
-                        className="w-full bg-white border border-slate-300 rounded-lg p-2"
+                        className="w-full bg-white border border-[#DCE2E8] rounded-xs p-2"
                       />
                     </div>
                     <div>
-                      <label className="font-medium text-slate-700 block mb-1">
+                      <label className="font-semibold text-[#0F172A] block mb-1">
                         Father&apos;s First Name
                       </label>
                       <input
@@ -2575,11 +2608,11 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             fatherFirstName: e.target.value,
                           })
                         }
-                        className="w-full bg-white border border-slate-300 rounded-lg p-2"
+                        className="w-full bg-white border border-[#DCE2E8] rounded-xs p-2"
                       />
                     </div>
                     <div>
-                      <label className="font-medium text-slate-700 block mb-1">
+                      <label className="font-semibold text-[#0F172A] block mb-1">
                         Father&apos;s Middle Name
                       </label>
                       <input
@@ -2591,12 +2624,12 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             fatherMiddleName: e.target.value,
                           })
                         }
-                        className="w-full bg-white border border-slate-300 rounded-lg p-2"
+                        className="w-full bg-white border border-[#DCE2E8] rounded-xs p-2"
                       />
                     </div>
 
                     <div>
-                      <label className="font-medium text-slate-700 block mb-1">
+                      <label className="font-semibold text-[#0F172A] block mb-1">
                         Mother&apos;s Maiden Surname
                       </label>
                       <input
@@ -2608,11 +2641,11 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             motherMaidenSurname: e.target.value,
                           })
                         }
-                        className="w-full bg-white border border-slate-300 rounded-lg p-2"
+                        className="w-full bg-white border border-[#DCE2E8] rounded-xs p-2"
                       />
                     </div>
                     <div>
-                      <label className="font-medium text-slate-700 block mb-1">
+                      <label className="font-semibold text-[#0F172A] block mb-1">
                         Mother&apos;s First Name
                       </label>
                       <input
@@ -2624,11 +2657,11 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             motherFirstName: e.target.value,
                           })
                         }
-                        className="w-full bg-white border border-slate-300 rounded-lg p-2"
+                        className="w-full bg-white border border-[#DCE2E8] rounded-xs p-2"
                       />
                     </div>
                     <div>
-                      <label className="font-medium text-slate-700 block mb-1">
+                      <label className="font-semibold text-[#0F172A] block mb-1">
                         Mother&apos;s Middle Name
                       </label>
                       <input
@@ -2640,15 +2673,15 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             motherMiddleName: e.target.value,
                           })
                         }
-                        className="w-full bg-white border border-slate-300 rounded-lg p-2"
+                        className="w-full bg-white border border-[#DCE2E8] rounded-xs p-2"
                       />
                     </div>
                   </div>
                 </div>
 
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-semibold text-slate-800 text-xs">
+                    <span className="font-bold text-[#0F172A] text-xs">
                       Children Information (if applicable)
                     </span>
                     <button
@@ -2659,15 +2692,15 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                           children: [...familyBackground.children, { fullName: '', birthDate: '' }],
                         })
                       }
-                      className="text-[#024794] hover:underline font-semibold text-xs flex items-center gap-1 cursor-pointer"
+                      className="text-[#0F3557] hover:underline font-bold text-xs flex items-center gap-1 cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5" />
+                      <Plus className="w-3.5 h-3.5 text-[#C69214]" />
                       <span>Add Child Row</span>
                     </button>
                   </div>
 
                   {familyBackground.children.length === 0 ? (
-                    <p className="text-slate-400 italic text-xs font-normal">
+                    <p className="text-[#475569] italic text-xs font-normal">
                       No children records entered.
                     </p>
                   ) : (
@@ -2686,7 +2719,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               updated[idx] = { ...updated[idx], fullName: e.target.value };
                               setFamilyBackground({ ...familyBackground, children: updated });
                             }}
-                            className="bg-white border border-slate-300 rounded-lg p-2 col-span-2"
+                            className="bg-white border border-[#DCE2E8] rounded-xs p-2 col-span-2"
                           />
                           <div className="flex items-center gap-2">
                             <input
@@ -2697,7 +2730,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                                 updated[idx] = { ...updated[idx], birthDate: e.target.value };
                                 setFamilyBackground({ ...familyBackground, children: updated });
                               }}
-                              className="bg-white border border-slate-300 rounded-lg p-2 flex-1"
+                              className="bg-white border border-[#DCE2E8] rounded-xs p-2 flex-1"
                             />
                             <button
                               type="button"
@@ -2707,7 +2740,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                                   children: familyBackground.children.filter((_, i) => i !== idx),
                                 })
                               }
-                              className="text-rose-500 hover:text-rose-700 p-1 cursor-pointer"
+                              className="text-rose-600 hover:text-rose-800 p-1 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -2722,10 +2755,13 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           )}
 
           {pdsActiveTab === 'education' && (
-            <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 p-5 space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                <h3 className="font-bold text-slate-900 text-lg flex items-center gap-2 leading-[1.35]">
-                  <GraduationCap className="w-4 h-4 text-[#024794]" />
+            <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-5 space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-[#DCE2E8]">
+                <h3
+                  className="font-bold text-[#0F172A] text-lg flex items-center gap-2 leading-[1.35] tracking-wide"
+                  style={PORTAL_HEADING_STYLE}
+                >
+                  <GraduationCap className="w-4 h-4 text-[#0F3557]" />
                   <span>III. Educational Background (CS Form 212 Dynamic Table)</span>
                 </h3>
                 <button
@@ -2745,17 +2781,20 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       },
                     ])
                   }
-                  className="h-9 bg-blue-50 hover:bg-blue-100 text-[#024794] border border-blue-200 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  className="h-9 bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F3557] border border-[#DCE2E8] px-3.5 rounded-xs text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5 text-[#C69214]" />
                   <span>Add Education Row</span>
                 </button>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <div className="overflow-x-auto rounded-xs border border-[#DCE2E8]">
                 <table className="w-full text-left text-xs font-normal tabular-nums border-collapse">
                   <thead>
-                    <tr className="bg-[#024794] text-white font-semibold">
+                    <tr
+                      className="bg-[#0F3557] text-white font-bold border-b-2 border-[#C69214]"
+                      style={{ backgroundColor: '#0F3557', color: '#ffffff' }}
+                    >
                       <th className="p-2.5">Level</th>
                       <th className="p-2.5">Name of School</th>
                       <th className="p-2.5">Degree / Course (write in full)</th>
@@ -2770,7 +2809,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                     {education.map((item, idx) => (
                       <tr
                         key={idx}
-                        className="border-b border-slate-200 bg-slate-50/50 hover:bg-slate-50"
+                        className="border-b border-[#DCE2E8] bg-white hover:bg-[#F6F7F9]"
                       >
                         <td className="p-2">
                           <select
@@ -2780,7 +2819,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               updated[idx] = { ...updated[idx], level: e.target.value };
                               setEducation(updated);
                             }}
-                            className="bg-white border border-slate-300 rounded p-1.5 text-xs w-28"
+                            className="bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs w-28"
                           >
                             <option value="Elementary">Elementary</option>
                             <option value="Secondary">Secondary</option>
@@ -2799,7 +2838,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setEducation(updated);
                             }}
                             placeholder="Full Name of School"
-                            className="w-full bg-white border border-slate-300 rounded p-1.5 text-xs min-w-[150px]"
+                            className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs min-w-[150px]"
                           />
                         </td>
                         <td className="p-2">
@@ -2812,7 +2851,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setEducation(updated);
                             }}
                             placeholder="Degree / Course"
-                            className="w-full bg-white border border-slate-300 rounded p-1.5 text-xs min-w-[150px]"
+                            className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs min-w-[150px]"
                           />
                         </td>
                         <td className="p-2">
@@ -2826,7 +2865,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                                 setEducation(updated);
                               }}
                               placeholder="From"
-                              className="w-16 bg-white border border-slate-300 rounded p-1.5 text-xs"
+                              className="w-16 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                             />
                             <span>-</span>
                             <input
@@ -2838,7 +2877,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                                 setEducation(updated);
                               }}
                               placeholder="To"
-                              className="w-16 bg-white border border-slate-300 rounded p-1.5 text-xs"
+                              className="w-16 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                             />
                           </div>
                         </td>
@@ -2852,7 +2891,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setEducation(updated);
                             }}
                             placeholder="e.g. 148 Units"
-                            className="w-24 bg-white border border-slate-300 rounded p-1.5 text-xs"
+                            className="w-24 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                           />
                         </td>
                         <td className="p-2">
@@ -2865,7 +2904,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setEducation(updated);
                             }}
                             placeholder="Year"
-                            className="w-20 bg-white border border-slate-300 rounded p-1.5 text-xs"
+                            className="w-20 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                           />
                         </td>
                         <td className="p-2">
@@ -2878,14 +2917,14 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setEducation(updated);
                             }}
                             placeholder="Honors / Awards"
-                            className="w-28 bg-white border border-slate-300 rounded p-1.5 text-xs"
+                            className="w-28 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                           />
                         </td>
                         <td className="p-2 text-center">
                           <button
                             type="button"
                             onClick={() => setEducation(education.filter((_, i) => i !== idx))}
-                            className="text-rose-500 hover:text-rose-700 p-1 cursor-pointer"
+                            className="text-rose-600 hover:text-rose-800 p-1 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -2899,10 +2938,13 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           )}
 
           {pdsActiveTab === 'eligibility' && (
-            <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 p-5 space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                <h3 className="font-bold text-slate-900 text-lg flex items-center gap-2 leading-[1.35]">
-                  <Award className="w-4 h-4 text-[#024794]" />
+            <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-5 space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-[#DCE2E8]">
+                <h3
+                  className="font-bold text-[#0F172A] text-lg flex items-center gap-2 leading-[1.35] tracking-wide"
+                  style={PORTAL_HEADING_STYLE}
+                >
+                  <Award className="w-4 h-4 text-[#0F3557]" />
                   <span>IV. Civil Service Eligibility (CS Form 212 Table)</span>
                 </h3>
                 <button
@@ -2920,17 +2962,20 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       },
                     ])
                   }
-                  className="h-9 bg-blue-50 hover:bg-blue-100 text-[#024794] border border-blue-200 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  className="h-9 bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F3557] border border-[#DCE2E8] px-3.5 rounded-xs text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5 text-[#C69214]" />
                   <span>Add Eligibility Row</span>
                 </button>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <div className="overflow-x-auto rounded-xs border border-[#DCE2E8]">
                 <table className="w-full text-left text-xs font-normal tabular-nums border-collapse">
                   <thead>
-                    <tr className="bg-[#024794] text-white font-semibold">
+                    <tr
+                      className="bg-[#0F3557] text-white font-bold border-b-2 border-[#C69214]"
+                      style={{ backgroundColor: '#0F3557', color: '#ffffff' }}
+                    >
                       <th className="p-2.5">Career Service / RA 1080 / Bar</th>
                       <th className="p-2.5">Rating</th>
                       <th className="p-2.5">Date of Exam</th>
@@ -2944,7 +2989,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                     {eligibility.map((item, idx) => (
                       <tr
                         key={idx}
-                        className="border-b border-slate-200 bg-slate-50/50 hover:bg-slate-50"
+                        className="border-b border-[#DCE2E8] bg-white hover:bg-[#F6F7F9]"
                       >
                         <td className="p-2">
                           <input
@@ -2956,7 +3001,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setEligibility(updated);
                             }}
                             placeholder="e.g. RA 1080 (Fisheries Technologist)"
-                            className="w-full bg-white border border-slate-300 rounded p-1.5 text-xs min-w-[200px]"
+                            className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs min-w-[200px]"
                           />
                         </td>
                         <td className="p-2">
@@ -2969,7 +3014,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setEligibility(updated);
                             }}
                             placeholder="e.g. 88.40%"
-                            className="w-20 bg-white border border-slate-300 rounded p-1.5 text-xs"
+                            className="w-20 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                           />
                         </td>
                         <td className="p-2">
@@ -2982,7 +3027,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setEligibility(updated);
                             }}
                             placeholder="YYYY-MM-DD"
-                            className="w-28 bg-white border border-slate-300 rounded p-1.5 text-xs"
+                            className="w-28 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                           />
                         </td>
                         <td className="p-2">
@@ -2995,7 +3040,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setEligibility(updated);
                             }}
                             placeholder="e.g. Manila"
-                            className="w-28 bg-white border border-slate-300 rounded p-1.5 text-xs"
+                            className="w-28 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                           />
                         </td>
                         <td className="p-2">
@@ -3008,7 +3053,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setEligibility(updated);
                             }}
                             placeholder="License No."
-                            className="w-28 bg-white border border-slate-300 rounded p-1.5 text-xs"
+                            className="w-28 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                           />
                         </td>
                         <td className="p-2">
@@ -3021,14 +3066,14 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setEligibility(updated);
                             }}
                             placeholder="e.g. 2027-04-14"
-                            className="w-28 bg-white border border-slate-300 rounded p-1.5 text-xs"
+                            className="w-28 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                           />
                         </td>
                         <td className="p-2 text-center">
                           <button
                             type="button"
                             onClick={() => setEligibility(eligibility.filter((_, i) => i !== idx))}
-                            className="text-rose-500 hover:text-rose-700 p-1 cursor-pointer"
+                            className="text-rose-600 hover:text-rose-800 p-1 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -3042,10 +3087,13 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           )}
 
           {pdsActiveTab === 'experience' && (
-            <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 p-5 space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                <h3 className="font-bold text-slate-900 text-lg flex items-center gap-2 leading-[1.35]">
-                  <Briefcase className="w-4 h-4 text-[#024794]" />
+            <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-5 space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-[#DCE2E8]">
+                <h3
+                  className="font-bold text-[#0F172A] text-lg flex items-center gap-2 leading-[1.35] tracking-wide"
+                  style={PORTAL_HEADING_STYLE}
+                >
+                  <Briefcase className="w-4 h-4 text-[#0F3557]" />
                   <span>V. Work Experience (CS Form 212 Table)</span>
                 </h3>
                 <button
@@ -3065,17 +3113,20 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       },
                     ])
                   }
-                  className="h-9 bg-blue-50 hover:bg-blue-100 text-[#024794] border border-blue-200 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  className="h-9 bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F3557] border border-[#DCE2E8] px-3.5 rounded-xs text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5 text-[#C69214]" />
                   <span>Add Experience Row</span>
                 </button>
               </div>
 
-              <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <div className="overflow-x-auto rounded-xs border border-[#DCE2E8]">
                 <table className="w-full text-left text-xs font-normal tabular-nums border-collapse">
                   <thead>
-                    <tr className="bg-[#024794] text-white font-semibold">
+                    <tr
+                      className="bg-[#0F3557] text-white font-bold border-b-2 border-[#C69214]"
+                      style={{ backgroundColor: '#0F3557', color: '#ffffff' }}
+                    >
                       <th className="p-2.5">Position Title (in full)</th>
                       <th className="p-2.5">Dept / Agency / Company</th>
                       <th className="p-2.5">Salary Grade</th>
@@ -3089,7 +3140,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                     {workExperience.map((item, idx) => (
                       <tr
                         key={idx}
-                        className="border-b border-slate-200 bg-slate-50/50 hover:bg-slate-50"
+                        className="border-b border-[#DCE2E8] bg-white hover:bg-[#F6F7F9]"
                       >
                         <td className="p-2">
                           <input
@@ -3101,7 +3152,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setWorkExperience(updated);
                             }}
                             placeholder="Position Title"
-                            className="w-full bg-white border border-slate-300 rounded p-1.5 text-xs min-w-[150px]"
+                            className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs min-w-[150px]"
                           />
                         </td>
                         <td className="p-2">
@@ -3114,7 +3165,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setWorkExperience(updated);
                             }}
                             placeholder="Agency / Company"
-                            className="w-full bg-white border border-slate-300 rounded p-1.5 text-xs min-w-[150px]"
+                            className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs min-w-[150px]"
                           />
                         </td>
                         <td className="p-2">
@@ -3127,7 +3178,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setWorkExperience(updated);
                             }}
                             placeholder="e.g. SG-11"
-                            className="w-24 bg-white border border-slate-300 rounded p-1.5 text-xs font-semibold text-[#024794]"
+                            className="w-24 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs font-bold text-[#0F3557]"
                           />
                         </td>
                         <td className="p-2">
@@ -3143,7 +3194,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setWorkExperience(updated);
                             }}
                             placeholder="Permanent / COS"
-                            className="w-28 bg-white border border-slate-300 rounded p-1.5 text-xs"
+                            className="w-28 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                           />
                         </td>
                         <td className="p-2">
@@ -3157,7 +3208,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                                 setWorkExperience(updated);
                               }}
                               placeholder="From"
-                              className="w-20 bg-white border border-slate-300 rounded p-1.5 text-xs"
+                              className="w-20 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                             />
                             <span>-</span>
                             <input
@@ -3169,7 +3220,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                                 setWorkExperience(updated);
                               }}
                               placeholder="To"
-                              className="w-20 bg-white border border-slate-300 rounded p-1.5 text-xs"
+                              className="w-20 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                             />
                           </div>
                         </td>
@@ -3184,7 +3235,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               };
                               setWorkExperience(updated);
                             }}
-                            className="bg-white border border-slate-300 rounded p-1.5 text-xs"
+                            className="bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                           >
                             <option value="Y">Yes</option>
                             <option value="N">No</option>
@@ -3196,7 +3247,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                             onClick={() =>
                               setWorkExperience(workExperience.filter((_, i) => i !== idx))
                             }
-                            className="text-rose-500 hover:text-rose-700 p-1 cursor-pointer"
+                            className="text-rose-600 hover:text-rose-800 p-1 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -3210,10 +3261,13 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           )}
 
           {pdsActiveTab === 'voluntary' && (
-            <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 p-5 space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
-                <h3 className="font-bold text-slate-900 text-lg flex items-center gap-2 leading-[1.35]">
-                  <HeartHandshake className="w-4 h-4 text-[#024794]" />
+            <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-5 space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-[#DCE2E8]">
+                <h3
+                  className="font-bold text-[#0F172A] text-lg flex items-center gap-2 leading-[1.35] tracking-wide"
+                  style={PORTAL_HEADING_STYLE}
+                >
+                  <HeartHandshake className="w-4 h-4 text-[#0F3557]" />
                   <span>VI. Voluntary Work or Involvement in Civic / NGO / PO Organizations</span>
                 </h3>
                 <button
@@ -3231,22 +3285,25 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       },
                     ])
                   }
-                  className="h-9 bg-blue-50 hover:bg-blue-100 text-[#024794] border border-blue-200 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  className="h-9 bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F3557] border border-[#DCE2E8] px-3.5 rounded-xs text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5 text-[#C69214]" />
                   <span>Add Voluntary Row</span>
                 </button>
               </div>
 
               {voluntaryWork.length === 0 ? (
-                <p className="text-slate-400 italic text-xs font-normal">
+                <p className="text-[#475569] italic text-xs font-normal">
                   No voluntary work entered. Click Add above if applicable.
                 </p>
               ) : (
-                <div className="overflow-x-auto rounded-lg border border-slate-200">
+                <div className="overflow-x-auto rounded-xs border border-[#DCE2E8]">
                   <table className="w-full text-left text-xs font-normal tabular-nums border-collapse">
                     <thead>
-                      <tr className="bg-[#024794] text-white font-semibold">
+                      <tr
+                        className="bg-[#0F3557] text-white font-bold border-b-2 border-[#C69214]"
+                        style={{ backgroundColor: '#0F3557', color: '#ffffff' }}
+                      >
                         <th className="p-2.5">Name &amp; Address of Organization</th>
                         <th className="p-2.5">Inclusive Dates (From - To)</th>
                         <th className="p-2.5">No. of Hours</th>
@@ -3256,7 +3313,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                     </thead>
                     <tbody>
                       {voluntaryWork.map((item, idx) => (
-                        <tr key={idx} className="border-b border-slate-200 bg-slate-50/50">
+                        <tr key={idx} className="border-b border-[#DCE2E8] bg-white hover:bg-[#F6F7F9]">
                           <td className="p-2">
                             <input
                               type="text"
@@ -3270,7 +3327,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                                 setVoluntaryWork(updated);
                               }}
                               placeholder="Organization Name & Address"
-                              className="w-full bg-white border border-slate-300 rounded p-1.5"
+                              className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5"
                             />
                           </td>
                           <td className="p-2">
@@ -3284,7 +3341,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                                   setVoluntaryWork(updated);
                                 }}
                                 placeholder="From"
-                                className="w-20 bg-white border border-slate-300 rounded p-1.5"
+                                className="w-20 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5"
                               />
                               <span>-</span>
                               <input
@@ -3296,7 +3353,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                                   setVoluntaryWork(updated);
                                 }}
                                 placeholder="To"
-                                className="w-20 bg-white border border-slate-300 rounded p-1.5"
+                                className="w-20 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5"
                               />
                             </div>
                           </td>
@@ -3312,7 +3369,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                                 };
                                 setVoluntaryWork(updated);
                               }}
-                              className="w-20 bg-white border border-slate-300 rounded p-1.5"
+                              className="w-20 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5"
                             />
                           </td>
                           <td className="p-2">
@@ -3328,7 +3385,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                                 setVoluntaryWork(updated);
                               }}
                               placeholder="e.g. Volunteer Officer"
-                              className="w-full bg-white border border-slate-300 rounded p-1.5"
+                              className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5"
                             />
                           </td>
                           <td className="p-2 text-center">
@@ -3337,7 +3394,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               onClick={() =>
                                 setVoluntaryWork(voluntaryWork.filter((_, i) => i !== idx))
                               }
-                              className="text-rose-500 hover:text-rose-700 cursor-pointer"
+                              className="text-rose-600 hover:text-rose-800 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -3352,14 +3409,17 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           )}
 
           {pdsActiveTab === 'training' && (
-            <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 p-5 space-y-4">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+            <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-5 space-y-4">
+              <div className="flex items-center justify-between pb-2 border-b border-[#DCE2E8]">
                 <div>
-                  <h3 className="font-bold text-slate-900 text-lg flex items-center gap-2 leading-[1.35]">
-                    <Calendar className="w-4 h-4 text-[#024794]" />
+                  <h3
+                    className="font-bold text-[#0F172A] text-lg flex items-center gap-2 leading-[1.35] tracking-wide"
+                    style={PORTAL_HEADING_STYLE}
+                  >
+                    <Calendar className="w-4 h-4 text-[#0F3557]" />
                     <span>VII. Learning and Development (L&amp;D) Interventions / Trainings</span>
                   </h3>
-                  <span className="text-xs text-slate-500 font-normal">
+                  <span className="text-xs text-[#475569] font-normal">
                     CSC Rule: Resource Person roles, Facilitator engagements, and Conferences are
                     excluded.
                   </span>
@@ -3379,37 +3439,37 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       },
                     ])
                   }
-                  className="h-9 bg-blue-50 hover:bg-blue-100 text-[#024794] border border-blue-200 px-3.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                  className="h-9 bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F3557] border border-[#DCE2E8] px-3.5 rounded-xs text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5 text-[#C69214]" />
                   <span>Add Training Row</span>
                 </button>
               </div>
 
-              <div className="bg-sky-50 border border-sky-200 p-3 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="bg-[#F6F7F9] border border-[#DCE2E8] p-3 rounded-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                 <div>
-                  <span className="font-semibold text-[#024794] block">
+                  <span className="font-bold text-[#0F3557] block">
                     Civil Service Commission (CSC) Audit
                   </span>
-                  <span className="text-slate-600 text-xs font-normal">
+                  <span className="text-[#475569] text-xs font-normal">
                     Structured technical courses attended count toward QS requirements.
                   </span>
                 </div>
                 <div className="flex items-center gap-4 text-xs font-mono shrink-0">
                   <div className="text-right">
-                    <span className="text-xs text-slate-500 uppercase block font-sans font-medium">
+                    <span className="text-xs text-[#475569] uppercase block font-sans font-semibold">
                       Qualifying
                     </span>
-                    <span className="font-bold text-emerald-700 text-sm">
+                    <span className="font-bold text-[#0D4F3C] text-sm">
                       {trainingAudit.qualifying} Hours
                     </span>
                   </div>
                   {trainingAudit.excluded > 0 && (
                     <div className="text-right">
-                      <span className="text-xs text-amber-700 uppercase block font-sans font-semibold">
+                      <span className="text-xs text-amber-800 uppercase block font-sans font-bold">
                         Excluded
                       </span>
-                      <span className="font-bold text-amber-800 text-sm">
+                      <span className="font-bold text-amber-900 text-sm">
                         -{trainingAudit.excluded} Hours
                       </span>
                     </div>
@@ -3418,9 +3478,9 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
               </div>
 
               {trainingAudit.flagged.length > 0 && (
-                <div className="bg-amber-50 border border-amber-200 p-2.5 rounded-lg text-xs text-amber-950 space-y-1">
-                  <span className="font-semibold">Flagged Non-Qualifying Training Entries:</span>
-                  <ul className="list-disc list-inside space-y-0.5 text-xs text-amber-900 font-normal">
+                <div className="bg-[#FBF7EC] border border-[#C69214]/60 p-2.5 rounded-xs text-xs text-[#071A2F] space-y-1">
+                  <span className="font-bold">Flagged Non-Qualifying Training Entries:</span>
+                  <ul className="list-disc list-inside space-y-0.5 text-xs text-[#0F172A] font-normal">
                     {trainingAudit.flagged.map((f, i) => (
                       <li key={i}>
                         &quot;{f.title}&quot; ({f.hours} hrs) — {f.reason}
@@ -3430,10 +3490,13 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 </div>
               )}
 
-              <div className="overflow-x-auto rounded-lg border border-slate-200">
+              <div className="overflow-x-auto rounded-xs border border-[#DCE2E8]">
                 <table className="w-full text-left text-xs font-normal tabular-nums border-collapse">
                   <thead>
-                    <tr className="bg-[#024794] text-white font-semibold">
+                    <tr
+                      className="bg-[#0F3557] text-white font-bold border-b-2 border-[#C69214]"
+                      style={{ backgroundColor: '#0F3557', color: '#ffffff' }}
+                    >
                       <th className="p-2.5">Title of Learning &amp; Development Program</th>
                       <th className="p-2.5">Inclusive Dates</th>
                       <th className="p-2.5">No. of Hours</th>
@@ -3444,7 +3507,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                   </thead>
                   <tbody>
                     {training.map((item, idx) => (
-                      <tr key={idx} className="border-b border-slate-200 bg-slate-50/50">
+                      <tr key={idx} className="border-b border-[#DCE2E8] bg-white hover:bg-[#F6F7F9]">
                         <td className="p-2">
                           <input
                             type="text"
@@ -3455,7 +3518,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setTraining(updated);
                             }}
                             placeholder="Course / Program Title"
-                            className="w-full bg-white border border-slate-300 rounded p-1.5 min-w-[200px]"
+                            className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 min-w-[200px]"
                           />
                         </td>
                         <td className="p-2">
@@ -3469,7 +3532,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                                 setTraining(updated);
                               }}
                               placeholder="From"
-                              className="w-20 bg-white border border-slate-300 rounded p-1.5"
+                              className="w-20 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5"
                             />
                             <span>-</span>
                             <input
@@ -3481,7 +3544,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                                 setTraining(updated);
                               }}
                               placeholder="To"
-                              className="w-20 bg-white border border-slate-300 rounded p-1.5"
+                              className="w-20 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5"
                             />
                           </div>
                         </td>
@@ -3497,7 +3560,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               };
                               setTraining(updated);
                             }}
-                            className="w-16 bg-white border border-slate-300 rounded p-1.5"
+                            className="w-16 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5"
                           />
                         </td>
                         <td className="p-2">
@@ -3510,7 +3573,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setTraining(updated);
                             }}
                             placeholder="Technical"
-                            className="w-24 bg-white border border-slate-300 rounded p-1.5"
+                            className="w-24 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5"
                           />
                         </td>
                         <td className="p-2">
@@ -3523,14 +3586,14 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                               setTraining(updated);
                             }}
                             placeholder="DA-BFAR / CSC / SEAFDEC"
-                            className="w-full bg-white border border-slate-300 rounded p-1.5 min-w-[150px]"
+                            className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-1.5 min-w-[150px]"
                           />
                         </td>
                         <td className="p-2 text-center">
                           <button
                             type="button"
                             onClick={() => setTraining(training.filter((_, i) => i !== idx))}
-                            className="text-rose-500 hover:text-rose-700 cursor-pointer"
+                            className="text-rose-600 hover:text-rose-800 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -3544,15 +3607,18 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           )}
 
           {pdsActiveTab === 'other' && (
-            <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 p-5 space-y-4 text-xs">
-              <h3 className="font-bold text-slate-900 text-lg pb-2 border-b border-slate-200 flex items-center gap-2 leading-[1.35]">
-                <BookOpen className="w-4 h-4 text-[#024794]" />
+            <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-5 space-y-4 text-xs">
+              <h3
+                className="font-bold text-[#0F172A] text-lg pb-2 border-b border-[#DCE2E8] flex items-center gap-2 leading-[1.35] tracking-wide"
+                style={PORTAL_HEADING_STYLE}
+              >
+                <BookOpen className="w-4 h-4 text-[#0F3557]" />
                 <span>VIII. Other Information</span>
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-                  <span className="font-semibold text-slate-800 block text-xs">
+                <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-2">
+                  <span className="font-bold text-[#0F172A] block text-xs">
                     Special Skills &amp; Hobbies
                   </span>
                   <textarea
@@ -3565,12 +3631,12 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       })
                     }
                     placeholder="Enter one per line..."
-                    className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs"
+                    className="w-full bg-white border border-[#DCE2E8] rounded-xs p-2 text-xs"
                   />
                 </div>
 
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-                  <span className="font-semibold text-slate-800 block text-xs">
+                <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-2">
+                  <span className="font-bold text-[#0F172A] block text-xs">
                     Non-Academic Distinctions
                   </span>
                   <textarea
@@ -3583,12 +3649,12 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       })
                     }
                     placeholder="Enter one per line..."
-                    className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs"
+                    className="w-full bg-white border border-[#DCE2E8] rounded-xs p-2 text-xs"
                   />
                 </div>
 
-                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-                  <span className="font-semibold text-slate-800 block text-xs">
+                <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-2">
+                  <span className="font-bold text-[#0F172A] block text-xs">
                     Membership in Association / Org
                   </span>
                   <textarea
@@ -3601,7 +3667,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       })
                     }
                     placeholder="Enter one per line..."
-                    className="w-full bg-white border border-slate-300 rounded-lg p-2 text-xs"
+                    className="w-full bg-white border border-[#DCE2E8] rounded-xs p-2 text-xs"
                   />
                 </div>
               </div>
@@ -3609,22 +3675,25 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           )}
 
           {pdsActiveTab === 'declaration' && (
-            <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 p-5 space-y-5 text-xs leading-[1.55]">
-              <h3 className="font-bold text-slate-900 text-lg pb-2 border-b border-slate-200 flex items-center gap-2 leading-[1.35]">
-                <ShieldCheck className="w-4 h-4 text-[#024794]" />
+            <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-5 space-y-5 text-xs leading-[1.55]">
+              <h3
+                className="font-bold text-[#0F172A] text-lg pb-2 border-b border-[#DCE2E8] flex items-center gap-2 leading-[1.35] tracking-wide"
+                style={PORTAL_HEADING_STYLE}
+              >
+                <ShieldCheck className="w-4 h-4 text-[#0F3557]" />
                 <span>IX. Applicant Declaration &amp; Legal Questions (CSC Q34-Q40)</span>
               </h3>
 
               <div className="space-y-4">
-                <div className="p-3.5 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+                <div className="p-3.5 bg-[#F6F7F9] rounded-xs border border-[#DCE2E8] space-y-2">
                   <div className="flex items-start justify-between gap-4">
-                    <span className="font-medium text-slate-800">
+                    <span className="font-medium text-[#0F172A]">
                       34. Are you related by consanguinity or affinity to the appointing or
                       recommending authority, or to the chief of bureau or office (3rd degree for
                       National Gov / 4th degree for Local)?
                     </span>
                     <div className="flex items-center gap-3 shrink-0">
-                      <label className="flex items-center gap-1 font-semibold cursor-pointer">
+                      <label className="flex items-center gap-1 font-bold cursor-pointer">
                         <input
                           type="radio"
                           name="q34"
@@ -3635,7 +3704,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                         />
                         <span>Yes</span>
                       </label>
-                      <label className="flex items-center gap-1 font-semibold cursor-pointer">
+                      <label className="flex items-center gap-1 font-bold cursor-pointer">
                         <input
                           type="radio"
                           name="q34"
@@ -3650,14 +3719,14 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                   </div>
                 </div>
 
-                <div className="p-3.5 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+                <div className="p-3.5 bg-[#F6F7F9] rounded-xs border border-[#DCE2E8] space-y-2">
                   <div className="flex items-start justify-between gap-4">
-                    <span className="font-medium text-slate-800">
+                    <span className="font-medium text-[#0F172A]">
                       35. Have you ever been found guilty of any administrative offense or formally
                       charged with a crime?
                     </span>
                     <div className="flex items-center gap-3 shrink-0">
-                      <label className="flex items-center gap-1 font-semibold cursor-pointer">
+                      <label className="flex items-center gap-1 font-bold cursor-pointer">
                         <input
                           type="radio"
                           name="q35"
@@ -3666,7 +3735,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                         />
                         <span>Yes</span>
                       </label>
-                      <label className="flex items-center gap-1 font-semibold cursor-pointer">
+                      <label className="flex items-center gap-1 font-bold cursor-pointer">
                         <input
                           type="radio"
                           name="q35"
@@ -3681,14 +3750,14 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                   </div>
                 </div>
 
-                <div className="p-3.5 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+                <div className="p-3.5 bg-[#F6F7F9] rounded-xs border border-[#DCE2E8] space-y-2">
                   <div className="flex items-start justify-between gap-4">
-                    <span className="font-medium text-slate-800">
+                    <span className="font-medium text-[#0F172A]">
                       36. Have you ever been convicted of any crime or violation of any law, decree,
                       or ordinance?
                     </span>
                     <div className="flex items-center gap-3 shrink-0">
-                      <label className="flex items-center gap-1 font-semibold cursor-pointer">
+                      <label className="flex items-center gap-1 font-bold cursor-pointer">
                         <input
                           type="radio"
                           name="q36"
@@ -3699,7 +3768,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                         />
                         <span>Yes</span>
                       </label>
-                      <label className="flex items-center gap-1 font-semibold cursor-pointer">
+                      <label className="flex items-center gap-1 font-bold cursor-pointer">
                         <input
                           type="radio"
                           name="q36"
@@ -3714,14 +3783,14 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                   </div>
                 </div>
 
-                <div className="p-3.5 bg-slate-50 rounded-lg border border-slate-200 space-y-2">
+                <div className="p-3.5 bg-[#F6F7F9] rounded-xs border border-[#DCE2E8] space-y-2">
                   <div className="flex items-start justify-between gap-4">
-                    <span className="font-medium text-slate-800">
+                    <span className="font-medium text-[#0F172A]">
                       37. Have you ever been separated from the service in any mode (resignation,
                       dismissal, dropped)?
                     </span>
                     <div className="flex items-center gap-3 shrink-0">
-                      <label className="flex items-center gap-1 font-semibold cursor-pointer">
+                      <label className="flex items-center gap-1 font-bold cursor-pointer">
                         <input
                           type="radio"
                           name="q37"
@@ -3732,7 +3801,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                         />
                         <span>Yes</span>
                       </label>
-                      <label className="flex items-center gap-1 font-semibold cursor-pointer">
+                      <label className="flex items-center gap-1 font-bold cursor-pointer">
                         <input
                           type="radio"
                           name="q37"
@@ -3748,17 +3817,17 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 </div>
               </div>
 
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                <span className="font-semibold text-slate-800 block text-xs">
+              <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-3">
+                <span className="font-bold text-[#0F172A] block text-xs">
                   References (Persons not related by consanguinity or affinity to applicant)
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {declaration.references.map((ref, idx) => (
                     <div
                       key={idx}
-                      className="bg-white p-3 rounded-lg border border-slate-200 space-y-1.5"
+                      className="bg-white p-3 rounded-xs border border-[#DCE2E8] space-y-1.5"
                     >
-                      <span className="font-semibold text-slate-700 block text-xs">
+                      <span className="font-bold text-[#0F3557] block text-xs">
                         Reference {idx + 1}
                       </span>
                       <input
@@ -3770,7 +3839,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                           updated[idx] = { ...updated[idx], name: e.target.value };
                           setDeclaration({ ...declaration, references: updated });
                         }}
-                        className="w-full border border-slate-300 rounded p-1.5 text-xs"
+                        className="w-full border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                       />
                       <input
                         type="text"
@@ -3781,7 +3850,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                           updated[idx] = { ...updated[idx], address: e.target.value };
                           setDeclaration({ ...declaration, references: updated });
                         }}
-                        className="w-full border border-slate-300 rounded p-1.5 text-xs"
+                        className="w-full border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                       />
                       <input
                         type="text"
@@ -3792,15 +3861,15 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                           updated[idx] = { ...updated[idx], telNo: e.target.value };
                           setDeclaration({ ...declaration, references: updated });
                         }}
-                        className="w-full border border-slate-300 rounded p-1.5 text-xs"
+                        className="w-full border border-[#DCE2E8] rounded-xs p-1.5 text-xs"
                       />
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="bg-sky-50 border border-blue-200 p-4 rounded-xl space-y-3">
-                <span className="font-semibold text-[#024794] block text-xs">
+              <div className="bg-[#FBF7EC] border border-[#C69214]/60 p-4 rounded-xs space-y-3">
+                <span className="font-bold text-[#0F3557] block text-xs">
                   Government Issued ID Presented (Passport, GSIS, SSS, PRC, Driver&apos;s License)
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -3814,7 +3883,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                         govIssuedId: { ...declaration.govIssuedId, idType: e.target.value },
                       })
                     }
-                    className="bg-white border border-slate-300 rounded-lg p-2 text-xs"
+                    className="bg-white border border-[#DCE2E8] rounded-xs p-2 text-xs"
                   />
                   <input
                     type="text"
@@ -3826,7 +3895,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                         govIssuedId: { ...declaration.govIssuedId, idNumber: e.target.value },
                       })
                     }
-                    className="bg-white border border-slate-300 rounded-lg p-2 text-xs"
+                    className="bg-white border border-[#DCE2E8] rounded-xs p-2 text-xs"
                   />
                   <input
                     type="text"
@@ -3841,7 +3910,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                         },
                       })
                     }
-                    className="bg-white border border-slate-300 rounded-lg p-2 text-xs"
+                    className="bg-white border border-[#DCE2E8] rounded-xs p-2 text-xs"
                   />
                 </div>
 
@@ -3852,9 +3921,9 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                     onChange={(e) =>
                       setDeclaration({ ...declaration, confirmedAuthenticity: e.target.checked })
                     }
-                    className="mt-0.5 rounded text-[#024794]"
+                    className="mt-0.5 rounded-xs text-[#0F3557]"
                   />
-                  <span className="text-xs text-slate-800 font-medium leading-[1.55]">
+                  <span className="text-xs text-[#0F172A] font-semibold leading-[1.55]">
                     I declare under oath that I have personally accomplished this Personal Data Sheet
                     which is a true, correct and complete statement pursuant to the provisions of
                     pertinent laws, rules and regulations of the Republic of the Philippines.
@@ -3868,7 +3937,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             <button
               type="button"
               onClick={() => setActiveSection('letter')}
-              className="h-10 bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 rounded-lg text-xs font-semibold inline-flex items-center gap-2 border border-slate-300 cursor-pointer whitespace-nowrap"
+              className="h-10 bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F172A] px-5 rounded-xs text-xs font-bold inline-flex items-center gap-2 border border-[#DCE2E8] cursor-pointer whitespace-nowrap"
             >
               <ArrowLeft className="w-4 h-4 shrink-0" />
               <span>Back: 1. Application Letter</span>
@@ -3876,10 +3945,10 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             <button
               type="button"
               onClick={() => setActiveSection('position_qs')}
-              className="h-10 bg-[#024794] hover:bg-[#033b7a] text-white px-6 rounded-lg text-xs font-semibold inline-flex items-center gap-2 shadow-xs cursor-pointer whitespace-nowrap"
+              className="h-10 bg-[#0F3557] hover:bg-[#071A2F] text-white px-6 rounded-xs text-xs font-bold inline-flex items-center gap-2 shadow-2xs cursor-pointer whitespace-nowrap"
             >
               <span>Save &amp; Proceed to Section 3: Position Description &amp; QS</span>
-              <ArrowRight className="w-4 h-4 shrink-0" />
+              <ArrowRight className="w-4 h-4 shrink-0 text-[#C69214]" />
             </button>
           </div>
         </div>
@@ -3887,67 +3956,70 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
 
       {/* SECTION 3: POSITION DESCRIPTION & REQUIREMENTS */}
       {activeSection === 'position_qs' && (
-        <div className="w-full space-y-6">
-          <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 p-6 space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+        <div className="w-full space-y-5">
+          <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-6 space-y-4">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#DCE2E8]">
               <div>
-                <span className="text-xs font-semibold uppercase text-[#024794] tracking-wider block mb-1">
+                <span className="text-xs font-bold uppercase text-[#0F3557] tracking-wider block mb-1">
                   Section 3 of 6 • Official Plantilla Vacancy
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 leading-[1.3]">
+                <h2
+                  className="text-2xl sm:text-3xl font-bold text-[#0F172A] leading-[1.3] tracking-wide"
+                  style={PORTAL_HEADING_STYLE}
+                >
                   {activeJob.positionTitle}
                 </h2>
-                <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-600 font-normal">
-                  <span className="font-mono font-semibold text-[#024794]">{jobItemNo}</span>
+                <div className="flex flex-wrap items-center gap-2 mt-1 text-xs text-[#475569] font-normal">
+                  <span className="font-mono font-bold text-[#0F3557]">{jobItemNo}</span>
                   <span>•</span>
                   <span>{activeJob.division}</span>
                   <span>•</span>
-                  <span className="text-emerald-700 font-semibold">{activeJob.plantillaType}</span>
+                  <span className="text-[#0D4F3C] font-bold">{activeJob.plantillaType}</span>
                 </div>
               </div>
 
-              <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200 text-xs shrink-0">
-                <span className="text-xs font-semibold text-slate-500 uppercase block">
+              <div className="bg-[#F6F7F9] p-3.5 rounded-xs border border-[#DCE2E8] text-xs shrink-0">
+                <span className="text-xs font-bold text-[#475569] uppercase block">
                   Official Salary Grade:
                 </span>
-                <span className="text-lg font-bold text-[#024794]">
+                <span className="text-lg font-bold text-[#0F3557]">
                   Salary Grade {activeJob.salaryGrade}
                 </span>
-                <span className="text-xs text-amber-800 block font-medium">
+                <span className="text-xs text-[#071A2F] bg-[#FBF7EC] border border-[#C69214]/60 px-2 py-0.5 rounded-xs inline-block mt-1 font-bold">
                   Closes: {jobClosingDate}
                 </span>
               </div>
             </div>
 
             <div className="space-y-2">
-              <span className="text-xs font-semibold text-slate-800 uppercase tracking-wider block">
+              <span className="text-xs font-bold text-[#0F172A] uppercase tracking-wider block">
                 Civil Service Commission (CSC) Qualification Standards:
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs leading-[1.55]">
-                <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-1">
-                  <strong className="text-slate-900 font-semibold block">1. Education:</strong>
-                  <p className="text-slate-600 font-normal">
+                <div className="bg-[#F6F7F9] p-3.5 rounded-xs border border-[#DCE2E8] space-y-1">
+                  <strong className="text-[#0F3557] font-bold block">1. Education:</strong>
+                  <p className="text-[#475569] font-normal">
                     {activeJob.qualificationStandards?.education}
                   </p>
                 </div>
-                <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-1">
-                  <strong className="text-slate-900 font-semibold block">2. Experience:</strong>
-                  <p className="text-slate-600 font-normal">
+                <div className="bg-[#F6F7F9] p-3.5 rounded-xs border border-[#DCE2E8] space-y-1">
+                  <strong className="text-[#0F3557] font-bold block">2. Experience:</strong>
+                  <p className="text-[#475569] font-normal">
                     {activeJob.qualificationStandards?.experience}
                   </p>
                 </div>
-                <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-1">
-                  <strong className="text-slate-900 font-semibold block">3. Training:</strong>
-                  <p className="text-slate-600 font-normal">
+                <div className="bg-[#F6F7F9] p-3.5 rounded-xs border border-[#DCE2E8] space-y-1">
+                  <strong className="text-[#0F3557] font-bold block">3. Training:</strong>
+                  <p className="text-[#475569] font-normal">
                     {activeJob.qualificationStandards?.training}
                   </p>
-                  <span className="text-xs text-amber-800 block font-normal">
+                  <span className="text-xs text-[#071A2F] block font-normal">
                     *Excludes RP/Facilitators/Conferences
                   </span>
                 </div>
-                <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-1">
-                  <strong className="text-slate-900 font-semibold block">4. Eligibility:</strong>
-                  <p className="text-slate-600 font-normal">
+                <div className="bg-[#F6F7F9] p-3.5 rounded-xs border border-[#DCE2E8] space-y-1">
+                  <strong className="text-[#0F3557] font-bold block">4. Eligibility:</strong>
+                  <p className="text-[#475569] font-normal">
                     {activeJob.qualificationStandards?.eligibility}
                   </p>
                 </div>
@@ -3955,14 +4027,14 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
-                <span className="font-semibold text-slate-800 block text-xs">
+              <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-2">
+                <span className="font-bold text-[#0F172A] block text-xs">
                   Duties &amp; Responsibilities:
                 </span>
-                <ul className="space-y-1.5 text-xs leading-[1.55] text-slate-700 font-normal">
+                <ul className="space-y-1.5 text-xs leading-[1.55] text-[#475569] font-normal">
                   {(activeJob.dutiesAndResponsibilities || []).map((d, i) => (
                     <li key={i} className="flex items-start gap-2">
-                      <span className="w-4 h-4 rounded-full bg-[#024794] text-white flex items-center justify-center text-xs font-semibold shrink-0 mt-0.5">
+                      <span className="w-4 h-4 rounded-xs bg-[#0F3557] text-white flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
                         {i + 1}
                       </span>
                       <span>{d}</span>
@@ -3971,46 +4043,49 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 </ul>
               </div>
 
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                <span className="font-semibold text-slate-800 block text-xs">
+              <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-3">
+                <span className="font-bold text-[#0F172A] block text-xs">
                   Required Competencies:
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {(activeJob.competencies || []).map((c, i) => (
                     <span
                       key={i}
-                      className="bg-blue-50 text-[#024794] border border-blue-200 px-2.5 py-1 rounded text-xs font-semibold"
+                      className="bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60 px-2.5 py-1 rounded-xs text-xs font-bold"
                     >
                       {c}
                     </span>
                   ))}
                 </div>
-                <div className="pt-2 border-t border-slate-200">
+                <div className="pt-2 border-t border-[#DCE2E8]">
                   <a
                     href="https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#024794] hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F3557] hover:underline"
                   >
                     <span>Verify at bfar.da.gov.ph/opportunities/job-vacancies-careers</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLink className="w-3.5 h-3.5 text-[#C69214]" />
                   </a>
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="w-full bg-[#024794] rounded-xl text-white p-6 shadow-xs space-y-4 border border-[#024794]">
+          <div className="w-full bg-[#0F3557] rounded-md text-white p-6 shadow-2xs space-y-4 border-b-2 border-[#C69214]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-bold shrink-0">
+                <div className="w-9 h-9 rounded-xs bg-[#C69214] text-[#071A2F] flex items-center justify-center font-bold shrink-0">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg sm:text-xl leading-[1.35]">
+                  <h3
+                    className="font-bold text-lg sm:text-xl leading-[1.35] tracking-wide"
+                    style={PORTAL_HEADING_STYLE}
+                  >
                     Gemini AI-Assisted Qualification Assessment
                   </h3>
-                  <p className="text-xs text-sky-100 font-normal">
+                  <p className="text-xs text-slate-200 font-normal">
                     Automated pre-screening comparing your PDS credentials against the vacancy&apos;s
                     official QS.
                   </p>
@@ -4021,7 +4096,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 type="button"
                 onClick={handleRunAiFitAssessment}
                 disabled={isEvaluatingFit}
-                className="h-9 bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs px-4 rounded-lg inline-flex items-center gap-1.5 transition-all shadow-2xs shrink-0 cursor-pointer whitespace-nowrap"
+                className="h-9 bg-[#C69214] hover:bg-[#b58410] text-[#071A2F] font-bold text-xs px-4 rounded-xs inline-flex items-center gap-1.5 transition-all shadow-2xs shrink-0 cursor-pointer whitespace-nowrap"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isEvaluatingFit ? 'animate-spin' : ''}`} />
                 <span>{isEvaluatingFit ? 'Evaluating Fit...' : 'Run / Re-evaluate AI Fit'}</span>
@@ -4029,53 +4104,53 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             </div>
 
             {aiFitAssessment ? (
-              <div className="bg-white/10 border border-white/20 rounded-xl p-4 space-y-3 text-xs">
+              <div className="bg-white/10 border border-white/15 rounded-xs p-4 space-y-3 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="font-semibold">Overall Automated Match Score:</span>
-                    <span className="bg-white text-[#024794] font-bold px-2.5 py-0.5 rounded text-sm">
+                    <span className="bg-white text-[#0F3557] font-bold px-2.5 py-0.5 rounded-xs text-sm">
                       {aiFitAssessment.score} / 100
                     </span>
                   </div>
-                  <span className="text-xs text-sky-100 font-normal">
+                  <span className="text-xs text-slate-200 font-normal">
                     Evaluated at {aiFitAssessment.evaluatedAt}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs pt-1">
-                  <div className="bg-white/10 p-2.5 rounded-lg border border-white/10">
-                    <span className="block text-sky-100 font-normal">Education:</span>
+                  <div className="bg-white/10 p-2.5 rounded-xs border border-white/10">
+                    <span className="block text-slate-200 font-normal">Education:</span>
                     <span className="font-semibold text-emerald-300">
                       {aiFitAssessment.educationPass ? '✓ Verified Degree' : '⚠️ Under Review'}
                     </span>
                   </div>
-                  <div className="bg-white/10 p-2.5 rounded-lg border border-white/10">
-                    <span className="block text-sky-100 font-normal">Experience:</span>
+                  <div className="bg-white/10 p-2.5 rounded-xs border border-white/10">
+                    <span className="block text-slate-200 font-normal">Experience:</span>
                     <span className="font-semibold text-emerald-300">
                       {aiFitAssessment.experiencePass ? '✓ Meets Standards' : '⚠️ Incomplete'}
                     </span>
                   </div>
-                  <div className="bg-white/10 p-2.5 rounded-lg border border-white/10">
-                    <span className="block text-sky-100 font-normal">Qualifying Training:</span>
+                  <div className="bg-white/10 p-2.5 rounded-xs border border-white/10">
+                    <span className="block text-slate-200 font-normal">Qualifying Training:</span>
                     <span className="font-semibold text-emerald-300">
                       {trainingAudit.qualifying} Hours Verified
                     </span>
                   </div>
-                  <div className="bg-white/10 p-2.5 rounded-lg border border-white/10">
-                    <span className="block text-sky-100 font-normal">Eligibility:</span>
+                  <div className="bg-white/10 p-2.5 rounded-xs border border-white/10">
+                    <span className="block text-slate-200 font-normal">Eligibility:</span>
                     <span className="font-semibold text-emerald-300">
                       {aiFitAssessment.eligibilityPass ? '✓ 2nd Level Eligible' : '⚠️ Missing'}
                     </span>
                   </div>
                 </div>
 
-                <p className="text-xs text-amber-200 italic pt-1 border-t border-white/15 font-normal">
+                <p className="text-xs text-[#FBF7EC] italic pt-1 border-t border-white/15 font-normal">
                   *{aiFitAssessment.advisory}
                 </p>
               </div>
             ) : (
-              <div className="bg-white/10 border border-white/20 rounded-xl p-4 text-center text-xs text-sky-100 font-normal">
-                Click <strong className="font-semibold">&quot;Run / Re-evaluate AI Fit&quot;</strong>{' '}
+              <div className="bg-white/10 border border-white/15 rounded-xs p-4 text-center text-xs text-slate-200 font-normal">
+                Click <strong className="font-semibold text-white">&quot;Run / Re-evaluate AI Fit&quot;</strong>{' '}
                 to audit your credentials against Civil Service qualification standards.
               </div>
             )}
@@ -4085,7 +4160,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             <button
               type="button"
               onClick={() => setActiveSection('pds')}
-              className="h-10 bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 rounded-lg text-xs font-semibold inline-flex items-center gap-2 border border-slate-300 cursor-pointer whitespace-nowrap"
+              className="h-10 bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F172A] px-5 rounded-xs text-xs font-bold inline-flex items-center gap-2 border border-[#DCE2E8] cursor-pointer whitespace-nowrap"
             >
               <ArrowLeft className="w-4 h-4 shrink-0" />
               <span>Back: 2. Personal Data Sheet (PDS)</span>
@@ -4093,10 +4168,10 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             <button
               type="button"
               onClick={() => setActiveSection('file_uploads')}
-              className="h-10 bg-[#024794] hover:bg-[#033b7a] text-white px-6 rounded-lg text-xs font-semibold inline-flex items-center gap-2 shadow-xs cursor-pointer whitespace-nowrap"
+              className="h-10 bg-[#0F3557] hover:bg-[#071A2F] text-white px-6 rounded-xs text-xs font-bold inline-flex items-center gap-2 shadow-2xs cursor-pointer whitespace-nowrap"
             >
               <span>Proceed to Section 4: File Uploads</span>
-              <ArrowRight className="w-4 h-4 shrink-0" />
+              <ArrowRight className="w-4 h-4 shrink-0 text-[#C69214]" />
             </button>
           </div>
         </div>
@@ -4104,20 +4179,23 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
 
       {/* SECTION 4: FILE UPLOADS */}
       {activeSection === 'file_uploads' && (
-        <div className="w-full space-y-6">
-          <div className="w-full bg-[#024794] rounded-xl p-6 text-white shadow-xs space-y-4 border border-[#024794]">
+        <div className="w-full space-y-5">
+          <div className="w-full bg-[#0F3557] rounded-md p-6 text-white shadow-2xs space-y-4 border-b-2 border-[#C69214]">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
               <div>
-                <span className="bg-amber-400 text-slate-950 font-semibold text-xs px-2.5 py-0.5 rounded uppercase tracking-wide inline-block mb-1">
+                <span className="bg-[#C69214] text-[#071A2F] font-bold text-xs px-2.5 py-0.5 rounded-xs uppercase tracking-wider inline-block mb-1">
                   Section 4 of 6 • Mandatory Plantilla File Uploads
                 </span>
-                <h3 className="text-xl sm:text-2xl font-bold leading-[1.35]">
+                <h3
+                  className="text-xl sm:text-2xl font-bold leading-[1.35] tracking-wide"
+                  style={PORTAL_HEADING_STYLE}
+                >
                   Upload Plantilla (PL), Eligibility, Trainings, and Work Experience (WE)
                 </h3>
-                <p className="text-xs leading-[1.55] text-sky-100 mt-0.5 font-normal">
+                <p className="text-xs leading-[1.55] text-slate-200 mt-0.5 font-normal">
                   Drag and drop files into their slots, or use the universal classifier. Misplaced
                   files are{' '}
-                  <strong className="font-semibold">
+                  <strong className="font-semibold text-white">
                     automatically organized and corrected
                   </strong>{' '}
                   into their proper category.
@@ -4134,7 +4212,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 }
               }}
               onClick={() => universalInputRef.current?.click()}
-              className="border-2 border-dashed border-white/35 hover:border-amber-300 bg-white/5 hover:bg-white/10 rounded-xl p-5 text-center cursor-pointer transition-all space-y-2 group"
+              className="border-2 border-dashed border-white/30 hover:border-[#C69214] bg-white/5 hover:bg-white/10 rounded-xs p-5 text-center cursor-pointer transition-all space-y-2 group"
             >
               <input
                 ref={universalInputRef}
@@ -4147,22 +4225,22 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                   }
                 }}
               />
-              <div className="w-10 h-10 bg-white/15 rounded-full flex items-center justify-center mx-auto group-hover:scale-105 transition-transform">
-                <Upload className="w-5 h-5 text-amber-300" />
+              <div className="w-10 h-10 bg-white/10 rounded-xs flex items-center justify-center mx-auto group-hover:scale-105 transition-transform border border-[#C69214]/40">
+                <Upload className="w-5 h-5 text-[#C69214]" />
               </div>
               <div className="text-xs">
-                <span className="font-semibold text-white">
+                <span className="font-bold text-white">
                   Click or drag &amp; drop files here to auto-classify
                 </span>
-                <p className="text-xs text-sky-100 mt-0.5 font-normal">
+                <p className="text-xs text-slate-200 mt-0.5 font-normal">
                   Universal scanner: automatically identifies Plantilla, Eligibility, Trainings, or
                   Work Experience.
                 </p>
               </div>
             </div>
 
-            <div className="bg-black/15 rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="text-xs text-amber-300 font-semibold flex items-center gap-1.5">
+            <div className="bg-[#071A2F]/60 rounded-xs p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs border border-white/10">
+              <span className="text-xs text-[#C69214] font-bold flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Test Auto-Correction:</span>
               </span>
@@ -4170,21 +4248,21 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 <button
                   type="button"
                   onClick={() => handleTestAutoCorrection('eligibility-in-trainings')}
-                  className="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-2.5 py-1 rounded border border-white/15 cursor-pointer"
+                  className="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-2.5 py-1 rounded-xs border border-white/15 cursor-pointer"
                 >
                   Eligibility into Trainings
                 </button>
                 <button
                   type="button"
                   onClick={() => handleTestAutoCorrection('ipcr-in-pl')}
-                  className="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-2.5 py-1 rounded border border-white/15 cursor-pointer"
+                  className="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-2.5 py-1 rounded-xs border border-white/15 cursor-pointer"
                 >
                   IPCR into Plantilla
                 </button>
                 <button
                   type="button"
                   onClick={() => handleTestAutoCorrection('tor-in-we')}
-                  className="bg-white/10 hover:bg-white/20 text-white text-xs font-medium px-2.5 py-1 rounded border border-white/15 cursor-pointer"
+                  className="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-2.5 py-1 rounded-xs border border-white/15 cursor-pointer"
                 >
                   TOR into Work Experience
                 </button>
@@ -4200,58 +4278,58 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
               return (
                 <div
                   key={cat.code}
-                  className={`bg-white rounded-xl border p-5 space-y-3 transition-all flex flex-col justify-between shadow-xs ${
-                    isFilled ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200'
+                  className={`bg-white rounded-md border p-5 space-y-3 transition-all flex flex-col justify-between shadow-2xs ${
+                    isFilled ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-[#DCE2E8]'
                   }`}
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <span className="w-9 h-9 rounded-lg bg-[#024794] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                        <span className="w-9 h-9 rounded-xs bg-[#0F3557] text-white flex items-center justify-center font-bold text-xs shrink-0">
                           {cat.code}
                         </span>
                         <div>
-                          <h4 className="font-semibold text-sm text-slate-900">{cat.title}</h4>
-                          <span className="text-xs text-slate-500 font-normal">
+                          <h4 className="font-bold text-sm text-[#0F172A]">{cat.title}</h4>
+                          <span className="text-xs text-[#475569] font-normal">
                             {cat.acceptedFormats}
                           </span>
                         </div>
                       </div>
 
                       {isFilled ? (
-                        <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold px-2 py-0.5 rounded flex items-center gap-1 shrink-0">
-                          <Check className="w-3 h-3 text-emerald-600" />
+                        <span className="bg-emerald-50 text-[#0D4F3C] border border-emerald-200 text-xs font-bold px-2 py-0.5 rounded-xs flex items-center gap-1 shrink-0">
+                          <Check className="w-3 h-3 text-[#0D4F3C]" />
                           <span>Attached ({catDocs.length})</span>
                         </span>
                       ) : (
-                        <span className="bg-rose-50 text-rose-700 border border-rose-200 text-xs font-semibold px-2 py-0.5 rounded shrink-0">
+                        <span className="bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold px-2 py-0.5 rounded-xs shrink-0">
                           Mandatory
                         </span>
                       )}
                     </div>
 
-                    <p className="text-xs leading-[1.55] text-slate-600 font-normal">
+                    <p className="text-xs leading-[1.55] text-[#475569] font-normal">
                       {cat.description}
                     </p>
                   </div>
 
                   {catDocs.length > 0 ? (
-                    <div className="space-y-1.5 pt-2 border-t border-slate-100">
+                    <div className="space-y-1.5 pt-2 border-t border-[#DCE2E8]">
                       {catDocs.map((doc) => (
                         <div
                           key={doc.id}
-                          className="bg-slate-50 p-2.5 rounded-lg border border-slate-200 flex items-center justify-between gap-2 text-xs"
+                          className="bg-[#F6F7F9] p-2.5 rounded-xs border border-[#DCE2E8] flex items-center justify-between gap-2 text-xs"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <FileCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <FileCheck className="w-4 h-4 text-[#0D4F3C] shrink-0" />
                             <div className="min-w-0">
-                              <span className="font-semibold text-slate-900 block truncate text-xs">
+                              <span className="font-bold text-[#0F172A] block truncate text-xs">
                                 {doc.name}
                               </span>
-                              <div className="flex items-center gap-2 text-xs text-slate-500 font-normal">
+                              <div className="flex items-center gap-2 text-xs text-[#475569] font-normal">
                                 <span>{doc.fileSize}</span>
                                 {doc.autoCorrected && (
-                                  <span className="bg-amber-100 text-amber-900 font-semibold px-1.5 py-0.5 rounded text-xs">
+                                  <span className="bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60 font-bold px-1.5 py-0.5 rounded-xs text-xs">
                                     Auto-Corrected from {doc.originalCategory}
                                   </span>
                                 )}
@@ -4261,7 +4339,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                           <button
                             type="button"
                             onClick={() => handleRemoveDoc(doc.id)}
-                            className="text-rose-500 hover:text-rose-700 p-1 shrink-0 cursor-pointer"
+                            className="text-rose-600 hover:text-rose-800 p-1 shrink-0 cursor-pointer"
                             title="Remove file"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -4270,8 +4348,8 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       ))}
                     </div>
                   ) : (
-                    <div className="pt-2 border-t border-slate-100">
-                      <div className="bg-amber-50/70 border border-amber-200 rounded-lg p-2.5 text-center text-xs text-amber-900 font-normal">
+                    <div className="pt-2 border-t border-[#DCE2E8]">
+                      <div className="bg-[#FBF7EC] border border-[#C69214]/60 rounded-xs p-2.5 text-center text-xs text-[#071A2F] font-normal">
                         No file uploaded yet. Drop or select a file for {cat.shortLabel}.
                       </div>
                     </div>
@@ -4293,9 +4371,9 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                     <button
                       type="button"
                       onClick={() => slotInputRefs.current[cat.code]?.click()}
-                      className="h-9 w-full bg-slate-50 hover:bg-blue-50 text-[#024794] border border-blue-200 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                      className="h-9 w-full bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F3557] border border-[#DCE2E8] rounded-xs text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      <Paperclip className="w-3.5 h-3.5" />
+                      <Paperclip className="w-3.5 h-3.5 text-[#C69214]" />
                       <span>Upload {cat.shortLabel} Document</span>
                     </button>
                   </div>
@@ -4308,7 +4386,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             <button
               type="button"
               onClick={() => setActiveSection('position_qs')}
-              className="h-10 bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 rounded-lg text-xs font-semibold inline-flex items-center gap-2 border border-slate-300 cursor-pointer whitespace-nowrap"
+              className="h-10 bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F172A] px-5 rounded-xs text-xs font-bold inline-flex items-center gap-2 border border-[#DCE2E8] cursor-pointer whitespace-nowrap"
             >
               <ArrowLeft className="w-4 h-4 shrink-0" />
               <span>Back: 3. Position Description &amp; QS</span>
@@ -4316,10 +4394,10 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             <button
               type="button"
               onClick={() => setActiveSection('other_documents')}
-              className="h-10 bg-[#024794] hover:bg-[#033b7a] text-white px-6 rounded-lg text-xs font-semibold inline-flex items-center gap-2 shadow-xs cursor-pointer whitespace-nowrap"
+              className="h-10 bg-[#0F3557] hover:bg-[#071A2F] text-white px-6 rounded-xs text-xs font-bold inline-flex items-center gap-2 shadow-2xs cursor-pointer whitespace-nowrap"
             >
               <span>Proceed to Section 5: Other Documents</span>
-              <ArrowRight className="w-4 h-4 shrink-0" />
+              <ArrowRight className="w-4 h-4 shrink-0 text-[#C69214]" />
             </button>
           </div>
         </div>
@@ -4327,17 +4405,20 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
 
       {/* SECTION 5: OTHER DOCUMENTS */}
       {activeSection === 'other_documents' && (
-        <div className="w-full space-y-6">
-          <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 p-6 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
+        <div className="w-full space-y-5">
+          <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#DCE2E8]">
               <div>
-                <span className="text-xs font-semibold uppercase text-[#024794] tracking-wider block mb-0.5">
+                <span className="text-xs font-bold uppercase text-[#0F3557] tracking-wider block mb-0.5">
                   Section 5 of 6 • Supplementary Documents Checklist
                 </span>
-                <h3 className="text-xl sm:text-2xl font-bold text-slate-900 leading-[1.35]">
+                <h3
+                  className="text-xl sm:text-2xl font-bold text-[#0F172A] leading-[1.35] tracking-wide"
+                  style={PORTAL_HEADING_STYLE}
+                >
                   Other Documents &amp; Compliance Attachments
                 </h3>
-                <p className="text-xs leading-[1.55] text-slate-600 mt-0.5 font-normal">
+                <p className="text-xs leading-[1.55] text-[#475569] mt-0.5 font-normal">
                   Upload your Transcript of Records (TOR), Diploma, Registration (REG), Certificates
                   (CERT), Sworn Statements (SWORNS), Performance Commitment and Review (PCR), and
                   Potential documents.
@@ -4345,9 +4426,9 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs bg-slate-50 p-3 rounded-lg border border-slate-200">
-              <span className="font-semibold text-slate-700">Other Documents Uploaded:</span>
-              <span className="font-bold text-[#024794] bg-white px-2.5 py-1 rounded border border-slate-200">
+            <div className="flex items-center justify-between text-xs bg-[#F6F7F9] p-3 rounded-xs border border-[#DCE2E8]">
+              <span className="font-bold text-[#0F172A]">Other Documents Uploaded:</span>
+              <span className="font-bold text-[#0F3557] bg-white px-2.5 py-1 rounded-xs border border-[#DCE2E8]">
                 {otherUploadCount} of 7 Categories Attached
               </span>
             </div>
@@ -4361,52 +4442,52 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
               return (
                 <div
                   key={cat.code}
-                  className={`bg-white rounded-xl border p-4 space-y-3 transition-all flex flex-col justify-between shadow-xs ${
-                    isFilled ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200'
+                  className={`bg-white rounded-md border p-4 space-y-3 transition-all flex flex-col justify-between shadow-2xs ${
+                    isFilled ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-[#DCE2E8]'
                   }`}
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="w-8 h-8 rounded-lg bg-[#024794] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                      <span className="w-8 h-8 rounded-xs bg-[#0F3557] text-white flex items-center justify-center font-bold text-xs shrink-0">
                         {cat.code}
                       </span>
                       {isFilled ? (
-                        <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold px-2 py-0.5 rounded flex items-center gap-1">
-                          <Check className="w-3 h-3 text-emerald-600" />
+                        <span className="bg-emerald-50 text-[#0D4F3C] border border-emerald-200 text-xs font-bold px-2 py-0.5 rounded-xs flex items-center gap-1">
+                          <Check className="w-3 h-3 text-[#0D4F3C]" />
                           <span>Attached</span>
                         </span>
                       ) : cat.required ? (
-                        <span className="bg-amber-50 text-amber-900 border border-amber-200 text-xs font-semibold px-2 py-0.5 rounded">
+                        <span className="bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60 text-xs font-bold px-2 py-0.5 rounded-xs">
                           Required
                         </span>
                       ) : (
-                        <span className="bg-slate-100 text-slate-600 border border-slate-200 text-xs font-medium px-2 py-0.5 rounded">
+                        <span className="bg-[#F6F7F9] text-[#475569] border border-[#DCE2E8] text-xs font-semibold px-2 py-0.5 rounded-xs">
                           Optional
                         </span>
                       )}
                     </div>
 
-                    <h4 className="font-semibold text-sm text-slate-900">{cat.title}</h4>
-                    <p className="text-xs leading-[1.55] text-slate-600 font-normal">
+                    <h4 className="font-bold text-sm text-[#0F172A]">{cat.title}</h4>
+                    <p className="text-xs leading-[1.55] text-[#475569] font-normal">
                       {cat.description}
                     </p>
                   </div>
 
                   {catDocs.length > 0 ? (
-                    <div className="space-y-1 pt-2 border-t border-slate-100">
+                    <div className="space-y-1 pt-2 border-t border-[#DCE2E8]">
                       {catDocs.map((doc) => (
                         <div
                           key={doc.id}
-                          className="bg-slate-50 p-2 rounded-lg border border-slate-200 flex items-center justify-between gap-1.5 text-xs"
+                          className="bg-[#F6F7F9] p-2 rounded-xs border border-[#DCE2E8] flex items-center justify-between gap-1.5 text-xs"
                         >
                           <div className="min-w-0">
-                            <span className="font-semibold text-slate-800 block truncate text-xs">
+                            <span className="font-bold text-[#0F172A] block truncate text-xs">
                               {doc.name}
                             </span>
-                            <div className="flex items-center gap-1.5 text-xs text-slate-500 font-normal">
+                            <div className="flex items-center gap-1.5 text-xs text-[#475569] font-normal">
                               <span>{doc.fileSize}</span>
                               {doc.autoCorrected && (
-                                <span className="text-amber-800 font-semibold">
+                                <span className="text-[#071A2F] font-bold">
                                   Auto-Sorted ({doc.originalCategory})
                                 </span>
                               )}
@@ -4415,7 +4496,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                           <button
                             type="button"
                             onClick={() => handleRemoveDoc(doc.id)}
-                            className="text-rose-500 hover:text-rose-700 p-1 shrink-0 cursor-pointer"
+                            className="text-rose-600 hover:text-rose-800 p-1 shrink-0 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -4423,8 +4504,8 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                       ))}
                     </div>
                   ) : (
-                    <div className="pt-2 border-t border-slate-100">
-                      <div className="bg-slate-50 p-2 rounded border border-slate-200/80 text-center text-xs text-slate-500 font-normal">
+                    <div className="pt-2 border-t border-[#DCE2E8]">
+                      <div className="bg-[#F6F7F9] p-2 rounded-xs border border-[#DCE2E8] text-center text-xs text-[#475569] font-normal">
                         No {cat.shortLabel} file attached.
                       </div>
                     </div>
@@ -4446,9 +4527,9 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                     <button
                       type="button"
                       onClick={() => slotInputRefs.current[cat.code]?.click()}
-                      className="h-9 w-full bg-slate-50 hover:bg-blue-50 text-[#024794] border border-blue-200 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                      className="h-9 w-full bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F3557] border border-[#DCE2E8] rounded-xs text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      <Paperclip className="w-3.5 h-3.5" />
+                      <Paperclip className="w-3.5 h-3.5 text-[#C69214]" />
                       <span>Upload {cat.shortLabel}</span>
                     </button>
                   </div>
@@ -4461,7 +4542,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             <button
               type="button"
               onClick={() => setActiveSection('file_uploads')}
-              className="h-10 bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 rounded-lg text-xs font-semibold inline-flex items-center gap-2 border border-slate-300 cursor-pointer whitespace-nowrap"
+              className="h-10 bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F172A] px-5 rounded-xs text-xs font-bold inline-flex items-center gap-2 border border-[#DCE2E8] cursor-pointer whitespace-nowrap"
             >
               <ArrowLeft className="w-4 h-4 shrink-0" />
               <span>Back: 4. File Uploads</span>
@@ -4469,10 +4550,10 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             <button
               type="button"
               onClick={() => setActiveSection('review_submit')}
-              className="h-10 bg-[#024794] hover:bg-[#033b7a] text-white px-6 rounded-lg text-xs font-semibold inline-flex items-center gap-2 shadow-xs cursor-pointer whitespace-nowrap"
+              className="h-10 bg-[#0F3557] hover:bg-[#071A2F] text-white px-6 rounded-xs text-xs font-bold inline-flex items-center gap-2 shadow-2xs cursor-pointer whitespace-nowrap"
             >
               <span>Proceed to Section 6: Review &amp; Submit</span>
-              <ArrowRight className="w-4 h-4 shrink-0" />
+              <ArrowRight className="w-4 h-4 shrink-0 text-[#C69214]" />
             </button>
           </div>
         </div>
@@ -4480,16 +4561,19 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
 
       {/* SECTION 6: REVIEW & SUBMIT */}
       {activeSection === 'review_submit' && (
-        <div className="w-full space-y-6">
-          <div className="w-full bg-white rounded-xl shadow-xs border border-slate-200 p-6 space-y-4">
-            <div className="border-b border-slate-200 pb-3">
-              <span className="text-xs font-semibold uppercase text-[#024794] tracking-wider block mb-0.5">
+        <div className="w-full space-y-5">
+          <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-6 space-y-4">
+            <div className="border-b border-[#DCE2E8] pb-3">
+              <span className="text-xs font-bold uppercase text-[#0F3557] tracking-wider block mb-0.5">
                 Section 6 of 6 • Final Verification
               </span>
-              <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 leading-[1.3]">
+              <h3
+                className="text-2xl sm:text-3xl font-bold text-[#0F172A] leading-[1.3] tracking-wide"
+                style={PORTAL_HEADING_STYLE}
+              >
                 Consolidated Application Review &amp; Official Submission
               </h3>
-              <p className="text-xs leading-[1.55] text-slate-600 mt-0.5 font-normal">
+              <p className="text-xs leading-[1.55] text-[#475569] mt-0.5 font-normal">
                 Carefully review all six sections before submitting. Once submitted, your docket is
                 forwarded to the DA-BFAR Human Resource Merit Promotion and Selection Board
                 (HRMPSB).
@@ -4497,23 +4581,23 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+              <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-800 flex items-center gap-1.5">
-                    <FileText className="w-4 h-4 text-[#024794]" />
+                  <span className="font-bold text-[#0F172A] flex items-center gap-1.5">
+                    <FileText className="w-4 h-4 text-[#0F3557]" />
                     <span>1. Application Letter</span>
                   </span>
                   {applicationLetterText || letterUploadedFileName ? (
-                    <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold px-2 py-0.5 rounded">
+                    <span className="bg-emerald-50 text-[#0D4F3C] border border-emerald-200 text-xs font-bold px-2 py-0.5 rounded-xs">
                       Complete
                     </span>
                   ) : (
-                    <span className="bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold px-2 py-0.5 rounded">
+                    <span className="bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60 text-xs font-bold px-2 py-0.5 rounded-xs">
                       Pending
                     </span>
                   )}
                 </div>
-                <p className="text-xs leading-[1.55] text-slate-600 line-clamp-3 font-normal">
+                <p className="text-xs leading-[1.55] text-[#475569] line-clamp-3 font-normal">
                   {applicationLetterText
                     ? applicationLetterText.substring(0, 180) + '...'
                     : letterUploadedFileName
@@ -4523,44 +4607,44 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveSection('letter')}
-                  className="text-xs font-semibold text-[#024794] hover:underline cursor-pointer"
+                  className="text-xs font-bold text-[#0F3557] hover:underline cursor-pointer"
                 >
                   Edit Application Letter →
                 </button>
               </div>
 
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+              <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-800 flex items-center gap-1.5">
-                    <User className="w-4 h-4 text-[#024794]" />
+                  <span className="font-bold text-[#0F172A] flex items-center gap-1.5">
+                    <User className="w-4 h-4 text-[#0F3557]" />
                     <span>2. Personal Data Sheet (PDS)</span>
                   </span>
-                  <span className="bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold px-2 py-0.5 rounded">
+                  <span className="bg-emerald-50 text-[#0D4F3C] border border-emerald-200 text-xs font-bold px-2 py-0.5 rounded-xs">
                     CS Form 212 Accomplished
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-1 text-xs text-slate-600 font-normal">
+                <div className="grid grid-cols-2 gap-1 text-xs text-[#475569] font-normal">
                   <span>
                     Name:{' '}
-                    <strong className="font-semibold text-slate-800">
+                    <strong className="font-semibold text-[#0F172A]">
                       {personalInfo.fullName || 'Not yet entered'}
                     </strong>
                   </span>
                   <span>
                     Education:{' '}
-                    <strong className="font-semibold text-slate-800">
+                    <strong className="font-semibold text-[#0F172A]">
                       {education.length} entries
                     </strong>
                   </span>
                   <span>
                     Eligibility:{' '}
-                    <strong className="font-semibold text-slate-800">
+                    <strong className="font-semibold text-[#0F172A]">
                       {eligibility.length} entries
                     </strong>
                   </span>
                   <span>
                     Experience:{' '}
-                    <strong className="font-semibold text-slate-800">
+                    <strong className="font-semibold text-[#0F172A]">
                       {workExperience.length} entries
                     </strong>
                   </span>
@@ -4568,41 +4652,41 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveSection('pds')}
-                  className="text-xs font-semibold text-[#024794] hover:underline cursor-pointer"
+                  className="text-xs font-bold text-[#0F3557] hover:underline cursor-pointer"
                 >
                   Edit PDS Fields →
                 </button>
               </div>
 
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+              <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-800 flex items-center gap-1.5">
-                    <Building2 className="w-4 h-4 text-[#024794]" />
+                  <span className="font-bold text-[#0F172A] flex items-center gap-1.5">
+                    <Building2 className="w-4 h-4 text-[#0F3557]" />
                     <span>3. Target Position &amp; QS Fit</span>
                   </span>
-                  <span className="bg-[#024794] text-white text-xs font-semibold px-2 py-0.5 rounded">
+                  <span className="bg-[#0F3557] text-white text-xs font-bold px-2 py-0.5 rounded-xs">
                     SG-{activeJob.salaryGrade}
                   </span>
                 </div>
-                <p className="font-semibold text-slate-900 text-sm">{activeJob.positionTitle}</p>
-                <p className="text-xs text-slate-500 font-mono font-normal">{jobItemNo}</p>
-                <div className="flex items-center gap-2 text-xs text-emerald-700 font-semibold">
+                <p className="font-bold text-[#0F172A] text-sm">{activeJob.positionTitle}</p>
+                <p className="text-xs text-[#475569] font-mono font-normal">{jobItemNo}</p>
+                <div className="flex items-center gap-2 text-xs text-[#0D4F3C] font-bold">
                   <Check className="w-3.5 h-3.5" />
                   <span>{trainingAudit.qualifying} qualifying training hours verified</span>
                 </div>
               </div>
 
-              <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+              <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-slate-800 flex items-center gap-1.5">
-                    <Paperclip className="w-4 h-4 text-[#024794]" />
+                  <span className="font-bold text-[#0F172A] flex items-center gap-1.5">
+                    <Paperclip className="w-4 h-4 text-[#0F3557]" />
                     <span>4 &amp; 5. Documents Attached</span>
                   </span>
-                  <span className="font-bold text-[#024794]">
+                  <span className="font-bold text-[#0F3557]">
                     {documentsUploaded.length} files attached
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-xs text-slate-600 font-normal">
+                <div className="flex items-center justify-between text-xs text-[#475569] font-normal">
                   <span>Primary Plantilla Files: {primaryUploadCount}/4</span>
                   <span>Other Documents: {otherUploadCount}/7</span>
                 </div>
@@ -4610,7 +4694,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveSection('file_uploads')}
-                    className="text-xs font-semibold text-[#024794] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#0F3557] hover:underline cursor-pointer"
                   >
                     Manage Primary Files →
                   </button>
@@ -4618,7 +4702,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveSection('other_documents')}
-                    className="text-xs font-semibold text-[#024794] hover:underline cursor-pointer"
+                    className="text-xs font-bold text-[#0F3557] hover:underline cursor-pointer"
                   >
                     Manage Other Docs →
                   </button>
@@ -4626,41 +4710,44 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
               </div>
             </div>
 
-            <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 space-y-3 text-xs leading-[1.55]">
-              <span className="font-semibold text-amber-950 block text-xs flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-amber-700" />
+            <div className="bg-[#FBF7EC] border border-[#C69214]/60 rounded-xs p-4 space-y-3 text-xs leading-[1.55]">
+              <span className="font-bold text-[#071A2F] block text-xs flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-[#C69214]" />
                 <span>Applicant Affirmation and Digital Certification</span>
               </span>
-              <p className="text-amber-900 font-normal">
+              <p className="text-[#0F172A] font-normal">
                 I hereby declare under the penalties of perjury that all answers and declarations
                 made in this application, including my Personal Data Sheet (CS Form 212) and all
                 attached documents, are true, correct, and authentic. I authorize the DA-BFAR
                 HRMPSB to verify the authenticity of all credentials.
               </p>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-amber-200">
-                <div className="text-xs text-slate-700 font-normal">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#C69214]/40">
+                <div className="text-xs text-[#475569] font-normal">
                   Applicant:{' '}
-                  <strong className="font-semibold">
+                  <strong className="font-semibold text-[#0F172A]">
                     {personalInfo.fullName || 'Applicant'}
                   </strong>{' '}
                   • Date: {new Date().toLocaleDateString('en-PH')}
                 </div>
-                <span className="inline-flex items-center gap-1 bg-white border border-amber-200 text-amber-950 px-3 py-1 rounded font-semibold text-xs w-fit">
-                  <BadgeCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <span className="inline-flex items-center gap-1 bg-white border border-[#DCE2E8] text-[#0F172A] px-3 py-1 rounded-xs font-bold text-xs w-fit">
+                  <BadgeCheck className="w-3.5 h-3.5 text-[#0D4F3C]" />
                   <span>Digitally Signed</span>
                 </span>
               </div>
             </div>
 
-            <div className="bg-[#024794] text-white rounded-xl p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-[#0F3557] text-white rounded-md p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b-2 border-[#C69214]">
               <div>
-                <h4 className="font-bold text-lg flex items-center gap-2 leading-[1.35]">
-                  <ShieldCheck className="w-5 h-5 text-amber-300" />
+                <h4
+                  className="font-bold text-lg sm:text-xl flex items-center gap-2 leading-[1.35] tracking-wide"
+                  style={PORTAL_HEADING_STYLE}
+                >
+                  <ShieldCheck className="w-5 h-5 text-[#C69214]" />
                   <span>Ready to Transmit Application to DA-BFAR</span>
                 </h4>
-                <p className="text-xs text-sky-100 mt-1 font-normal">
+                <p className="text-xs text-slate-200 mt-1 font-normal">
                   Target Plantilla Item:{' '}
-                  <strong className="font-mono font-semibold">{jobItemNo}</strong> (
+                  <strong className="font-mono font-semibold text-white">{jobItemNo}</strong> (
                   {activeJob.positionTitle})
                 </p>
               </div>
@@ -4669,7 +4756,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
                 type="button"
                 onClick={handleSubmitApplication}
                 disabled={isSubmitting}
-                className="h-11 bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold text-xs px-7 rounded-lg inline-flex items-center justify-center gap-2 shadow-xs transition-all active:scale-95 disabled:opacity-50 shrink-0 cursor-pointer whitespace-nowrap"
+                className="h-11 bg-[#C69214] hover:bg-[#b58410] text-[#071A2F] font-bold text-xs px-7 rounded-xs inline-flex items-center justify-center gap-2 shadow-2xs transition-all active:scale-95 disabled:opacity-50 shrink-0 cursor-pointer whitespace-nowrap"
               >
                 {isSubmitting ? (
                   <>
@@ -4690,7 +4777,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
             <button
               type="button"
               onClick={() => setActiveSection('other_documents')}
-              className="h-10 bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 rounded-lg text-xs font-semibold inline-flex items-center gap-2 border border-slate-300 cursor-pointer whitespace-nowrap"
+              className="h-10 bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F172A] px-5 rounded-xs text-xs font-bold inline-flex items-center gap-2 border border-[#DCE2E8] cursor-pointer whitespace-nowrap"
             >
               <ArrowLeft className="w-4 h-4 shrink-0" />
               <span>Back: 5. Other Documents</span>

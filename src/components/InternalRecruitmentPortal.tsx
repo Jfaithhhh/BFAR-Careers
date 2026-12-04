@@ -41,6 +41,15 @@ type VerifiedInternalProfile = InternalEmployeeProfile & {
   badgeLabel?: string;
 };
 
+const PORTAL_SANS_STYLE: React.CSSProperties = {
+  fontFamily:
+    "'DM Sans', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+};
+
+const PORTAL_HEADING_STYLE: React.CSSProperties = {
+  fontFamily: "'Cormorant Garamond', Georgia, serif",
+};
+
 function createZeroStorageProfile(params: {
   employeeId: string;
   fullName: string;
@@ -351,49 +360,60 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
 
   if (!activeEmployee) {
     return (
-      <div className="space-y-6 max-w-4xl mx-auto">
-        <div className="bg-sky-50 border-l-4 border-[#024794] p-5 sm:p-6 rounded-r-xl shadow-xs space-y-2.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 bg-[#024794] text-white text-[10px] font-bold px-2.5 py-0.5 rounded uppercase tracking-wide">
-              <UserCheck className="w-3 h-3 text-amber-300" />
+      <div
+        className="space-y-5 max-w-4xl mx-auto text-xs leading-normal font-normal tabular-nums text-[#0F172A]"
+        style={PORTAL_SANS_STYLE}
+      >
+        <div className="bg-[#071A2F] text-white border-b-4 border-[#C69214] p-5 rounded-md shadow-2xs space-y-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 bg-[#0F3557] text-[#FBF7EC] border border-[#C69214]/50 text-[10px] font-bold px-2.5 py-0.5 rounded-xs uppercase tracking-wider">
+              <UserCheck className="w-3 h-3 text-[#C69214]" />
               <span>Internal Personnel Merit System</span>
             </span>
-            <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded uppercase">
-              Central Office (NCR) • Quezon City
+            <span className="bg-emerald-50 text-[#0D4F3C] border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-xs uppercase">
+              Central Office (NCR) &bull; Quezon City
             </span>
-            <span className="bg-blue-100 text-[#024794] text-[10px] font-bold px-2 py-0.5 rounded uppercase">
+            <span className="bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60 text-[10px] font-bold px-2 py-0.5 rounded-xs uppercase">
               RA 7041 / CSC Compliant
             </span>
           </div>
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+          <h2
+            className="text-xl sm:text-2xl font-bold text-white tracking-tight leading-snug"
+            style={PORTAL_HEADING_STYLE}
+          >
             Internal Recruitment &amp; Promotion Portal
           </h2>
-          <p className="text-xs text-slate-600 leading-relaxed max-w-2xl">
+          <p className="text-[11px] text-slate-200 leading-relaxed max-w-2xl font-normal">
             Strictly restricted to authorized personnel of the{' '}
-            <strong>Bureau of Fisheries and Aquatic Resources (DA-BFAR)</strong>. Uses lightweight
-            ID verification and <strong>@bfar.da.gov.ph</strong> or authorized Gmail authentication
-            to conserve Firestore storage and writes.
+            <strong className="font-semibold text-white">
+              Bureau of Fisheries and Aquatic Resources (DA-BFAR)
+            </strong>
+            . Uses lightweight ID verification and{' '}
+            <strong className="font-semibold text-[#FBF7EC]">@bfar.da.gov.ph</strong> or
+            authorized Gmail authentication to conserve Firestore storage and writes.
           </p>
         </div>
 
-        <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
-          <div className="p-5 sm:p-6 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="bg-white rounded-md shadow-2xs border border-[#DCE2E8] overflow-hidden">
+          <div className="px-5 py-3.5 bg-[#F6F7F9] border-b border-[#DCE2E8] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-blue-50 border border-blue-200 text-[#024794] flex items-center justify-center shrink-0">
-                <KeyRound className="w-5 h-5" />
+              <div className="w-9 h-9 rounded-xs bg-[#FBF7EC] border border-[#C69214]/60 text-[#0F3557] flex items-center justify-center shrink-0 shadow-2xs">
+                <KeyRound className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm sm:text-base font-bold text-slate-900">
+                <h3 className="text-xs sm:text-sm font-bold text-[#0F172A]">
                   Employee Identity Verification
                 </h3>
-                <p className="text-xs text-slate-600 mt-0.5">
+                <p className="text-[11px] text-[#475569] mt-0.5 leading-relaxed">
                   Enter your DA-BFAR Employee ID (e.g.{' '}
-                  <strong className="text-slate-800">COS4513</strong>,{' '}
-                  <strong className="text-slate-800">JO...</strong>,{' '}
-                  <strong className="text-slate-800">CASUAL...</strong>,{' '}
-                  <strong className="text-slate-800">PAKYAW...</strong>,{' '}
-                  <strong className="text-slate-800">C-...</strong>, or Permanent ID) or verify with{' '}
-                  <strong className="text-[#024794]">@bfar.da.gov.ph</strong> or authorized Gmail.
+                  <strong className="font-semibold text-[#0F172A]">COS4513</strong>,{' '}
+                  <strong className="font-semibold text-[#0F172A]">JO...</strong>,{' '}
+                  <strong className="font-semibold text-[#0F172A]">CASUAL...</strong>,{' '}
+                  <strong className="font-semibold text-[#0F172A]">PAKYAW...</strong>,{' '}
+                  <strong className="font-semibold text-[#0F172A]">C-...</strong>, or Permanent ID)
+                  or verify with{' '}
+                  <strong className="font-semibold text-[#0F3557]">@bfar.da.gov.ph</strong> or
+                  authorized Gmail.
                 </p>
               </div>
             </div>
@@ -402,16 +422,16 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
               type="button"
               onClick={handleBfarDomainSignIn}
               disabled={isVerifying}
-              className="bg-white hover:bg-blue-50 text-[#024794] border border-[#024794]/40 px-3.5 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 shrink-0 self-start sm:self-center shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+              className="h-8 bg-white hover:bg-[#FBF7EC] text-[#0F3557] border border-[#DCE2E8] px-3.5 rounded-xs text-[11px] font-semibold flex items-center gap-1.5 shrink-0 self-start sm:self-center shadow-2xs transition-colors cursor-pointer disabled:opacity-50"
             >
-              <LogIn className="w-3.5 h-3.5 text-[#024794]" />
+              <LogIn className="w-3.5 h-3.5 text-[#0F3557]" />
               <span>Verify @bfar.da.gov.ph</span>
             </button>
           </div>
 
-          <div className="p-6 sm:p-8 space-y-6">
+          <div className="p-5 sm:p-6 space-y-5">
             {verificationError && (
-              <div className="bg-rose-50 border-l-4 border-rose-500 text-rose-800 text-xs p-4 rounded-r-lg flex items-start gap-3">
+              <div className="bg-rose-50 border-l-4 border-rose-500 text-rose-800 text-[11px] p-3.5 rounded-r-xs flex items-start gap-2.5">
                 <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                 <div className="space-y-0.5">
                   <span className="font-bold block">Verification Notice</span>
@@ -422,7 +442,7 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
 
             <form onSubmit={handleVerifyEmployee} className="space-y-4 max-w-md mx-auto">
               <div>
-                <label className="font-bold text-slate-700 block mb-1.5 text-xs">
+                <label className="font-semibold text-[#0F172A] block mb-1.5 text-[11px]">
                   Official DA-BFAR Employee ID
                 </label>
                 <div className="relative">
@@ -432,11 +452,11 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
                     placeholder="e.g. COS4513, C-101, or ID No."
                     value={employeeIdInput}
                     onChange={(e) => setEmployeeIdInput(e.target.value)}
-                    className="w-full bg-slate-50 border border-slate-300 rounded-lg pl-9 pr-3 py-2 text-xs font-mono font-bold text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:bg-white"
+                    className="w-full h-9 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs pl-9 pr-3 text-xs font-semibold text-[#0F172A] tabular-nums focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:bg-white"
                   />
-                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
                 </div>
-                <span className="text-[11px] text-slate-500 mt-1.5 block">
+                <span className="text-[11px] text-[#475569] mt-1.5 block leading-relaxed">
                   Supports COS, JO, CASUAL, PAKYAW, C- (Consultant), and IDs without status prefix
                   as Permanent. Zero directory storage used.
                 </span>
@@ -445,11 +465,11 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
               <button
                 type="submit"
                 disabled={isVerifying}
-                className="w-full bg-[#024794] hover:bg-[#033b7a] disabled:opacity-50 text-white py-2.5 px-4 rounded-lg font-bold text-xs shadow-xs transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full h-9 bg-[#0F3557] hover:bg-[#071A2F] disabled:opacity-50 text-white px-4 rounded-xs font-semibold text-xs shadow-2xs transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
               >
                 {isVerifying ? (
                   <>
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-300" />
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#C69214]" />
                     <span>Verifying Employee ID...</span>
                   </>
                 ) : (
@@ -461,16 +481,16 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
               </button>
             </form>
 
-            <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs text-slate-600 space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                <Building className="w-4 h-4 text-[#024794]" />
+            <div className="bg-[#F6F7F9] rounded-xs p-3.5 border border-[#DCE2E8] text-[11px] text-[#475569] space-y-1">
+              <div className="flex items-center gap-1.5 font-semibold text-[#0F172A]">
+                <Building className="w-3.5 h-3.5 text-[#0F3557]" />
                 <span>Assistance for DA-BFAR Personnel</span>
               </div>
-              <p className="text-[11px] text-slate-500 leading-relaxed">
+              <p className="text-[11px] text-[#475569] leading-relaxed">
                 For questions on ID classification or internal applications, contact the{' '}
-                <strong>HRMD Personnel Section</strong> at the BFAR Central Office, PCA Building,
-                Diliman, Quezon City or email{' '}
-                <span className="font-mono text-slate-700 font-semibold">hrmd@bfar.da.gov.ph</span>.
+                <strong className="font-semibold text-[#0F172A]">HRMD Personnel Section</strong> at
+                the BFAR Central Office, PCA Building, Diliman, Quezon City or email{' '}
+                <span className="text-[#0F172A] font-semibold">hrmd@bfar.da.gov.ph</span>.
               </p>
             </div>
           </div>
@@ -498,26 +518,29 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
   );
 
   return (
-    <div className="space-y-6">
-      <div className="bg-slate-900 text-white rounded-xl p-4 shadow-xs border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div
+      className="space-y-5 text-xs leading-normal font-normal tabular-nums text-[#0F172A]"
+      style={PORTAL_SANS_STYLE}
+    >
+      <div className="bg-[#071A2F] text-white rounded-md p-4 shadow-2xs border-b-2 border-[#C69214] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-emerald-500/15 border border-emerald-400/30 text-emerald-400 flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-5 h-5 text-emerald-400" />
+          <div className="w-9 h-9 rounded-xs bg-[#0F3557] border border-[#C69214]/50 text-emerald-400 flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-4 h-4 text-emerald-400" />
           </div>
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="bg-emerald-100 text-emerald-900 font-bold text-[10px] px-2 py-0.5 rounded uppercase">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="bg-emerald-50 text-[#0D4F3C] font-bold text-[10px] px-2 py-0.5 rounded-xs uppercase">
                 Verified DA-BFAR Personnel
               </span>
-              <span className="bg-amber-100 text-amber-950 font-bold text-[10px] px-2 py-0.5 rounded uppercase">
+              <span className="bg-[#FBF7EC] text-[#071A2F] font-bold text-[10px] px-2 py-0.5 rounded-xs uppercase">
                 {displayStatus}
               </span>
-              <span className="text-slate-300 font-mono text-xs font-semibold">
+              <span className="text-slate-200 text-[11px] font-semibold tabular-nums">
                 {displayBadge}
               </span>
             </div>
             <h3 className="text-xs sm:text-sm font-bold text-white mt-0.5">
-              {activeEmployee.fullName} • {activeEmployee.currentPositionTitle} (SG{' '}
+              {activeEmployee.fullName} &bull; {activeEmployee.currentPositionTitle} (SG{' '}
               {activeEmployee.salaryGrade})
             </h3>
           </div>
@@ -526,96 +549,100 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
         <button
           type="button"
           onClick={handleClearVerification}
-          className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors self-start sm:self-auto cursor-pointer shrink-0"
+          className="h-8 bg-[#0F3557] hover:bg-slate-800 text-slate-200 border border-white/15 px-3 rounded-xs text-[11px] font-semibold flex items-center gap-1.5 transition-colors self-start sm:self-auto cursor-pointer shrink-0"
         >
           <LogOut className="w-3.5 h-3.5 text-rose-400" />
           <span>Exit Personnel Session</span>
         </button>
       </div>
 
-      <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
-        <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-          <h3 className="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+      <div className="bg-white rounded-md shadow-2xs border border-[#DCE2E8] overflow-hidden">
+        <div className="px-5 py-3 bg-[#F6F7F9] border-b border-[#DCE2E8] flex items-center justify-between">
+          <h3 className="text-xs sm:text-sm font-bold text-[#0F172A] flex items-center gap-2">
+            <ShieldCheck className="w-4 h-4 text-[#0D4F3C]" />
             <span>Official Personnel Service Profile</span>
           </h3>
-          <span className="bg-blue-100 text-[#024794] text-[10px] font-bold px-2 py-0.5 rounded uppercase">
+          <span className="bg-[#FBF7EC] text-[#0F3557] border border-[#C69214]/50 text-[10px] font-bold px-2 py-0.5 rounded-xs uppercase">
             Zero-Storage Verification
           </span>
         </div>
 
         <div className="p-5 grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
-          <div className="space-y-2.5 border-b md:border-b-0 md:border-r border-slate-200 pb-4 md:pb-0 md:pr-5">
+          <div className="space-y-2.5 border-b md:border-b-0 md:border-r border-[#DCE2E8] pb-4 md:pb-0 md:pr-5">
             <div>
-              <span className="text-slate-400 text-[10px] uppercase font-bold block">
+              <span className="text-[#475569] text-[10px] uppercase font-bold tracking-wider block">
                 Full Name
               </span>
-              <span className="font-bold text-slate-900 text-sm">{activeEmployee.fullName}</span>
+              <span className="font-bold text-[#0F172A] text-xs sm:text-sm">
+                {activeEmployee.fullName}
+              </span>
             </div>
             <div>
-              <span className="text-slate-400 text-[10px] uppercase font-bold block">
+              <span className="text-[#475569] text-[10px] uppercase font-bold tracking-wider block">
                 Employee ID &amp; Status
               </span>
               <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
-                <span className="font-mono font-bold text-[#024794] text-xs bg-blue-50 px-2 py-0.5 rounded border border-blue-200 inline-block">
+                <span className="font-semibold text-[#0F3557] text-[11px] bg-[#FBF7EC] px-2 py-0.5 rounded-xs border border-[#C69214]/50 inline-block tabular-nums">
                   {activeEmployee.employeeId}
                 </span>
-                <span className="font-bold text-emerald-900 text-[11px] bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 inline-block">
+                <span className="font-semibold text-[#0D4F3C] text-[11px] bg-emerald-50 px-2 py-0.5 rounded-xs border border-emerald-200 inline-block">
                   {displayStatus}
                 </span>
               </div>
             </div>
             <div>
-              <span className="text-slate-400 text-[10px] uppercase font-bold block">
+              <span className="text-[#475569] text-[10px] uppercase font-bold tracking-wider block">
                 Division / Operating Unit
               </span>
-              <span className="text-xs font-semibold text-slate-800">
+              <span className="text-xs font-semibold text-[#0F172A]">
                 {activeEmployee.division}
               </span>
             </div>
             {activeEmployee.email && (
               <div>
-                <span className="text-slate-400 text-[10px] uppercase font-bold block">
+                <span className="text-[#475569] text-[10px] uppercase font-bold tracking-wider block">
                   Official Email
                 </span>
-                <span className="text-xs text-slate-700 font-mono">{activeEmployee.email}</span>
+                <span className="text-[11px] text-[#0F172A] font-medium">
+                  {activeEmployee.email}
+                </span>
               </div>
             )}
           </div>
 
-          <div className="space-y-2.5 border-b md:border-b-0 md:border-r border-slate-200 pb-4 md:pb-0 md:pr-5">
+          <div className="space-y-2.5 border-b md:border-b-0 md:border-r border-[#DCE2E8] pb-4 md:pb-0 md:pr-5">
             <div>
-              <span className="text-slate-400 text-[10px] uppercase font-bold block">
+              <span className="text-[#475569] text-[10px] uppercase font-bold tracking-wider block">
                 Current Position
               </span>
-              <span className="font-bold text-slate-900 text-xs block">
+              <span className="font-bold text-[#0F172A] text-xs block">
                 {activeEmployee.currentPositionTitle || 'DA-BFAR Personnel'}
               </span>
               {activeEmployee.currentPlantillaItem && (
-                <span className="font-mono text-[11px] text-slate-500 block mt-0.5">
+                <span className="text-[11px] text-[#475569] block mt-0.5 tabular-nums">
                   {activeEmployee.currentPlantillaItem}
                 </span>
               )}
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 pt-1">
-              <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                <span className="text-[10px] font-bold text-slate-500 uppercase block">
+              <div className="bg-[#F6F7F9] p-2.5 rounded-xs border border-[#DCE2E8]">
+                <span className="text-[10px] font-bold text-[#475569] uppercase tracking-wider block">
                   Salary Grade
                 </span>
-                <span className="text-sm font-black text-[#024794] block mt-0.5">
+                <span className="text-xs sm:text-sm font-bold text-[#0F3557] block mt-0.5 tabular-nums">
                   SG {activeEmployee.salaryGrade}
                 </span>
-                <span className="text-[10px] text-slate-400 block">Grade Only</span>
+                <span className="text-[10px] text-[#475569] block">Grade Only</span>
               </div>
-              <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-200">
-                <span className="text-[10px] font-bold text-slate-500 uppercase block">
+              <div className="bg-[#F6F7F9] p-2.5 rounded-xs border border-[#DCE2E8]">
+                <span className="text-[10px] font-bold text-[#475569] uppercase tracking-wider block">
                   Employment Status
                 </span>
-                <span className="text-sm font-black text-slate-800 block mt-0.5">
+                <span className="text-xs sm:text-sm font-bold text-[#0F172A] block mt-0.5">
                   {displayStatus}
                 </span>
-                <span className="text-[10px] text-slate-400 block">
+                <span className="text-[10px] text-[#475569] block tabular-nums">
                   {activeEmployee.yearsInBfar || 1} Yr(s) Service
                 </span>
               </div>
@@ -623,35 +650,39 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
           </div>
 
           <div className="space-y-2.5">
-            <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3 space-y-1">
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xs p-3 space-y-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-bold text-emerald-800 uppercase flex items-center gap-1">
-                  <Award className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span className="text-[10px] font-bold text-[#0D4F3C] uppercase tracking-wider flex items-center gap-1">
+                  <Award className="w-3.5 h-3.5 text-[#0D4F3C] shrink-0" />
                   <span>Latest IPCR Rating</span>
                 </span>
-                <span className="text-xs font-black text-emerald-800 bg-white px-2 py-0.5 rounded border border-emerald-200">
+                <span className="text-xs font-bold text-[#0D4F3C] bg-white px-2 py-0.5 rounded-xs border border-emerald-200 tabular-nums">
                   {activeEmployee.latestIpcrRating
                     ? activeEmployee.latestIpcrRating.toFixed(2)
                     : 'N/A'}{' '}
                   / 5.00
                 </span>
               </div>
-              <div className="text-[11px] text-emerald-900 font-semibold">
+              <div className="text-[11px] text-[#0D4F3C] font-semibold">
                 {activeEmployee.ipcrPeriod || 'Latest Performance Evaluation'}
               </div>
             </div>
 
-            <div className="text-xs text-slate-600 space-y-1 pt-0.5">
+            <div className="text-xs text-[#475569] space-y-1 pt-0.5">
               {activeEmployee.eligibility && (
                 <div>
-                  <strong className="text-slate-700 text-[11px]">Eligibility: </strong>
-                  <span className="text-slate-800 text-[11px]">{activeEmployee.eligibility}</span>
+                  <strong className="font-semibold text-[#0F172A] text-[11px]">
+                    Eligibility:{' '}
+                  </strong>
+                  <span className="text-[#0F172A] text-[11px]">{activeEmployee.eligibility}</span>
                 </div>
               )}
               {activeEmployee.trainingHours !== undefined && (
                 <div>
-                  <strong className="text-slate-700 text-[11px]">Recorded L&amp;D Hours: </strong>
-                  <span className="text-slate-800 text-[11px]">
+                  <strong className="font-semibold text-[#0F172A] text-[11px]">
+                    Recorded L&amp;D Hours:{' '}
+                  </strong>
+                  <span className="text-[#0F172A] text-[11px] tabular-nums">
                     {activeEmployee.trainingHours} Hours
                   </span>
                 </div>
@@ -661,25 +692,25 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
-        <div className="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-2">
+      <div className="bg-white rounded-md shadow-2xs border border-[#DCE2E8] overflow-hidden">
+        <div className="px-5 py-3 bg-[#F6F7F9] border-b border-[#DCE2E8] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#024794]" />
-            <h3 className="text-xs sm:text-sm font-bold text-slate-900">
+            <Clock className="w-4 h-4 text-[#0F3557]" />
+            <h3 className="text-xs sm:text-sm font-bold text-[#0F172A]">
               My Promotional Submissions ({myApplications.length})
             </h3>
           </div>
-          <span className="text-[11px] text-slate-500 font-medium">Tracked in Cloud Firestore</span>
+          <span className="text-[11px] text-[#475569] font-medium">Tracked in Cloud Firestore</span>
         </div>
 
         <div className="p-5">
           {myApplications.length === 0 ? (
-            <div className="p-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-300 space-y-2">
-              <FileText className="w-7 h-7 text-slate-400 mx-auto" />
-              <div className="text-xs font-bold text-slate-800">
+            <div className="p-7 text-center bg-[#F6F7F9] rounded-xs border border-dashed border-[#DCE2E8] space-y-2">
+              <FileText className="w-6 h-6 text-slate-400 mx-auto" />
+              <div className="text-xs font-bold text-[#0F172A]">
                 You have not submitted any applications yet.
               </div>
-              <p className="text-[11px] text-slate-500 max-w-md mx-auto">
+              <p className="text-[11px] text-[#475569] max-w-md mx-auto leading-relaxed">
                 Select an available promotional vacancy below to prepare and submit your
                 application.
               </p>
@@ -689,41 +720,41 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
               {myApplications.map((app) => (
                 <div
                   key={app.id}
-                  className="p-4 bg-slate-50 hover:bg-blue-50/60 rounded-xl border border-slate-200 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  className="p-4 bg-[#F6F7F9] hover:bg-[#FBF7EC] rounded-xs border border-[#DCE2E8] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                 >
                   <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-[#024794] bg-white px-2 py-0.5 rounded border border-blue-200">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[11px] font-bold text-[#0F3557] bg-white px-2 py-0.5 rounded-xs border border-[#DCE2E8] tabular-nums">
                         {app.trackingCode}
                       </span>
-                      <span className="bg-blue-100 text-[#024794] font-bold text-[10px] px-2 py-0.5 rounded">
+                      <span className="bg-[#FBF7EC] text-[#0F3557] border border-[#C69214]/50 font-bold text-[10px] px-2 py-0.5 rounded-xs uppercase">
                         {app.promotionTrack || 'Promotion'}
                       </span>
                       <span
-                        className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-xs uppercase ${
                           app.status.includes('Recommended')
-                            ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                            ? 'bg-emerald-50 text-[#0D4F3C] border border-emerald-200'
                             : app.status.includes('Qualified')
-                            ? 'bg-sky-100 text-sky-800 border border-sky-200'
-                            : 'bg-amber-100 text-amber-800 border border-amber-200'
+                            ? 'bg-sky-50 text-[#0F3557] border border-sky-200'
+                            : 'bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/50'
                         }`}
                       >
                         {app.status}
                       </span>
                     </div>
-                    <h4 className="font-bold text-xs sm:text-sm text-slate-900">
+                    <h4 className="font-bold text-xs sm:text-sm text-[#0F172A]">
                       {app.positionTitle}
                     </h4>
-                    <p className="text-[11px] text-slate-500">
-                      Item No: <span className="font-mono">{app.plantillaItemNo}</span> • Submitted{' '}
-                      {app.submissionDate}
+                    <p className="text-[11px] text-[#475569] tabular-nums">
+                      Item No: <span className="font-semibold text-[#0F172A]">{app.plantillaItemNo}</span>{' '}
+                      &bull; Submitted {app.submissionDate}
                     </p>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => onTrackApplication(app.trackingCode)}
-                    className="bg-white hover:bg-[#024794] hover:text-white text-[#024794] border border-[#024794] text-xs font-bold px-3.5 py-1.5 rounded-lg transition-colors shadow-xs flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                    className="h-8 bg-white hover:bg-[#0F3557] hover:text-white text-[#0F3557] border border-[#0F3557] text-[11px] font-semibold px-3.5 rounded-xs transition-colors shadow-2xs flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
                   >
                     <span>Track Application</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -735,33 +766,33 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
         </div>
       </div>
 
-      <div className="bg-white rounded-xl shadow-xs border border-slate-200 overflow-hidden">
-        <div className="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="bg-white rounded-md shadow-2xs border border-[#DCE2E8] overflow-hidden">
+        <div className="px-5 py-3.5 bg-[#F6F7F9] border-b border-[#DCE2E8] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h3 className="text-xs sm:text-sm font-bold text-slate-900 flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-[#024794]" />
+            <h3 className="text-xs sm:text-sm font-bold text-[#0F172A] flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-[#0F3557]" />
               <span>
                 Available Promotional Plantilla Items (Salary Grade {activeEmployee.salaryGrade} and
                 Above)
               </span>
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-[11px] text-[#475569] mt-0.5">
               Synchronized from the official DA-BFAR Careers directory.
             </p>
           </div>
-          <span className="bg-blue-100 text-[#024794] text-xs font-bold px-2.5 py-1 rounded-full self-start sm:self-center">
+          <span className="bg-[#FBF7EC] text-[#0F3557] border border-[#C69214]/50 text-[11px] font-bold px-2.5 py-0.5 rounded-xs self-start sm:self-center tabular-nums">
             {promotionalVacancies.length} Positions Available
           </span>
         </div>
 
         <div className="p-5">
           {promotionalVacancies.length === 0 ? (
-            <div className="p-8 text-center bg-slate-50 rounded-xl border border-dashed border-slate-300 space-y-1.5">
-              <Briefcase className="w-7 h-7 text-slate-400 mx-auto" />
-              <div className="text-xs font-bold text-slate-800">
+            <div className="p-7 text-center bg-[#F6F7F9] rounded-xs border border-dashed border-[#DCE2E8] space-y-1.5">
+              <Briefcase className="w-6 h-6 text-slate-400 mx-auto" />
+              <div className="text-xs font-bold text-[#0F172A]">
                 No official job vacancies are currently available.
               </div>
-              <p className="text-[11px] text-slate-500">
+              <p className="text-[11px] text-[#475569] tabular-nums">
                 No open vacancies match your current salary grade (SG {activeEmployee.salaryGrade})
                 at this time.
               </p>
@@ -776,18 +807,18 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
                 return (
                   <div
                     key={job.id}
-                    className="bg-slate-50/60 hover:bg-blue-50/40 rounded-xl p-4 border border-slate-200 hover:border-[#024794]/40 transition-all flex flex-col justify-between space-y-3"
+                    className="bg-[#F6F7F9] hover:bg-[#FBF7EC] rounded-xs p-4 border border-[#DCE2E8] hover:border-[#0F3557]/50 transition-all flex flex-col justify-between space-y-3"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-semibold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">
+                        <span className="text-[11px] font-semibold text-[#0F172A] bg-white px-2 py-0.5 rounded-xs border border-[#DCE2E8] tabular-nums">
                           {plantillaCode}
                         </span>
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-xs uppercase tabular-nums ${
                             sgDiff > 0
-                              ? 'bg-amber-100 text-amber-900 border border-amber-200'
-                              : 'bg-slate-200/80 text-slate-800'
+                              ? 'bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60'
+                              : 'bg-white text-[#475569] border border-[#DCE2E8]'
                           }`}
                         >
                           {sgDiff > 0 ? `Promotion (+SG ${sgDiff})` : 'Lateral Transfer'}
@@ -795,47 +826,47 @@ export const InternalRecruitmentPortal: React.FC<InternalRecruitmentPortalProps>
                       </div>
 
                       <div>
-                        <h4 className="font-bold text-xs sm:text-sm text-[#024794] leading-snug">
+                        <h4 className="font-bold text-xs sm:text-sm text-[#0F3557] leading-snug">
                           {job.positionTitle}
                         </h4>
-                        <div className="text-[11px] text-slate-600 mt-0.5">{job.division}</div>
+                        <div className="text-[11px] text-[#475569] mt-0.5">{job.division}</div>
                       </div>
 
-                      <div className="bg-white p-2.5 rounded-lg border border-slate-200 text-xs space-y-1">
+                      <div className="bg-white p-2.5 rounded-xs border border-[#DCE2E8] text-xs space-y-1">
                         <div className="flex items-center justify-between text-[11px]">
-                          <span className="text-slate-500">Official Salary Grade:</span>
-                          <span className="inline-flex items-center px-2.5 py-0.5 rounded text-[11px] font-black bg-[#024794] text-white tracking-wide">
+                          <span className="text-[#475569]">Official Salary Grade:</span>
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-xs text-[10px] font-bold bg-[#0F3557] text-white tracking-wider tabular-nums">
                             SALARY GRADE {job.salaryGrade}
                           </span>
                         </div>
                         {sgDiff > 0 && (
-                          <div className="flex items-center justify-between text-[10px] text-emerald-700 font-semibold border-t border-slate-100 pt-1">
+                          <div className="flex items-center justify-between text-[10px] text-[#0D4F3C] font-semibold border-t border-[#DCE2E8] pt-1 tabular-nums">
                             <span>Advancement:</span>
                             <span>+ {sgDiff} Salary Grade Progression</span>
                           </div>
                         )}
                       </div>
 
-                      <div className="text-[11px] text-slate-600 space-y-0.5">
+                      <div className="text-[11px] text-[#475569] space-y-0.5 leading-relaxed">
                         <div>
-                          <strong className="text-slate-800">Education QS: </strong>
+                          <strong className="font-semibold text-[#0F172A]">Education QS: </strong>
                           {job.qualificationStandards?.education}
                         </div>
                         <div>
-                          <strong className="text-slate-800">Eligibility QS: </strong>
+                          <strong className="font-semibold text-[#0F172A]">Eligibility QS: </strong>
                           {job.qualificationStandards?.eligibility}
                         </div>
                       </div>
                     </div>
 
-                    <div className="pt-2.5 border-t border-slate-200 flex items-center justify-between gap-2">
-                      <span className="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded font-semibold">
+                    <div className="pt-2.5 border-t border-[#DCE2E8] flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-[#071A2F] bg-[#FBF7EC] border border-[#C69214]/60 px-2 py-0.5 rounded-xs font-semibold tabular-nums">
                         Closes: {deadlineText}
                       </span>
                       <button
                         type="button"
                         onClick={() => onSelectJobForInternalApply(job, activeEmployee)}
-                        className="bg-[#024794] hover:bg-[#033b7a] text-white text-xs font-bold px-3.5 py-1.5 rounded-lg transition-colors shadow-xs flex items-center gap-1.5 cursor-pointer shrink-0"
+                        className="h-8 bg-[#0F3557] hover:bg-[#071A2F] text-white text-[11px] font-semibold px-3.5 rounded-xs transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer shrink-0"
                       >
                         <span>Apply Now</span>
                         <ArrowRight className="w-3.5 h-3.5" />

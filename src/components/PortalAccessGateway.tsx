@@ -60,6 +60,10 @@ const SERIF_HEADING_STYLE: React.CSSProperties = {
   fontFamily: "'Cormorant Garamond', Georgia, serif",
 };
 
+const PORTAL_SANS_STYLE: React.CSSProperties = {
+  fontFamily: "'DM Sans', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+};
+
 function mapAppointmentStatusForAuth(status: EmployeeStatus): LegacyEmployeeStatus {
   switch (status) {
     case 'PERMANENT':
@@ -435,7 +439,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
       type="button"
       disabled={loading}
       onClick={handleAdminGoogleSignIn}
-      className="w-full bg-white hover:bg-slate-50 disabled:opacity-60 text-slate-900 border border-slate-300 py-2.5 px-4 rounded-xs font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-2xs cursor-pointer"
+      className="w-full bg-white hover:bg-[#F6F7F9] disabled:opacity-60 text-[#0F172A] border border-[#DCE2E8] py-2.5 px-4 rounded-xs font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-2xs cursor-pointer"
     >
       <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
         <path
@@ -510,27 +514,30 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
   if (portalUser) {
     const isEmployee = portalUser.role === 'bfar_employee';
     return (
-      <div className="w-full mb-4 bg-white border border-slate-200 rounded-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs font-['DM_Sans','Plus_Jakarta_Sans',sans-serif]">
+      <div
+        className="w-full mb-4 bg-white border border-[#DCE2E8] rounded-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs tabular-nums"
+        style={PORTAL_SANS_STYLE}
+      >
         <div className="flex items-center gap-2 text-xs">
           <span
             className={`px-2.5 py-0.5 rounded-xs font-bold text-[10px] uppercase tracking-wider border ${
               isEmployee
-                ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
-                : 'bg-sky-50 text-[#024794] border-blue-200'
+                ? 'bg-emerald-50 text-[#0D4F3C] border-emerald-200'
+                : 'bg-[#FBF7EC] text-[#0F3557] border-[#C69214]/50'
             }`}
           >
             {isEmployee ? 'BFAR Employee' : 'External Applicant'}
           </span>
-          <span className="font-bold text-slate-900" style={SERIF_HEADING_STYLE}>
+          <span className="font-bold text-[#0F172A]" style={SERIF_HEADING_STYLE}>
             {portalUser.fullName}
           </span>
-          <span className="text-slate-500 hidden sm:inline">({portalUser.email})</span>
+          <span className="text-[#475569] hidden sm:inline">({portalUser.email})</span>
         </div>
 
         <button
           type="button"
           onClick={onPortalSignOut}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-rose-700 px-2.5 py-1 rounded-xs hover:bg-rose-50 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#475569] hover:text-rose-700 px-2.5 py-1 rounded-xs hover:bg-rose-50 transition-colors cursor-pointer"
         >
           <LogOut className="w-3.5 h-3.5" />
           <span>Sign Out</span>
@@ -540,13 +547,16 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
   }
 
   return (
-    <div className="w-full py-5 sm:py-8 font-['DM_Sans','Plus_Jakarta_Sans',sans-serif] text-slate-900">
-      <div className="w-full bg-white border border-slate-200 rounded-md shadow-xs overflow-hidden transition-all">
-        {/* Front-Page Matched Dark Navy + Gold Banner */}
-        <div className="bg-[#024794] px-6 py-4 text-white flex items-center justify-between gap-3 border-b-2 border-[#C69214]">
+    <div
+      className="w-full py-5 sm:py-8 text-[#0F172A] tabular-nums"
+      style={PORTAL_SANS_STYLE}
+    >
+      <div className="w-full bg-white border border-[#DCE2E8] rounded-md shadow-xs overflow-hidden transition-all">
+        {/* AdminPortal-Matched Dark Navy + Gold Banner */}
+        <div className="bg-[#071A2F] px-6 py-4 text-white flex items-center justify-between gap-3 border-b-2 border-[#C69214]">
           <div className="flex items-center gap-3 min-w-0">
             <div className="min-w-0">
-              <div className="inline-block bg-white/10 border border-amber-400/50 text-amber-300 text-[10px] font-bold px-2.5 py-0.5 rounded-xs uppercase tracking-widest mb-1">
+              <div className="inline-block bg-[#0F3557] border border-[#C69214]/50 text-[#FBF7EC] text-[10px] font-bold px-2.5 py-0.5 rounded-xs uppercase tracking-widest mb-1">
                 {selectedOption === 'admin'
                   ? 'DA-BFAR HRMIS • ROLE-BASED HRMPSB ACCESS'
                   : 'DA-BFAR RECRUITMENT PORTAL • ROLE-BASED POV'}
@@ -561,7 +571,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                   ? 'PORTAL SIGN-IN'
                   : 'CREATE PORTAL ACCOUNT'}
               </h1>
-              <p className="text-[11px] text-sky-100/90 mt-0.5 truncate">
+              <p className="text-[11px] text-slate-200 mt-0.5 truncate">
                 {selectedOption === 'admin'
                   ? 'Restricted Staff Verification & Selection Board • BFAR Central Office'
                   : 'Choose your role to enter with scoped permissions and isolated data access.'}
@@ -573,7 +583,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
             <button
               type="button"
               onClick={() => handleSelectOption('bfar_employee')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs border border-amber-400/60 bg-amber-50/15 hover:bg-amber-400 hover:text-slate-950 text-[11px] font-bold text-amber-200 transition-colors shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs border border-[#C69214]/60 bg-[#0F3557] hover:bg-[#C69214] hover:text-[#071A2F] text-[11px] font-bold text-[#FBF7EC] transition-colors shrink-0 cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Front Page</span>
@@ -582,25 +592,25 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
         </div>
 
         <div className="p-5 sm:p-6">
-          {/* Front-Page Matched 3-Card Role Selector */}
+          {/* AdminPortal-Matched 3-Card Role Selector */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5">
             <button
               type="button"
               onClick={() => handleSelectOption('bfar_employee')}
               className={`p-3 rounded-xs border text-left transition-all cursor-pointer ${
                 selectedOption === 'bfar_employee'
-                  ? 'bg-sky-50/70 border-[#024794] ring-1 ring-[#024794]'
-                  : 'bg-white border-slate-200 hover:border-slate-300'
+                  ? 'bg-[#FBF7EC] border-[#0F3557] ring-1 ring-[#0F3557]'
+                  : 'bg-white border-[#DCE2E8] hover:border-[#0F3557]/50'
               }`}
             >
               <div
-                className="flex items-center gap-1.5 text-sm font-bold text-[#024794]"
+                className="flex items-center gap-1.5 text-sm font-bold text-[#0F3557]"
                 style={SERIF_HEADING_STYLE}
               >
-                <UserCheck className="w-3.5 h-3.5 text-[#024794] shrink-0" />
+                <UserCheck className="w-3.5 h-3.5 text-[#0F3557] shrink-0" />
                 <span>1. BFAR Employee</span>
               </div>
-              <p className="text-[10px] text-slate-600 mt-1 leading-snug">
+              <p className="text-[10px] text-[#475569] mt-1 leading-snug">
                 1st Choice: @bfar.da.gov.ph • 2nd Option: Personal Gmail
               </p>
             </button>
@@ -610,18 +620,18 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
               onClick={() => handleSelectOption('external_applicant')}
               className={`p-3 rounded-xs border text-left transition-all cursor-pointer ${
                 selectedOption === 'external_applicant'
-                  ? 'bg-sky-50/70 border-[#024794] ring-1 ring-[#024794]'
-                  : 'bg-white border-slate-200 hover:border-slate-300'
+                  ? 'bg-[#FBF7EC] border-[#0F3557] ring-1 ring-[#0F3557]'
+                  : 'bg-white border-[#DCE2E8] hover:border-[#0F3557]/50'
               }`}
             >
               <div
-                className="flex items-center gap-1.5 text-sm font-bold text-[#024794]"
+                className="flex items-center gap-1.5 text-sm font-bold text-[#0F3557]"
                 style={SERIF_HEADING_STYLE}
               >
-                <Briefcase className="w-3.5 h-3.5 text-[#024794] shrink-0" />
+                <Briefcase className="w-3.5 h-3.5 text-[#0F3557] shrink-0" />
                 <span>2. External Applicant</span>
               </div>
-              <p className="text-[10px] text-slate-600 mt-1 leading-snug">
+              <p className="text-[10px] text-[#475569] mt-1 leading-snug">
                 Personal Gmail • 6-Digit OTP • Public Openings
               </p>
             </button>
@@ -631,18 +641,18 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
               onClick={() => handleSelectOption('admin')}
               className={`p-3 rounded-xs border text-left transition-all cursor-pointer ${
                 selectedOption === 'admin'
-                  ? 'bg-amber-50 border-[#C69214] ring-1 ring-[#C69214]'
-                  : 'bg-amber-50/60 border-amber-300/80 hover:bg-amber-50'
+                  ? 'bg-[#FBF7EC] border-[#C69214] ring-1 ring-[#C69214]'
+                  : 'bg-[#FBF7EC]/70 border-[#C69214]/50 hover:bg-[#FBF7EC]'
               }`}
             >
               <div
-                className="flex items-center gap-1.5 text-sm font-bold text-amber-950"
+                className="flex items-center gap-1.5 text-sm font-bold text-[#071A2F]"
                 style={SERIF_HEADING_STYLE}
               >
                 <Shield className="w-3.5 h-3.5 text-[#C69214] shrink-0" />
                 <span>3. HR Admin (HRMPSB)</span>
               </div>
-              <p className="text-[10px] text-amber-900/90 mt-1 leading-snug">
+              <p className="text-[10px] text-[#475569] mt-1 leading-snug">
                 Restricted Staff Verification &amp; Selection Board
               </p>
             </button>
@@ -650,7 +660,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
 
           {/* Sign In / Sign Up Tabs for Employee & External Applicant */}
           {selectedOption !== 'admin' && (
-            <div className="flex border-b border-slate-200 mb-4">
+            <div className="flex border-b border-[#DCE2E8] mb-4">
               <button
                 type="button"
                 onClick={() => {
@@ -659,8 +669,8 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                 }}
                 className={`flex-1 pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
                   authMode === 'login'
-                    ? 'border-[#024794] text-[#024794]'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                    ? 'border-[#0F3557] text-[#0F3557]'
+                    : 'border-transparent text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
                 Sign In
@@ -673,8 +683,8 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                 }}
                 className={`flex-1 pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
                   authMode === 'register'
-                    ? 'border-[#024794] text-[#024794]'
-                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                    ? 'border-[#0F3557] text-[#0F3557]'
+                    : 'border-transparent text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
                 Sign Up
@@ -695,7 +705,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
             <form onSubmit={handleEmployeeSubmit} className="space-y-3">
               {authMode === 'register' && (
                 <>
-                  <div className="grid grid-cols-2 gap-1.5 bg-sky-50/70 p-1 rounded-xs border border-blue-200">
+                  <div className="grid grid-cols-2 gap-1.5 bg-[#F6F7F9] p-1 rounded-xs border border-[#DCE2E8]">
                     <button
                       type="button"
                       onClick={() => {
@@ -704,8 +714,8 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                       }}
                       className={`py-1.5 px-2 rounded-xs text-[11px] font-bold transition-colors cursor-pointer ${
                         empEmailChoice === 'bfar_email'
-                          ? 'bg-[#024794] text-white'
-                          : 'text-[#024794] hover:bg-blue-100/70'
+                          ? 'bg-[#0F3557] text-white'
+                          : 'text-[#0F3557] hover:bg-white'
                       }`}
                     >
                       1st: @bfar.da.gov.ph
@@ -718,8 +728,8 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                       }}
                       className={`py-1.5 px-2 rounded-xs text-[11px] font-bold transition-colors cursor-pointer ${
                         empEmailChoice === 'personal_gmail'
-                          ? 'bg-[#024794] text-white'
-                          : 'text-[#024794] hover:bg-blue-100/70'
+                          ? 'bg-[#0F3557] text-white'
+                          : 'text-[#0F3557] hover:bg-white'
                       }`}
                     >
                       2nd: Personal Gmail
@@ -727,7 +737,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                       Full Name
                     </label>
                     <div className="relative">
@@ -738,14 +748,14 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                         value={empFullName}
                         onChange={(e) => setEmpFullName(e.target.value)}
                         placeholder="Juan Dela Cruz"
-                        className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                        className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                         Division / Office
                       </label>
                       <div className="relative">
@@ -756,13 +766,13 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                           value={empDivision}
                           onChange={(e) => setEmpDivision(e.target.value)}
                           placeholder="Aquaculture Div."
-                          className="w-full pl-8 pr-2.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                          className="w-full pl-8 pr-2.5 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                         Current Position
                       </label>
                       <input
@@ -771,20 +781,20 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                         value={empPosition}
                         onChange={(e) => setEmpPosition(e.target.value)}
                         placeholder="Aquaculturist I"
-                        className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                        className="w-full px-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                         Appointment / Status
                       </label>
                       <select
                         value={empStatus}
                         onChange={(e) => setEmpStatus(e.target.value as EmployeeStatus)}
-                        className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xs focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794] bg-white cursor-pointer"
+                        className="w-full px-3 py-2 text-xs border border-[#DCE2E8] rounded-xs focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557] bg-white cursor-pointer"
                       >
                         {APPOINTMENT_STATUS_OPTIONS.map((status) => (
                           <option key={status} value={status}>
@@ -795,7 +805,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                         BFAR Employee ID
                       </label>
                       <div className="relative">
@@ -806,7 +816,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                           value={empEmployeeId}
                           onChange={(e) => setEmpEmployeeId(e.target.value.toUpperCase())}
                           placeholder="COS4513"
-                          className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794] uppercase"
+                          className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557] uppercase tabular-nums"
                         />
                       </div>
                     </div>
@@ -816,7 +826,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
 
               {authMode === 'register' && empEmailChoice === 'personal_gmail' ? (
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                     Personal Gmail (@gmail.com)
                   </label>
                   <div className="relative">
@@ -827,13 +837,13 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                       value={empPersonalGmail}
                       onChange={(e) => setEmpPersonalGmail(e.target.value)}
                       placeholder="yourname@gmail.com"
-                      className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                      className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                     />
                   </div>
                 </div>
               ) : (
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                     {authMode === 'login'
                       ? 'Official BFAR Email, Gmail, or Employee ID'
                       : 'Official Email (@bfar.da.gov.ph)'}
@@ -850,14 +860,14 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                           ? 'name@bfar.da.gov.ph or COS4513'
                           : 'name@bfar.da.gov.ph'
                       }
-                      className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                      className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                     />
                   </div>
                 </div>
               )}
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-700 mb-1">Password</label>
+                <label className="block text-[11px] font-bold text-[#0F172A] mb-1">Password</label>
                 <div className="relative">
                   <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
                   <input
@@ -866,14 +876,14 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                     value={empPassword}
                     onChange={(e) => setEmpPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                    className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                   />
                 </div>
               </div>
 
               {authMode === 'register' && (
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                  <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                     Confirm Password
                   </label>
                   <div className="relative">
@@ -884,7 +894,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                       value={empConfirmPassword}
                       onChange={(e) => setEmpConfirmPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                      className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                     />
                   </div>
                 </div>
@@ -893,7 +903,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-[#024794] hover:bg-[#033b7a] disabled:opacity-60 text-white text-xs font-bold py-2.5 rounded-xs shadow-2xs transition-colors cursor-pointer"
+                className="w-full bg-[#0F3557] hover:bg-[#071A2F] disabled:opacity-60 text-white text-xs font-bold py-2.5 rounded-xs shadow-2xs transition-colors cursor-pointer"
               >
                 {loading
                   ? 'Please wait...'
@@ -906,7 +916,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                 type="button"
                 disabled={loading}
                 onClick={handleEmployeeGoogleSignIn}
-                className="w-full bg-white hover:bg-slate-50 disabled:opacity-60 text-slate-700 border border-slate-300 text-xs font-bold py-2 rounded-xs transition-colors cursor-pointer"
+                className="w-full bg-white hover:bg-[#F6F7F9] disabled:opacity-60 text-[#0F172A] border border-[#DCE2E8] text-xs font-bold py-2 rounded-xs transition-colors cursor-pointer"
               >
                 Continue with BFAR Google
               </button>
@@ -919,7 +929,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
               {authMode === 'login' ? (
                 <>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                       Gmail or Username
                     </label>
                     <div className="relative">
@@ -930,13 +940,13 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                         value={extIdentifier}
                         onChange={(e) => setExtIdentifier(e.target.value)}
                         placeholder="you@gmail.com or username"
-                        className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                        className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                       Password
                     </label>
                     <div className="relative">
@@ -947,7 +957,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                         value={extPassword}
                         onChange={(e) => setExtPassword(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                        className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                       />
                     </div>
                   </div>
@@ -955,7 +965,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
               ) : (
                 <>
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                       Username
                     </label>
                     <div className="relative">
@@ -966,13 +976,13 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                         value={extUsername}
                         onChange={(e) => setExtUsername(e.target.value)}
                         placeholder="unique_username"
-                        className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                        className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                    <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                       Gmail Address
                     </label>
                     <div className="relative">
@@ -983,14 +993,14 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                         value={extEmail}
                         onChange={(e) => setExtEmail(e.target.value)}
                         placeholder="you@gmail.com"
-                        className="w-full pl-8 pr-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                        className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                         Password
                       </label>
                       <div className="relative">
@@ -1001,13 +1011,13 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                           value={extPassword}
                           onChange={(e) => setExtPassword(e.target.value)}
                           placeholder="••••••••"
-                          className="w-full pl-8 pr-2.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                          className="w-full pl-8 pr-2.5 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
                         Confirm
                       </label>
                       <div className="relative">
@@ -1018,7 +1028,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                           value={extConfirmPassword}
                           onChange={(e) => setExtConfirmPassword(e.target.value)}
                           placeholder="••••••••"
-                          className="w-full pl-8 pr-2.5 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                          className="w-full pl-8 pr-2.5 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                         />
                       </div>
                     </div>
@@ -1029,7 +1039,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-[#024794] hover:bg-[#033b7a] disabled:opacity-60 text-white text-xs font-bold py-2.5 rounded-xs shadow-2xs transition-colors cursor-pointer"
+                className="w-full bg-[#0F3557] hover:bg-[#071A2F] disabled:opacity-60 text-white text-xs font-bold py-2.5 rounded-xs shadow-2xs transition-colors cursor-pointer"
               >
                 {loading
                   ? 'Processing...'
@@ -1042,21 +1052,21 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
 
           {/* 3. HR Admin / HRMPSB Selection Portal Section */}
           {selectedOption === 'admin' && (
-            <div className="bg-white rounded-xs border border-amber-300/90 p-4 sm:p-5 space-y-4 shadow-2xs">
+            <div className="bg-white rounded-xs border border-[#C69214]/60 p-4 sm:p-5 space-y-4 shadow-2xs">
               {/* Verification Header & Sign-in Switcher */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-200">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[#DCE2E8]">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xs bg-amber-50 border border-amber-300 text-[#024794] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-xs bg-[#FBF7EC] border border-[#C69214]/60 text-[#0F3557] flex items-center justify-center shrink-0">
                     <KeyRound className="w-4 h-4" />
                   </div>
                   <div>
                     <h2
-                      className="text-base sm:text-lg font-bold tracking-wide text-slate-900"
+                      className="text-base sm:text-lg font-bold tracking-wide text-[#0F172A]"
                       style={SERIF_HEADING_STYLE}
                     >
                       Authorized Personnel Verification
                     </h2>
-                    <p className="text-[11px] text-slate-600 leading-snug">
+                    <p className="text-[11px] text-[#475569] leading-snug">
                       Sign in with your verified DA-BFAR credentials or authorized Google account.
                     </p>
                   </div>
@@ -1065,7 +1075,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                 <div
                   role="tablist"
                   aria-label="Staff sign-in method"
-                  className="inline-flex items-center bg-slate-50 p-1 rounded-xs border border-slate-200 shrink-0 self-start sm:self-center"
+                  className="inline-flex items-center bg-[#F6F7F9] p-1 rounded-xs border border-[#DCE2E8] shrink-0 self-start sm:self-center"
                 >
                   <button
                     type="button"
@@ -1077,13 +1087,13 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                     }}
                     className={`px-2.5 py-1.5 rounded-xs text-[11px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
                       adminSignInMethod === 'credentials'
-                        ? 'bg-[#024794] text-white shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-[#0F3557] text-white shadow-2xs'
+                        : 'text-[#475569] hover:text-[#0F172A]'
                     }`}
                   >
                     <KeyRound
                       className={`w-3 h-3 ${
-                        adminSignInMethod === 'credentials' ? 'text-amber-300' : 'text-[#024794]'
+                        adminSignInMethod === 'credentials' ? 'text-[#C69214]' : 'text-[#0F3557]'
                       }`}
                     />
                     <span>Employee ID</span>
@@ -1098,13 +1108,13 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                     }}
                     className={`px-2.5 py-1.5 rounded-xs text-[11px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
                       adminSignInMethod === 'google'
-                        ? 'bg-[#024794] text-white shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-[#0F3557] text-white shadow-2xs'
+                        : 'text-[#475569] hover:text-[#0F172A]'
                     }`}
                   >
                     <LogIn
                       className={`w-3 h-3 ${
-                        adminSignInMethod === 'google' ? 'text-amber-300' : 'text-[#024794]'
+                        adminSignInMethod === 'google' ? 'text-[#C69214]' : 'text-[#0F3557]'
                       }`}
                     />
                     <span>Google Admin</span>
@@ -1114,15 +1124,15 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
 
               {adminSignInMethod === 'google' ? (
                 <div className="space-y-3.5">
-                  <div className="bg-sky-50 border border-blue-200 rounded-xs p-3.5 text-xs text-slate-900 space-y-1">
+                  <div className="bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-3.5 text-xs text-[#0F172A] space-y-1">
                     <span
-                      className="font-bold text-sm text-[#024794] block"
+                      className="font-bold text-sm text-[#0F3557] block"
                       style={SERIF_HEADING_STYLE}
                     >
                       DA-BFAR Google Workspace / HR Admin SSO
                     </span>
-                    <p className="text-[11px] text-slate-600 leading-relaxed">
-                      Use your official <strong className="text-slate-900">@bfar.da.gov.ph</strong>{' '}
+                    <p className="text-[11px] text-[#475569] leading-relaxed">
+                      Use your official <strong className="text-[#0F172A]">@bfar.da.gov.ph</strong>{' '}
                       email or pre-registered HR Admin Google account for single sign-on access.
                     </p>
                   </div>
@@ -1135,7 +1145,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                       <button
                         type="button"
                         onClick={onOpenAdminPortal}
-                        className="w-full bg-emerald-50 hover:bg-emerald-700 text-emerald-800 hover:text-white border border-emerald-200 py-2 px-3 rounded-xs font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full bg-emerald-50 hover:bg-[#0D4F3C] text-[#0D4F3C] hover:text-white border border-emerald-200 py-2 px-3 rounded-xs font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <UserCheck className="w-4 h-4" />
                         <span>Enter as {auth.currentUser.email}</span>
@@ -1145,13 +1155,13 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
               ) : (
                 <form onSubmit={handleAdminCredentialSubmit} className="space-y-3.5 text-xs">
                   <div>
-                    <label className="text-[11px] font-bold text-slate-800 block mb-1">
+                    <label className="text-[11px] font-bold text-[#0F172A] block mb-1">
                       Verified System Role
                     </label>
                     <select
                       value={adminVerifiedRole}
                       onChange={(e) => setAdminVerifiedRole(e.target.value as AdminRole)}
-                      className="w-full bg-slate-50 border border-slate-300 rounded-xs px-3 py-2 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794] cursor-pointer"
+                      className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs px-3 py-2 text-xs font-semibold text-[#0F172A] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557] cursor-pointer"
                     >
                       <option value="HR_Specialist">Human Resource Administrative</option>
                       <option value="HR_Supervisor">Human Resource Supervisor</option>
@@ -1161,7 +1171,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="text-[11px] font-bold text-slate-800 block mb-1">
+                      <label className="text-[11px] font-bold text-[#0F172A] block mb-1">
                         Official Agency Employee ID
                       </label>
                       <input
@@ -1170,12 +1180,12 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                         value={adminEmployeeId}
                         onChange={(e) => setAdminEmployeeId(e.target.value)}
                         placeholder="Enter authorized Employee ID"
-                        className="w-full bg-slate-50 border border-slate-300 rounded-xs px-3 py-2 text-xs font-mono text-slate-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                        className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs px-3 py-2 text-xs font-semibold text-[#0F172A] tabular-nums focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                       />
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-bold text-slate-800 block mb-1">
+                      <label className="text-[11px] font-bold text-[#0F172A] block mb-1">
                         Security Passkey / Password
                       </label>
                       <div className="relative">
@@ -1185,13 +1195,13 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                           value={adminPasskey}
                           onChange={(e) => setAdminPasskey(e.target.value)}
                           placeholder="Enter secure passkey"
-                          className="w-full bg-slate-50 border border-slate-300 rounded-xs px-3 py-2 pr-9 text-xs font-mono text-slate-900 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                          className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs px-3 py-2 pr-9 text-xs font-semibold text-[#0F172A] tabular-nums focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                         />
                         <button
                           type="button"
                           onClick={() => setShowAdminPasskey(!showAdminPasskey)}
                           aria-label={showAdminPasskey ? 'Hide passkey' : 'Show passkey'}
-                          className="absolute right-2.5 top-2 text-slate-500 hover:text-slate-800 cursor-pointer"
+                          className="absolute right-2.5 top-2 text-[#475569] hover:text-[#0F172A] cursor-pointer"
                         >
                           {showAdminPasskey ? (
                             <EyeOff className="w-4 h-4" />
@@ -1206,9 +1216,9 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-[#024794] hover:bg-[#033b7a] disabled:opacity-60 text-white py-2.5 px-4 rounded-xs font-bold text-xs shadow-2xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full bg-[#0F3557] hover:bg-[#071A2F] disabled:opacity-60 text-white py-2.5 px-4 rounded-xs font-bold text-xs shadow-2xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <Lock className="w-3.5 h-3.5 text-amber-300" />
+                    <Lock className="w-3.5 h-3.5 text-[#C69214]" />
                     <span>{loading ? 'Verifying...' : 'Verify Role & Enter Dashboard'}</span>
                   </button>
 
@@ -1217,14 +1227,14 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
               )}
 
               {/* Statutory Notice & Warning */}
-              <div className="bg-amber-50 border border-amber-300/90 p-3.5 rounded-xs text-xs space-y-1 text-slate-700">
-                <div className="flex items-center gap-1.5 text-amber-950 font-bold text-xs">
+              <div className="bg-[#FBF7EC] border border-[#C69214]/60 p-3.5 rounded-xs text-xs space-y-1 text-[#0F172A]">
+                <div className="flex items-center gap-1.5 text-[#071A2F] font-bold text-xs">
                   <Lock className="w-3.5 h-3.5 text-[#C69214] shrink-0" />
                   <span style={SERIF_HEADING_STYLE} className="text-sm">
                     Statutory Notice &amp; Warning (Republic Act No. 10173 &amp; CSC ORAOHRA):
                   </span>
                 </div>
-                <p className="text-[11px] text-amber-900 leading-relaxed">
+                <p className="text-[11px] text-[#475569] leading-relaxed">
                   Applicant Personal Data Sheets (CS Form 212), performance ratings (IPCR), and
                   deliberation records contain protected personal and sensitive government
                   information. Any unauthorized attempt to view, alter, or extract candidate data is
@@ -1239,11 +1249,14 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
 
       {/* 6-Digit OTP Modal */}
       {otpModalData && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 font-['DM_Sans','Plus_Jakarta_Sans',sans-serif]">
-          <div className="bg-white rounded-md max-w-sm w-full border border-slate-200 shadow-xl overflow-hidden">
-            <div className="bg-[#024794] text-white px-4 py-3 flex items-center justify-between border-b-2 border-[#C69214]">
+        <div
+          className="fixed inset-0 z-50 bg-[#071A2F]/60 backdrop-blur-xs flex items-center justify-center p-4 tabular-nums"
+          style={PORTAL_SANS_STYLE}
+        >
+          <div className="bg-white rounded-md max-w-sm w-full border border-[#DCE2E8] shadow-xl overflow-hidden">
+            <div className="bg-[#071A2F] text-white px-4 py-3 flex items-center justify-between border-b-2 border-[#C69214]">
               <div className="flex items-center gap-2">
-                <KeyRound className="w-4 h-4 text-amber-300" />
+                <KeyRound className="w-4 h-4 text-[#C69214]" />
                 <h3 className="font-bold text-sm" style={SERIF_HEADING_STYLE}>
                   6-Digit Account Verification
                 </h3>
@@ -1258,15 +1271,15 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
             </div>
 
             <form onSubmit={handleVerifyOtp} className="p-4 space-y-3">
-              <p className="text-xs text-slate-600 leading-relaxed">
+              <p className="text-xs text-[#475569] leading-relaxed">
                 Verification code for <strong>{otpModalData.email}</strong> (expires in 10 mins).
                 The portal does not access applicant Gmail accounts.
               </p>
 
               {otpModalData.generatedCode && (
-                <div className="p-2.5 rounded-xs bg-amber-50 border border-amber-300 text-amber-950 text-xs flex items-center justify-between">
+                <div className="p-2.5 rounded-xs bg-[#FBF7EC] border border-[#C69214]/60 text-[#071A2F] text-xs flex items-center justify-between">
                   <span>Verification Code:</span>
-                  <strong className="font-mono text-sm tracking-widest">
+                  <strong className="text-sm tracking-widest tabular-nums">
                     {otpModalData.generatedCode}
                   </strong>
                 </div>
@@ -1286,24 +1299,24 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="000000"
-                className="w-full text-center tracking-[0.45em] font-mono text-lg font-black py-2 bg-slate-50 border border-slate-300 rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#024794] focus:border-[#024794]"
+                className="w-full text-center tracking-[0.45em] text-lg font-bold tabular-nums py-2 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
               />
 
               <button
                 type="submit"
                 disabled={otpLoading || otpCode.length !== 6}
-                className="w-full bg-[#024794] hover:bg-[#033b7a] disabled:opacity-60 text-white text-xs font-bold py-2.5 rounded-xs shadow-2xs cursor-pointer"
+                className="w-full bg-[#0F3557] hover:bg-[#071A2F] disabled:opacity-60 text-white text-xs font-bold py-2.5 rounded-xs shadow-2xs cursor-pointer"
               >
                 {otpLoading ? 'Verifying...' : 'Verify & Continue to Vacancies'}
               </button>
 
               <div className="flex items-center justify-between text-[11px] pt-1">
-                <span className="text-slate-500">Need a new code?</span>
+                <span className="text-[#475569]">Need a new code?</span>
                 <button
                   type="button"
                   disabled={resendCooldown > 0 || otpLoading}
                   onClick={handleResendOtp}
-                  className="font-bold text-[#024794] hover:underline disabled:text-slate-400 flex items-center gap-1 cursor-pointer"
+                  className="font-bold text-[#0F3557] hover:underline disabled:text-slate-400 flex items-center gap-1 cursor-pointer"
                 >
                   <RefreshCw className="w-3 h-3" />
                   <span>{resendCooldown > 0 ? `Resend (${resendCooldown}s)` : 'Resend OTP'}</span>

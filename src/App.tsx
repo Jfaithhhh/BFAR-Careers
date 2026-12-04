@@ -31,12 +31,12 @@ import {
 const SEED_ADMIN_EMAILS = ['jaiciervo7@gmail.com'];
 const ROLE_SESSION_STORAGE_KEY = 'bfar_active_portal_role';
 
-const MERRIWEATHER_HEADING_STYLE: React.CSSProperties = {
-  fontFamily: "'Merriweather', Georgia, 'Times New Roman', serif",
+const SERIF_HEADING_STYLE: React.CSSProperties = {
+  fontFamily: "'Cormorant Garamond', Georgia, 'Times New Roman', serif",
 };
 
 const PORTAL_BODY_STYLE: React.CSSProperties = {
-  fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  fontFamily: "'DM Sans', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
 };
 
 function readPersistedPortalRole(): PortalRole | null {
@@ -490,12 +490,12 @@ export default function App() {
   const signedInDisplayName = portalUser?.fullName || activeUserEmail;
   const roleBadgeLabel = isExternalApplicantSession ? 'External Applicant' : 'BFAR Employee';
   const roleBadgeClass = isExternalApplicantSession
-    ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
-    : 'bg-amber-50 text-[#0F3557] border border-amber-200';
+    ? 'bg-[#0F3557] text-[#C69214] border border-[#C69214]/50'
+    : 'bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60';
 
   return (
     <div
-      className="min-h-screen flex flex-col bg-[#F6F7F9] text-[#0F172A]"
+      className="min-h-screen flex flex-col bg-[#F6F7F9] text-[#0F172A] text-xs leading-normal font-normal tabular-nums"
       style={PORTAL_BODY_STYLE}
     >
       <Header
@@ -529,11 +529,11 @@ export default function App() {
         isExternalApplicantSession={isExternalApplicantSession}
       />
 
-      <main className="portal-main-maximized flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
+      <main className="portal-main-maximized flex-1 w-full px-4 sm:px-6 lg:px-8 py-5">
         {isCheckingPortalAuth && !hasAuthenticatedPortalSession && !isAdminView ? (
           <div
-            className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm font-bold text-slate-600 shadow-2xs"
-            style={MERRIWEATHER_HEADING_STYLE}
+            className="bg-white border border-[#DCE2E8] rounded-md p-8 text-center text-sm font-bold text-[#0F3557] shadow-2xs"
+            style={SERIF_HEADING_STYLE}
           >
             Checking portal session...
           </div>
@@ -565,22 +565,27 @@ export default function App() {
             onNavigateToFrontPage={handleReturnToFrontPage}
           />
         ) : (
-          <div className="w-full space-y-5">
-            {/* Clean & Aligned Active Session Bar */}
-            <div className="flex justify-center">
-              <div className="inline-flex flex-wrap items-center justify-center gap-2 bg-white border border-slate-200 rounded-full px-4 py-1.5 shadow-2xs">
-                <span className="text-[11px] font-medium text-slate-500">Signed in as</span>
-                <span className="font-bold text-xs text-slate-900">{signedInDisplayName}</span>
+          <div className="w-full space-y-4">
+            {/* Centered & AdminPortal-Styled Active Session Bar */}
+            <div className="w-full flex justify-center">
+              <div className="inline-flex flex-wrap items-center justify-center gap-2.5 bg-white border border-[#DCE2E8] rounded-md px-4 py-2 shadow-2xs">
                 <span
-                  className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-full leading-none whitespace-nowrap ${roleBadgeClass}`}
+                  className={`px-2.5 py-0.5 rounded-xs font-bold text-[10px] uppercase tracking-wider leading-none whitespace-nowrap ${roleBadgeClass}`}
                 >
                   {roleBadgeLabel}
                 </span>
-                <span className="text-slate-300">|</span>
+                <span className="text-[11px] font-medium text-[#475569]">Signed in as</span>
+                <span className="font-bold text-xs text-[#0F172A]">{signedInDisplayName}</span>
+                {activeUserEmail && signedInDisplayName !== activeUserEmail && (
+                  <span className="text-[11px] text-[#475569] hidden sm:inline">
+                    ({activeUserEmail})
+                  </span>
+                )}
+                <span className="text-[#DCE2E8]">|</span>
                 <button
                   type="button"
                   onClick={() => void handlePortalSignOut()}
-                  className="h-6 px-2.5 rounded-full border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-[11px] font-bold text-red-700 hover:text-red-800 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                  className="h-7 px-3 rounded-md border border-[#C69214]/50 bg-[#071A2F] hover:bg-[#0F3557] text-[11px] font-bold text-white transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   Sign Out
                 </button>
@@ -593,7 +598,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('jobs')}
-                    className="h-9 px-3.5 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm font-bold text-[#0F3557] hover:bg-slate-50 hover:text-[#024794] transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
+                    className="h-8 px-3.5 rounded-xs bg-white border border-[#DCE2E8] text-xs font-bold text-[#0F3557] hover:bg-[#F6F7F9] transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
                   >
                     <span>&larr; Back to Plantilla Vacancies</span>
                   </button>
