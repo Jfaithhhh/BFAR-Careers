@@ -1126,7 +1126,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         </div>
       </div>
 
-      {/* Centered Sub-Navigation & Workspace (Applicants & Dossiers -> Comparative Assessment Matrix) */}
+      {/* Applicants & Dossiers -> Comparative Assessment Matrix (as-is layout) */}
       <div className="w-full max-w-6xl mx-auto">
         <div className="bg-white rounded-t-md border border-b-0 border-slate-200 px-4 pt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
           <button
@@ -1241,12 +1241,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-[#003366] text-white font-semibold">
-                    <th className="py-2.5 px-3">Reference No.</th>
-                    <th className="py-2.5 px-3">Applicant Name</th>
-                    <th className="py-2.5 px-3">Plantilla Position</th>
-                    <th className="py-2.5 px-3">AI QS Fit Score</th>
-                    <th className="py-2.5 px-3">Current Milestone</th>
-                    <th className="py-2.5 px-3">Board Decision</th>
+                    <th className="py-2.5 px-3 text-left">Reference No.</th>
+                    <th className="py-2.5 px-3 text-left">Applicant Name</th>
+                    <th className="py-2.5 px-3 text-left">Plantilla Position</th>
+                    <th className="py-2.5 px-3 text-left">AI QS Fit Score</th>
+                    <th className="py-2.5 px-3 text-left">Current Milestone</th>
+                    <th className="py-2.5 px-3 text-left">Board Decision</th>
                     <th className="py-2.5 px-3 text-center">Action</th>
                   </tr>
                 </thead>
@@ -1755,15 +1755,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <table className="w-full text-left text-xs border-collapse font-mono">
                 <thead>
                   <tr className="bg-[#003366] text-white">
-                    <th className="p-2.5">Rank</th>
-                    <th className="p-2.5 font-sans">Candidate Name</th>
-                    <th className="p-2.5 font-sans">Plantilla Item</th>
+                    <th className="p-2.5 text-left">Rank</th>
+                    <th className="p-2.5 font-sans text-left">Candidate Name</th>
+                    <th className="p-2.5 font-sans text-left">Plantilla Item</th>
                     <th className="p-2.5 text-center">Education (30%)</th>
                     <th className="p-2.5 text-center">Experience (30%)</th>
                     <th className="p-2.5 text-center">Qualifying Training (20%)</th>
                     <th className="p-2.5 text-center">Interview / Potential (20%)</th>
                     <th className="p-2.5 text-center font-bold">Total Rating</th>
-                    <th className="p-2.5 font-sans">Deliberation Decision</th>
+                    <th className="p-2.5 font-sans text-left">Deliberation Decision</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
