@@ -556,9 +556,9 @@ export default function App() {
           />
         ) : isExternalApplicantSession ? (
           <>
-            <div className="mb-4 flex items-center justify-between gap-3 bg-white border border-[#DCE2E8] rounded-lg px-3.5 py-2 shadow-2xs">
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#475569]">
-                <span>Signed in as</span>
+            <div className="mb-4 flex justify-center">
+              <div className="inline-flex flex-wrap items-center justify-center gap-2 bg-white border border-[#DCE2E8] rounded-lg px-3.5 py-1.5 shadow-2xs">
+                <span className="text-[11px] text-[#475569]">Signed in as</span>
                 <span
                   className="font-bold text-xs text-[#0F172A]"
                   style={MERRIWEATHER_HEADING_STYLE}
@@ -568,14 +568,15 @@ export default function App() {
                 <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-sm bg-[#EBF5F1] text-[#0D4F3C] leading-none">
                   External Applicant
                 </span>
+                <span className="text-slate-300">|</span>
+                <button
+                  type="button"
+                  onClick={() => void handlePortalSignOut()}
+                  className="h-6 px-2.5 rounded-md border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-[11px] font-bold text-red-700 hover:text-red-800 transition-colors cursor-pointer shrink-0"
+                >
+                  Sign Out
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => void handlePortalSignOut()}
-                className="h-7 px-2.5 rounded-md border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-[11px] font-bold text-red-700 hover:text-red-800 transition-colors cursor-pointer shrink-0"
-              >
-                Sign Out
-              </button>
             </div>
 
             {activeTab === 'apply' ? (
@@ -615,9 +616,9 @@ export default function App() {
           </>
         ) : (
           <>
-            <div className="mb-4 flex items-center justify-between gap-3 bg-white border border-[#DCE2E8] rounded-lg px-3.5 py-2 shadow-2xs">
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#475569]">
-                <span>Signed in as</span>
+            <div className="mb-4 flex justify-center">
+              <div className="inline-flex flex-wrap items-center justify-center gap-2 bg-white border border-[#DCE2E8] rounded-lg px-3.5 py-1.5 shadow-2xs">
+                <span className="text-[11px] text-[#475569]">Signed in as</span>
                 <span
                   className="font-bold text-xs text-[#0F172A]"
                   style={MERRIWEATHER_HEADING_STYLE}
@@ -627,14 +628,15 @@ export default function App() {
                 <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-sm bg-[#FBF7EC] text-[#0F3557] leading-none">
                   BFAR Employee
                 </span>
+                <span className="text-slate-300">|</span>
+                <button
+                  type="button"
+                  onClick={() => void handlePortalSignOut()}
+                  className="h-6 px-2.5 rounded-md border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-[11px] font-bold text-red-700 hover:text-red-800 transition-colors cursor-pointer shrink-0"
+                >
+                  Sign Out
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => void handlePortalSignOut()}
-                className="h-7 px-2.5 rounded-md border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-[11px] font-bold text-red-700 hover:text-red-800 transition-colors cursor-pointer shrink-0"
-              >
-                Sign Out
-              </button>
             </div>
 
             {activeTab === 'jobs' && (
