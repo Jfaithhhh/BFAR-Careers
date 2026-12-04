@@ -35,6 +35,10 @@ const MERRIWEATHER_HEADING_STYLE: React.CSSProperties = {
   fontFamily: "'Merriweather', Georgia, 'Times New Roman', serif",
 };
 
+const PORTAL_BODY_STYLE: React.CSSProperties = {
+  fontFamily: "'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+};
+
 function readPersistedPortalRole(): PortalRole | null {
   if (typeof window === 'undefined') return null;
   try {
@@ -483,10 +487,16 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const signedInDisplayName = portalUser?.fullName || activeUserEmail;
+  const roleBadgeLabel = isExternalApplicantSession ? 'External Applicant' : 'BFAR Employee';
+  const roleBadgeClass = isExternalApplicantSession
+    ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+    : 'bg-amber-50 text-[#0F3557] border border-amber-200';
+
   return (
     <div
       className="min-h-screen flex flex-col bg-[#F6F7F9] text-[#0F172A]"
-      style={MERRIWEATHER_HEADING_STYLE}
+      style={PORTAL_BODY_STYLE}
     >
       <Header
         activeTab={headerActiveTab}
@@ -519,10 +529,10 @@ export default function App() {
         isExternalApplicantSession={isExternalApplicantSession}
       />
 
-      <main className="portal-main-maximized flex-1 w-full px-3 sm:px-6 lg:px-8 py-5">
+      <main className="portal-main-maximized flex-1 w-full px-4 sm:px-6 lg:px-8 py-6">
         {isCheckingPortalAuth && !hasAuthenticatedPortalSession && !isAdminView ? (
           <div
-            className="bg-white border border-[#DCE2E8] rounded-sm p-8 text-center text-sm font-bold text-[#475569]"
+            className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm font-bold text-slate-600 shadow-2xs"
             style={MERRIWEATHER_HEADING_STYLE}
           >
             Checking portal session...
@@ -554,25 +564,23 @@ export default function App() {
             onProceedToHrPortal={handleDirectAdminLoginSuccess}
             onNavigateToFrontPage={handleReturnToFrontPage}
           />
-        ) : isExternalApplicantSession ? (
-          <>
-            <div className="mb-4 flex justify-center">
-              <div className="inline-flex flex-wrap items-center justify-center gap-2 bg-white border border-[#DCE2E8] rounded-lg px-3.5 py-1.5 shadow-2xs">
-                <span className="text-[11px] text-[#475569]">Signed in as</span>
+        ) : (
+          <div className="w-full space-y-5">
+            {/* Clean & Aligned Active Session Bar */}
+            <div className="flex justify-center">
+              <div className="inline-flex flex-wrap items-center justify-center gap-2 bg-white border border-slate-200 rounded-full px-4 py-1.5 shadow-2xs">
+                <span className="text-[11px] font-medium text-slate-500">Signed in as</span>
+                <span className="font-bold text-xs text-slate-900">{signedInDisplayName}</span>
                 <span
-                  className="font-bold text-xs text-[#0F172A]"
-                  style={MERRIWEATHER_HEADING_STYLE}
+                  className={`px-2 py-0.5 text-[10px] font-bold uppercase rounded-full leading-none whitespace-nowrap ${roleBadgeClass}`}
                 >
-                  {portalUser?.fullName || activeUserEmail}
-                </span>
-                <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-sm bg-[#EBF5F1] text-[#0D4F3C] leading-none">
-                  External Applicant
+                  {roleBadgeLabel}
                 </span>
                 <span className="text-slate-300">|</span>
                 <button
                   type="button"
                   onClick={() => void handlePortalSignOut()}
-                  className="h-6 px-2.5 rounded-md border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-[11px] font-bold text-red-700 hover:text-red-800 transition-colors cursor-pointer shrink-0"
+                  className="h-6 px-2.5 rounded-full border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-[11px] font-bold text-red-700 hover:text-red-800 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   Sign Out
                 </button>
@@ -585,17 +593,19 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setActiveTab('jobs')}
-                    className="h-9 px-3.5 rounded-lg bg-white border border-[#DCE2E8] text-xs sm:text-sm font-bold text-[#0F3557] hover:text-[#C69214] transition-colors cursor-pointer inline-flex items-center"
+                    className="h-9 px-3.5 rounded-lg bg-white border border-slate-200 text-xs sm:text-sm font-bold text-[#0F3557] hover:bg-slate-50 hover:text-[#024794] transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-2xs"
                   >
-                    &larr; Back to Plantilla Vacancies
+                    <span>&larr; Back to Plantilla Vacancies</span>
                   </button>
                 </div>
 
                 <ApplicationForm
                   jobs={visibleJobs}
                   selectedJobId={selectedJobIdForApply}
-                  initialInternalProfile={undefined}
-                  isExternalApplicant={true}
+                  initialInternalProfile={
+                    isExternalApplicantSession ? undefined : selectedInternalProfile
+                  }
+                  isExternalApplicant={isExternalApplicantSession}
                   applicantEmail={activeUserEmail}
                   onApplicationSubmitted={handleApplicationSubmitted}
                   onNavigateToTrack={handleNavigateToTrack}
@@ -606,6 +616,13 @@ export default function App() {
                 initialTrackingCode={activeTrackingCode}
                 recentApplications={visibleApplications}
               />
+            ) : !isExternalApplicantSession && activeTab === 'internal' ? (
+              <InternalRecruitmentPortal
+                jobs={visibleJobs}
+                applications={visibleApplications}
+                onSelectJobForInternalApply={handleSelectJobForInternalApply}
+                onTrackApplication={handleNavigateToTrack}
+              />
             ) : (
               <JobsTable
                 jobs={visibleJobs}
@@ -613,68 +630,7 @@ export default function App() {
                 isLoading={isLoadingJobs}
               />
             )}
-          </>
-        ) : (
-          <>
-            <div className="mb-4 flex justify-center">
-              <div className="inline-flex flex-wrap items-center justify-center gap-2 bg-white border border-[#DCE2E8] rounded-lg px-3.5 py-1.5 shadow-2xs">
-                <span className="text-[11px] text-[#475569]">Signed in as</span>
-                <span
-                  className="font-bold text-xs text-[#0F172A]"
-                  style={MERRIWEATHER_HEADING_STYLE}
-                >
-                  {portalUser?.fullName || activeUserEmail}
-                </span>
-                <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-sm bg-[#FBF7EC] text-[#0F3557] leading-none">
-                  BFAR Employee
-                </span>
-                <span className="text-slate-300">|</span>
-                <button
-                  type="button"
-                  onClick={() => void handlePortalSignOut()}
-                  className="h-6 px-2.5 rounded-md border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-[11px] font-bold text-red-700 hover:text-red-800 transition-colors cursor-pointer shrink-0"
-                >
-                  Sign Out
-                </button>
-              </div>
-            </div>
-
-            {activeTab === 'jobs' && (
-              <JobsTable
-                jobs={visibleJobs}
-                onSelectJobForApply={handleSelectJobForApply}
-                isLoading={isLoadingJobs}
-              />
-            )}
-
-            {activeTab === 'internal' && (
-              <InternalRecruitmentPortal
-                jobs={visibleJobs}
-                applications={visibleApplications}
-                onSelectJobForInternalApply={handleSelectJobForInternalApply}
-                onTrackApplication={handleNavigateToTrack}
-              />
-            )}
-
-            {activeTab === 'apply' && (
-              <ApplicationForm
-                jobs={visibleJobs}
-                selectedJobId={selectedJobIdForApply}
-                initialInternalProfile={selectedInternalProfile}
-                isExternalApplicant={false}
-                applicantEmail={activeUserEmail}
-                onApplicationSubmitted={handleApplicationSubmitted}
-                onNavigateToTrack={handleNavigateToTrack}
-              />
-            )}
-
-            {activeTab === 'track' && (
-              <ApplicationTracker
-                initialTrackingCode={activeTrackingCode}
-                recentApplications={visibleApplications}
-              />
-            )}
-          </>
+          </div>
         )}
       </main>
 
