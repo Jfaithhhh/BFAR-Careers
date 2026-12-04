@@ -1241,13 +1241,27 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
                   <tr className="bg-[#003366] text-white font-semibold">
-                    <th className="py-2.5 px-3 text-left">Reference No.</th>
-                    <th className="py-2.5 px-3 text-left">Applicant Name</th>
-                    <th className="py-2.5 px-3 text-left">Plantilla Position</th>
-                    <th className="py-2.5 px-3 text-left">AI QS Fit Score</th>
-                    <th className="py-2.5 px-3 text-left">Current Milestone</th>
-                    <th className="py-2.5 px-3 text-left">Board Decision</th>
-                    <th className="py-2.5 px-3 text-center">Action</th>
+                    <th className="py-2.5 px-3" style={{ textAlign: 'left' }}>
+                      Reference No.
+                    </th>
+                    <th className="py-2.5 px-3" style={{ textAlign: 'left' }}>
+                      Applicant Name
+                    </th>
+                    <th className="py-2.5 px-3" style={{ textAlign: 'left' }}>
+                      Plantilla Position
+                    </th>
+                    <th className="py-2.5 px-3" style={{ textAlign: 'left' }}>
+                      AI QS Fit Score
+                    </th>
+                    <th className="py-2.5 px-3" style={{ textAlign: 'left' }}>
+                      Current Milestone
+                    </th>
+                    <th className="py-2.5 px-3" style={{ textAlign: 'left' }}>
+                      Board Decision
+                    </th>
+                    <th className="py-2.5 px-3" style={{ textAlign: 'center' }}>
+                      Action
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
@@ -1755,15 +1769,23 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <table className="w-full text-left text-xs border-collapse font-mono">
                 <thead>
                   <tr className="bg-[#003366] text-white">
-                    <th className="p-2.5 text-left">Rank</th>
-                    <th className="p-2.5 font-sans text-left">Candidate Name</th>
-                    <th className="p-2.5 font-sans text-left">Plantilla Item</th>
+                    <th className="p-2.5" style={{ textAlign: 'left' }}>
+                      Rank
+                    </th>
+                    <th className="p-2.5 font-sans" style={{ textAlign: 'left' }}>
+                      Candidate Name
+                    </th>
+                    <th className="p-2.5 font-sans" style={{ textAlign: 'left' }}>
+                      Plantilla Item
+                    </th>
                     <th className="p-2.5 text-center">Education (30%)</th>
                     <th className="p-2.5 text-center">Experience (30%)</th>
                     <th className="p-2.5 text-center">Qualifying Training (20%)</th>
                     <th className="p-2.5 text-center">Interview / Potential (20%)</th>
                     <th className="p-2.5 text-center font-bold">Total Rating</th>
-                    <th className="p-2.5 font-sans text-left">Deliberation Decision</th>
+                    <th className="p-2.5 font-sans" style={{ textAlign: 'left' }}>
+                      Deliberation Decision
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
