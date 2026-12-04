@@ -761,7 +761,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     );
 
     return (
-      <div className="w-full my-5 font-['DM_Sans','Plus_Jakarta_Sans',sans-serif] text-slate-900">
+      <div className="w-full max-w-4xl mx-auto my-5 font-['DM_Sans','Plus_Jakarta_Sans',sans-serif] text-slate-900">
         <div className="w-full bg-white border border-slate-200 rounded-md shadow-xs overflow-hidden">
           <div className="bg-[#003366] px-6 py-4 text-white flex items-center justify-between gap-3 border-b-2 border-[#C69214]">
             <div className="flex items-center gap-3 min-w-0">
@@ -1126,705 +1126,708 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         </div>
       </div>
 
-      <div className="bg-white rounded-t-md border border-b-0 border-slate-200 px-4 pt-3 flex flex-wrap gap-2 text-xs font-bold">
-        <button
-          type="button"
-          onClick={() => setAdminTab('applicants')}
-          className={`py-2 px-4 rounded-t-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
-            adminTab === 'applicants'
-              ? 'bg-[#003366] text-white'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-          }`}
-        >
-          <Users className="w-3.5 h-3.5" />
-          <span>Applicants &amp; Dossiers</span>
-          <span
-            className={`text-[10px] px-1.5 py-0.5 rounded-xs font-bold ${
+      {/* Centered Sub-Navigation & Workspace (Applicants & Dossiers -> Comparative Assessment Matrix) */}
+      <div className="w-full max-w-6xl mx-auto">
+        <div className="bg-white rounded-t-md border border-b-0 border-slate-200 px-4 pt-3 flex flex-wrap items-center justify-center gap-2 text-xs font-bold">
+          <button
+            type="button"
+            onClick={() => setAdminTab('applicants')}
+            className={`py-2 px-4 rounded-t-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
               adminTab === 'applicants'
-                ? 'bg-white/20 text-white'
-                : 'bg-slate-100 text-slate-700'
+                ? 'bg-[#003366] text-white'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
-            {applications.length}
-          </span>
-        </button>
+            <Users className="w-3.5 h-3.5" />
+            <span>Applicants &amp; Dossiers</span>
+            <span
+              className={`text-[10px] px-1.5 py-0.5 rounded-xs font-bold ${
+                adminTab === 'applicants'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-slate-100 text-slate-700'
+              }`}
+            >
+              {applications.length}
+            </span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setAdminTab('plantilla')}
-          className={`py-2 px-4 rounded-t-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
-            adminTab === 'plantilla'
-              ? 'bg-[#003366] text-white'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-          }`}
-        >
-          <Briefcase className="w-3.5 h-3.5" />
-          <span>Plantilla Vacancies</span>
-          <span
-            className={`text-[10px] px-1.5 py-0.5 rounded-xs font-bold ${
+          <button
+            type="button"
+            onClick={() => setAdminTab('plantilla')}
+            className={`py-2 px-4 rounded-t-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
               adminTab === 'plantilla'
-                ? 'bg-amber-400 text-slate-950'
-                : 'bg-amber-50 text-amber-950 border border-amber-200'
+                ? 'bg-[#003366] text-white'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
             }`}
           >
-            {visibleJobs.length}
-          </span>
-        </button>
+            <Briefcase className="w-3.5 h-3.5" />
+            <span>Plantilla Vacancies</span>
+            <span
+              className={`text-[10px] px-1.5 py-0.5 rounded-xs font-bold ${
+                adminTab === 'plantilla'
+                  ? 'bg-amber-400 text-slate-950'
+                  : 'bg-amber-50 text-amber-950 border border-amber-200'
+              }`}
+            >
+              {visibleJobs.length}
+            </span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setAdminTab('matrix')}
-          className={`py-2 px-4 rounded-t-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
-            adminTab === 'matrix'
-              ? 'bg-[#003366] text-white'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-          }`}
-        >
-          <FileSpreadsheet className="w-3.5 h-3.5" />
-          <span>Comparative Assessment Matrix</span>
-        </button>
-      </div>
-
-      {adminTab === 'applicants' && (
-        <div className="bg-white rounded-b-md border border-slate-200 shadow-xs overflow-hidden">
-          <div className="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-            <div className="relative flex-1 max-w-sm">
-              <input
-                type="text"
-                placeholder="Search applicant name, reference code, position..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-white border border-slate-300 rounded-xs pl-8 pr-3 py-1.5 text-xs focus:outline-hidden focus:ring-2 focus:ring-[#003366] focus:border-[#003366]"
-              />
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center space-x-1">
-                <span className="text-slate-600 font-medium">Track:</span>
-                <select
-                  value={applicantTypeFilter}
-                  onChange={(e) => setApplicantTypeFilter(e.target.value as 'All' | 'internal')}
-                  className="bg-white border border-slate-300 rounded-xs px-2.5 py-1.5 text-xs font-semibold text-[#003366] focus:outline-hidden focus:ring-2 focus:ring-[#003366] cursor-pointer"
-                >
-                  <option value="All">All Internal Staff ({totalApps})</option>
-                  <option value="internal">Promotion Track ({internalPromotionCount})</option>
-                </select>
-              </div>
-
-              <div className="flex items-center space-x-1">
-                <span className="text-slate-600 font-medium">Stage:</span>
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="bg-white border border-slate-300 rounded-xs px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[#003366] cursor-pointer"
-                >
-                  <option value="All">All Stages</option>
-                  <option value="Submitted">Submitted</option>
-                  <option value="Document Under Review">Document Under Review</option>
-                  <option value="CSC QS Qualified - Under Review">CSC QS Qualified</option>
-                  <option value="HRMPSB Deliberation & Interview Scheduled">
-                    HRMPSB Interview Scheduled
-                  </option>
-                  <option value="HRMPSB Recommended for Appointment">
-                    Recommended for Appointment
-                  </option>
-                  <option value="Application Result Released">Application Result Released</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
-              <thead>
-                <tr className="bg-[#003366] text-white font-semibold">
-                  <th className="py-2.5 px-3">Reference No.</th>
-                  <th className="py-2.5 px-3">Applicant Name</th>
-                  <th className="py-2.5 px-3">Plantilla Position</th>
-                  <th className="py-2.5 px-3">AI QS Fit Score</th>
-                  <th className="py-2.5 px-3">Current Milestone</th>
-                  <th className="py-2.5 px-3">Board Decision</th>
-                  <th className="py-2.5 px-3 text-center">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {filteredApps.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="py-12 text-center">
-                      <div className="max-w-md mx-auto flex flex-col items-center justify-center text-center space-y-2">
-                        <div className="w-12 h-12 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500">
-                          <FileText className="w-6 h-6" />
-                        </div>
-                        <h4
-                          className="font-bold text-slate-900 text-base"
-                          style={SERIF_HEADING_STYLE}
-                        >
-                          {applications.length === 0
-                            ? 'No recruitment records are currently available.'
-                            : 'No Matching Applications Found'}
-                        </h4>
-                        <p className="text-xs text-slate-500 leading-relaxed">
-                          {applications.length === 0
-                            ? 'As verified DA-BFAR employees submit their promotional applications, their CS Form 212 records, uploaded files, and automated Gemini AI evaluations will appear here in real-time.'
-                            : 'Try adjusting your search query, salary grade filter, or status selection.'}
-                        </p>
-                      </div>
-                    </td>
-                  </tr>
-                ) : (
-                  filteredApps.map((app) => {
-                    const applicantName =
-                      app.personalInfo?.fullName || (app as any).applicantName || 'Applicant';
-                    const applicantEmail =
-                      app.personalInfo?.email || (app as any).email || '';
-                    const positionTitle =
-                      app.positionTitle || (app as any).jobTitle || 'Plantilla Position';
-                    const itemNumber =
-                      app.plantillaItemNo || (app as any).itemNumber || 'N/A';
-
-                    return (
-                      <tr key={app.id} className="hover:bg-blue-50/50 transition-colors">
-                        <td className="py-3 px-3 font-mono font-bold text-[#003366]">
-                          {app.trackingCode || 'N/A'}
-                        </td>
-                        <td className="py-3 px-3">
-                          <div className="font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
-                            <span>{applicantName}</span>
-                            {app.applicantType === 'internal' && (
-                              <span className="bg-amber-50 text-amber-950 text-[9px] font-bold px-1.5 py-0.5 rounded-xs inline-flex items-center gap-1 border border-amber-200">
-                                <UserCheck className="w-2.5 h-2.5 text-emerald-700" />
-                                <span>
-                                  BFAR Staff
-                                  {(app as any).employmentStatus
-                                    ? ` • ${(app as any).employmentStatus}`
-                                    : ''}{' '}
-                                  (SG {app.currentSalaryGrade || 11})
-                                </span>
-                              </span>
-                            )}
-                          </div>
-                          {applicantEmail && (
-                            <div className="text-[10px] text-slate-500">{applicantEmail}</div>
-                          )}
-                        </td>
-                        <td className="py-3 px-3">
-                          <div className="font-semibold text-slate-900">{positionTitle}</div>
-                          <div className="text-[10px] text-slate-500 font-mono">{itemNumber}</div>
-                        </td>
-                        <td className="py-3 px-3">
-                          <span
-                            className={`font-bold font-mono px-2 py-0.5 rounded-xs text-[11px] border ${
-                              (app.aiScreening?.overallScore || 0) >= 90
-                                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                : (app.aiScreening?.overallScore || 0) >= 80
-                                ? 'bg-sky-50 text-[#003366] border-blue-200'
-                                : 'bg-amber-50 text-amber-900 border-amber-200'
-                            }`}
-                          >
-                            {app.aiScreening?.overallScore ?? 85}%
-                          </span>
-                        </td>
-                        <td className="py-3 px-3">
-                          <span className="inline-block px-2 py-0.5 rounded-xs text-[10px] font-bold bg-sky-50 text-[#003366] border border-blue-200">
-                            {app.status || 'Submitted'}
-                          </span>
-                        </td>
-                        <td className="py-3 px-3 text-xs">
-                          {app.finalBoardDecision ? (
-                            <span className="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-xs border border-emerald-200">
-                              {app.finalBoardDecision}
-                            </span>
-                          ) : (
-                            <span className="text-slate-500 italic">Under Deliberation</span>
-                          )}
-                          {app.interviewScore !== undefined && (
-                            <div className="text-[10px] text-slate-500 font-mono mt-0.5">
-                              Interview: {app.interviewScore}/100
-                            </div>
-                          )}
-                        </td>
-                        <td className="py-3 px-3 text-center">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenDossier(app)}
-                            className="bg-[#003366] hover:bg-[#002244] text-white px-3 py-1.5 rounded-xs text-xs font-semibold flex items-center justify-center gap-1 mx-auto shadow-2xs transition-colors cursor-pointer"
-                          >
-                            <Eye className="w-3.5 h-3.5 text-amber-300" />
-                            <span>Review Dossier</span>
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
+          <button
+            type="button"
+            onClick={() => setAdminTab('matrix')}
+            className={`py-2 px-4 rounded-t-xs transition-colors flex items-center gap-1.5 cursor-pointer ${
+              adminTab === 'matrix'
+                ? 'bg-[#003366] text-white'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+            }`}
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5" />
+            <span>Comparative Assessment Matrix</span>
+          </button>
         </div>
-      )}
 
-      {adminTab === 'plantilla' && (
-        <div className="bg-white rounded-b-md border border-slate-200 shadow-xs p-5 space-y-6">
-          <div className="bg-[#003366] text-white rounded-md p-5 border-b-2 border-[#C69214] shadow-xs space-y-4">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-xs uppercase tracking-wider flex items-center gap-1">
-                    <Globe className="w-3 h-3 text-slate-950" />
-                    Official Source of Truth
-                  </span>
-                  <span className="text-sky-100 text-xs font-mono">DA-BFAR PORTAL REPOSITORY</span>
+        {adminTab === 'applicants' && (
+          <div className="bg-white rounded-b-md border border-slate-200 shadow-xs overflow-hidden">
+            <div className="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div className="relative flex-1 max-w-sm">
+                <input
+                  type="text"
+                  placeholder="Search applicant name, reference code, position..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full bg-white border border-slate-300 rounded-xs pl-8 pr-3 py-1.5 text-xs focus:outline-hidden focus:ring-2 focus:ring-[#003366] focus:border-[#003366]"
+                />
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex items-center space-x-1">
+                  <span className="text-slate-600 font-medium">Track:</span>
+                  <select
+                    value={applicantTypeFilter}
+                    onChange={(e) => setApplicantTypeFilter(e.target.value as 'All' | 'internal')}
+                    className="bg-white border border-slate-300 rounded-xs px-2.5 py-1.5 text-xs font-semibold text-[#003366] focus:outline-hidden focus:ring-2 focus:ring-[#003366] cursor-pointer"
+                  >
+                    <option value="All">All Internal Staff ({totalApps})</option>
+                    <option value="internal">Promotion Track ({internalPromotionCount})</option>
+                  </select>
                 </div>
-                <h3
-                  className="text-lg sm:text-xl font-bold text-white"
+
+                <div className="flex items-center space-x-1">
+                  <span className="text-slate-600 font-medium">Stage:</span>
+                  <select
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                    className="bg-white border border-slate-300 rounded-xs px-2.5 py-1.5 text-xs font-semibold text-slate-800 focus:outline-hidden focus:ring-2 focus:ring-[#003366] cursor-pointer"
+                  >
+                    <option value="All">All Stages</option>
+                    <option value="Submitted">Submitted</option>
+                    <option value="Document Under Review">Document Under Review</option>
+                    <option value="CSC QS Qualified - Under Review">CSC QS Qualified</option>
+                    <option value="HRMPSB Deliberation & Interview Scheduled">
+                      HRMPSB Interview Scheduled
+                    </option>
+                    <option value="HRMPSB Recommended for Appointment">
+                      Recommended for Appointment
+                    </option>
+                    <option value="Application Result Released">Application Result Released</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr className="bg-[#003366] text-white font-semibold">
+                    <th className="py-2.5 px-3">Reference No.</th>
+                    <th className="py-2.5 px-3">Applicant Name</th>
+                    <th className="py-2.5 px-3">Plantilla Position</th>
+                    <th className="py-2.5 px-3">AI QS Fit Score</th>
+                    <th className="py-2.5 px-3">Current Milestone</th>
+                    <th className="py-2.5 px-3">Board Decision</th>
+                    <th className="py-2.5 px-3 text-center">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {filteredApps.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="py-12 text-center">
+                        <div className="max-w-md mx-auto flex flex-col items-center justify-center text-center space-y-2">
+                          <div className="w-12 h-12 rounded-md bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500">
+                            <FileText className="w-6 h-6" />
+                          </div>
+                          <h4
+                            className="font-bold text-slate-900 text-base"
+                            style={SERIF_HEADING_STYLE}
+                          >
+                            {applications.length === 0
+                              ? 'No recruitment records are currently available.'
+                              : 'No Matching Applications Found'}
+                          </h4>
+                          <p className="text-xs text-slate-500 leading-relaxed">
+                            {applications.length === 0
+                              ? 'As verified DA-BFAR employees submit their promotional applications, their CS Form 212 records, uploaded files, and automated Gemini AI evaluations will appear here in real-time.'
+                              : 'Try adjusting your search query, salary grade filter, or status selection.'}
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredApps.map((app) => {
+                      const applicantName =
+                        app.personalInfo?.fullName || (app as any).applicantName || 'Applicant';
+                      const applicantEmail =
+                        app.personalInfo?.email || (app as any).email || '';
+                      const positionTitle =
+                        app.positionTitle || (app as any).jobTitle || 'Plantilla Position';
+                      const itemNumber =
+                        app.plantillaItemNo || (app as any).itemNumber || 'N/A';
+
+                      return (
+                        <tr key={app.id} className="hover:bg-blue-50/50 transition-colors">
+                          <td className="py-3 px-3 font-mono font-bold text-[#003366]">
+                            {app.trackingCode || 'N/A'}
+                          </td>
+                          <td className="py-3 px-3">
+                            <div className="font-bold text-slate-900 flex items-center gap-1.5 flex-wrap">
+                              <span>{applicantName}</span>
+                              {app.applicantType === 'internal' && (
+                                <span className="bg-amber-50 text-amber-950 text-[9px] font-bold px-1.5 py-0.5 rounded-xs inline-flex items-center gap-1 border border-amber-200">
+                                  <UserCheck className="w-2.5 h-2.5 text-emerald-700" />
+                                  <span>
+                                    BFAR Staff
+                                    {(app as any).employmentStatus
+                                      ? ` • ${(app as any).employmentStatus}`
+                                      : ''}{' '}
+                                    (SG {app.currentSalaryGrade || 11})
+                                  </span>
+                                </span>
+                              )}
+                            </div>
+                            {applicantEmail && (
+                              <div className="text-[10px] text-slate-500">{applicantEmail}</div>
+                            )}
+                          </td>
+                          <td className="py-3 px-3">
+                            <div className="font-semibold text-slate-900">{positionTitle}</div>
+                            <div className="text-[10px] text-slate-500 font-mono">{itemNumber}</div>
+                          </td>
+                          <td className="py-3 px-3">
+                            <span
+                              className={`font-bold font-mono px-2 py-0.5 rounded-xs text-[11px] border ${
+                                (app.aiScreening?.overallScore || 0) >= 90
+                                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                  : (app.aiScreening?.overallScore || 0) >= 80
+                                  ? 'bg-sky-50 text-[#003366] border-blue-200'
+                                  : 'bg-amber-50 text-amber-900 border-amber-200'
+                              }`}
+                            >
+                              {app.aiScreening?.overallScore ?? 85}%
+                            </span>
+                          </td>
+                          <td className="py-3 px-3">
+                            <span className="inline-block px-2 py-0.5 rounded-xs text-[10px] font-bold bg-sky-50 text-[#003366] border border-blue-200">
+                              {app.status || 'Submitted'}
+                            </span>
+                          </td>
+                          <td className="py-3 px-3 text-xs">
+                            {app.finalBoardDecision ? (
+                              <span className="font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-xs border border-emerald-200">
+                                {app.finalBoardDecision}
+                              </span>
+                            ) : (
+                              <span className="text-slate-500 italic">Under Deliberation</span>
+                            )}
+                            {app.interviewScore !== undefined && (
+                              <div className="text-[10px] text-slate-500 font-mono mt-0.5">
+                                Interview: {app.interviewScore}/100
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-3 px-3 text-center">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenDossier(app)}
+                              className="bg-[#003366] hover:bg-[#002244] text-white px-3 py-1.5 rounded-xs text-xs font-semibold flex items-center justify-center gap-1 mx-auto shadow-2xs transition-colors cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5 text-amber-300" />
+                              <span>Review Dossier</span>
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+
+        {adminTab === 'plantilla' && (
+          <div className="bg-white rounded-b-md border border-slate-200 shadow-xs p-5 space-y-6">
+            <div className="bg-[#003366] text-white rounded-md p-5 border-b-2 border-[#C69214] shadow-xs space-y-4">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="bg-amber-400 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-xs uppercase tracking-wider flex items-center gap-1">
+                      <Globe className="w-3 h-3 text-slate-950" />
+                      Official Source of Truth
+                    </span>
+                    <span className="text-sky-100 text-xs font-mono">DA-BFAR PORTAL REPOSITORY</span>
+                  </div>
+                  <h3
+                    className="text-lg sm:text-xl font-bold text-white"
+                    style={SERIF_HEADING_STYLE}
+                  >
+                    Official Plantilla Vacancy Synchronization Engine
+                  </h3>
+                  <p className="text-xs text-sky-100 max-w-2xl leading-relaxed">
+                    All job opportunities are synchronized directly from the authoritative DA-BFAR
+                    Careers Portal. Monetary salary amounts are strictly suppressed in compliance with
+                    CSC rules; only official Salary Grades (SG) are published.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
+                  <a
+                    href="https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="bg-white/10 hover:bg-white/20 text-white border border-white/25 px-3 py-2 rounded-xs text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                  >
+                    <span>Open bfar.da.gov.ph</span>
+                    <ExternalLink className="w-3.5 h-3.5 text-amber-300" />
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={handleRunSync}
+                    disabled={isSyncing}
+                    className="bg-white/10 hover:bg-white/20 disabled:opacity-50 text-white border border-white/25 px-3.5 py-2 rounded-xs text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <RefreshCw
+                      className={`w-3.5 h-3.5 ${
+                        isSyncing ? 'animate-spin text-amber-300' : 'text-amber-300'
+                      }`}
+                    />
+                    <span>{isSyncing ? 'Checking BFAR Portal...' : 'Sync Vacancies'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleOpenCreateJob}
+                    className="bg-amber-400 hover:bg-amber-300 text-slate-950 px-3.5 py-2 rounded-xs text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5 text-slate-950" />
+                    <span>Import Official Notice</span>
+                  </button>
+                </div>
+              </div>
+
+              {syncFeedback && (
+                <div
+                  className={`p-3 rounded-xs text-xs flex items-center justify-between border ${
+                    syncFeedback.type === 'success'
+                      ? 'bg-emerald-950/50 border-emerald-300/30 text-white'
+                      : 'bg-rose-950/60 border-rose-400/40 text-rose-100'
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    {syncFeedback.type === 'success' ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
+                    ) : (
+                      <AlertCircle className="w-4 h-4 text-rose-300 shrink-0" />
+                    )}
+                    <span>{syncFeedback.message}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSyncFeedback(null)}
+                    className="text-sky-100 hover:text-white text-xs p-1 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+
+              <div className="bg-white/10 border border-white/15 rounded-xs p-3 text-xs flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-4 text-sky-100">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-amber-300" />
+                    <span className="text-sky-200">Sync Status:</span>
+                    <span className="font-semibold text-white capitalize">
+                      {syncStatus?.status || 'Active & Synchronized'}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-amber-300" />
+                    <span className="text-sky-200">Last Synced:</span>
+                    <span className="font-mono text-white text-[11px]">
+                      {syncStatus?.lastSuccessfulSync
+                        ? new Date(syncStatus.lastSuccessfulSync).toLocaleString('en-PH', {
+                            dateStyle: 'medium',
+                            timeStyle: 'short',
+                          })
+                        : 'Recently updated'}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    <Briefcase className="w-3.5 h-3.5 text-amber-300" />
+                    <span className="text-sky-200">Registry Count:</span>
+                    <span className="font-bold text-white">{visibleJobs.length} items</span>
+                    <span className="text-emerald-300">
+                      ({visibleJobs.filter((j) => j.status === 'Open').length} Open)
+                    </span>
+                    <span className="text-sky-100">
+                      ({visibleJobs.filter((j) => j.status !== 'Open').length} Closed)
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowAuditLogs(!showAuditLogs)}
+                  className="text-amber-300 hover:text-white text-xs font-semibold flex items-center gap-1 underline underline-offset-2 cursor-pointer"
+                >
+                  <History className="w-3.5 h-3.5" />
+                  <span>{showAuditLogs ? 'Hide Audit Log' : 'View Sync Audit Log'}</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${showAuditLogs ? 'rotate-180' : ''}`}
+                  />
+                </button>
+              </div>
+
+              {showAuditLogs && (
+                <div className="bg-slate-950/35 border border-white/15 rounded-xs p-3 space-y-2 max-h-56 overflow-y-auto">
+                  <div className="flex items-center justify-between pb-1 border-b border-white/15 text-[11px] font-bold text-amber-300 uppercase tracking-wider">
+                    <span>Timestamp &amp; Event</span>
+                    <span>Outcome Details</span>
+                  </div>
+                  {syncStatus?.auditLogs && syncStatus.auditLogs.length > 0 ? (
+                    syncStatus.auditLogs.map((log, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-start justify-between gap-3 text-[11px] py-1 border-b border-white/10"
+                      >
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-1.5 font-mono text-sky-100">
+                            <span>{new Date(log.timestamp).toLocaleTimeString('en-PH')}</span>
+                            <span className="bg-white/15 text-amber-300 px-1.5 py-0.5 rounded-xs text-[9px] font-bold">
+                              {log.action}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="text-right text-white max-w-md">{log.details}</div>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-xs text-sky-100/80 py-2 text-center">
+                      No synchronization events recorded yet.
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
+              <div>
+                <h4
+                  className="text-lg font-bold text-slate-900"
                   style={SERIF_HEADING_STYLE}
                 >
-                  Official Plantilla Vacancy Synchronization Engine
-                </h3>
-                <p className="text-xs text-sky-100 max-w-2xl leading-relaxed">
-                  All job opportunities are synchronized directly from the authoritative DA-BFAR
-                  Careers Portal. Monetary salary amounts are strictly suppressed in compliance with CSC
-                  rules; only official Salary Grades (SG) are published.
+                  Official Plantilla Items Ledger ({visibleJobs.length})
+                </h4>
+                <p className="text-xs text-slate-600">
+                  Central Office positions synchronized from official DA-BFAR announcements. Click{' '}
+                  <strong>Edit</strong> to modify details or extend the deadline.
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
-                <a
-                  href="https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="bg-white/10 hover:bg-white/20 text-white border border-white/25 px-3 py-2 rounded-xs text-xs font-semibold flex items-center gap-1.5 transition-colors"
-                >
-                  <span>Open bfar.da.gov.ph</span>
-                  <ExternalLink className="w-3.5 h-3.5 text-amber-300" />
-                </a>
-
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <span className="text-slate-600 font-medium">Filter:</span>
                 <button
                   type="button"
-                  onClick={handleRunSync}
-                  disabled={isSyncing}
-                  className="bg-white/10 hover:bg-white/20 disabled:opacity-50 text-white border border-white/25 px-3.5 py-2 rounded-xs text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  onClick={() => setVacancyFilter('All')}
+                  className={`px-2.5 py-1 rounded-xs font-semibold transition-colors cursor-pointer ${
+                    vacancyFilter === 'All'
+                      ? 'bg-[#003366] text-white'
+                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  }`}
                 >
-                  <RefreshCw
-                    className={`w-3.5 h-3.5 ${
-                      isSyncing ? 'animate-spin text-amber-300' : 'text-amber-300'
-                    }`}
-                  />
-                  <span>{isSyncing ? 'Checking BFAR Portal...' : 'Sync Vacancies'}</span>
+                  All ({visibleJobs.length})
                 </button>
-
                 <button
                   type="button"
-                  onClick={handleOpenCreateJob}
-                  className="bg-amber-400 hover:bg-amber-300 text-slate-950 px-3.5 py-2 rounded-xs text-xs font-extrabold flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer"
+                  onClick={() => setVacancyFilter('Open')}
+                  className={`px-2.5 py-1 rounded-xs font-semibold transition-colors cursor-pointer ${
+                    vacancyFilter === 'Open'
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
+                  }`}
                 >
-                  <Plus className="w-3.5 h-3.5 text-slate-950" />
-                  <span>Import Official Notice</span>
+                  Active / Open ({visibleJobs.filter((j) => j.status === 'Open').length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVacancyFilter('Expired')}
+                  className={`px-2.5 py-1 rounded-xs font-semibold transition-colors cursor-pointer ${
+                    vacancyFilter === 'Expired'
+                      ? 'bg-slate-800 text-white'
+                      : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                  }`}
+                >
+                  Closed / Expired ({visibleJobs.filter((j) => j.status !== 'Open').length})
                 </button>
               </div>
             </div>
 
-            {syncFeedback && (
-              <div
-                className={`p-3 rounded-xs text-xs flex items-center justify-between border ${
-                  syncFeedback.type === 'success'
-                    ? 'bg-emerald-950/50 border-emerald-300/30 text-white'
-                    : 'bg-rose-950/60 border-rose-400/40 text-rose-100'
-                }`}
-              >
-                <div className="flex items-center gap-2">
-                  {syncFeedback.type === 'success' ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-300 shrink-0" />
-                  ) : (
-                    <AlertCircle className="w-4 h-4 text-rose-300 shrink-0" />
-                  )}
-                  <span>{syncFeedback.message}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSyncFeedback(null)}
-                  className="text-sky-100 hover:text-white text-xs p-1 cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {visibleJobs
+                .filter((j) => {
+                  if (vacancyFilter === 'Open') return j.status === 'Open';
+                  if (vacancyFilter === 'Expired') return j.status !== 'Open';
+                  return true;
+                })
+                .map((job) => {
+                  const isOpen = job.status === 'Open';
+                  const deadline = job.applicationDeadline || job.closingDate || 'Open until filled';
+                  const posted = job.datePosted || job.postingDate || 'N/A';
+                  const itemNo = job.plantillaItemNumber || job.itemNo || 'N/A';
+                  const isBusy = updatingJobId === job.id;
 
-            <div className="bg-white/10 border border-white/15 rounded-xs p-3 text-xs flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-4 text-sky-100">
-                <div className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-amber-300" />
-                  <span className="text-sky-200">Sync Status:</span>
-                  <span className="font-semibold text-white capitalize">
-                    {syncStatus?.status || 'Active & Synchronized'}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <Clock className="w-3.5 h-3.5 text-amber-300" />
-                  <span className="text-sky-200">Last Synced:</span>
-                  <span className="font-mono text-white text-[11px]">
-                    {syncStatus?.lastSuccessfulSync
-                      ? new Date(syncStatus.lastSuccessfulSync).toLocaleString('en-PH', {
-                          dateStyle: 'medium',
-                          timeStyle: 'short',
-                        })
-                      : 'Recently updated'}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-1.5">
-                  <Briefcase className="w-3.5 h-3.5 text-amber-300" />
-                  <span className="text-sky-200">Registry Count:</span>
-                  <span className="font-bold text-white">{visibleJobs.length} items</span>
-                  <span className="text-emerald-300">
-                    ({visibleJobs.filter((j) => j.status === 'Open').length} Open)
-                  </span>
-                  <span className="text-sky-100">
-                    ({visibleJobs.filter((j) => j.status !== 'Open').length} Closed)
-                  </span>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setShowAuditLogs(!showAuditLogs)}
-                className="text-amber-300 hover:text-white text-xs font-semibold flex items-center gap-1 underline underline-offset-2 cursor-pointer"
-              >
-                <History className="w-3.5 h-3.5" />
-                <span>{showAuditLogs ? 'Hide Audit Log' : 'View Sync Audit Log'}</span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform ${showAuditLogs ? 'rotate-180' : ''}`}
-                />
-              </button>
-            </div>
-
-            {showAuditLogs && (
-              <div className="bg-slate-950/35 border border-white/15 rounded-xs p-3 space-y-2 max-h-56 overflow-y-auto">
-                <div className="flex items-center justify-between pb-1 border-b border-white/15 text-[11px] font-bold text-amber-300 uppercase tracking-wider">
-                  <span>Timestamp &amp; Event</span>
-                  <span>Outcome Details</span>
-                </div>
-                {syncStatus?.auditLogs && syncStatus.auditLogs.length > 0 ? (
-                  syncStatus.auditLogs.map((log, idx) => (
+                  return (
                     <div
-                      key={idx}
-                      className="flex items-start justify-between gap-3 text-[11px] py-1 border-b border-white/10"
+                      key={job.id}
+                      className={`rounded-md border p-4 space-y-3 flex flex-col justify-between transition-colors shadow-2xs ${
+                        isOpen
+                          ? 'bg-white border-slate-200 hover:border-[#003366]'
+                          : 'bg-slate-50 border-slate-200 opacity-90'
+                      }`}
                     >
-                      <div className="space-y-0.5">
-                        <div className="flex items-center gap-1.5 font-mono text-sky-100">
-                          <span>{new Date(log.timestamp).toLocaleTimeString('en-PH')}</span>
-                          <span className="bg-white/15 text-amber-300 px-1.5 py-0.5 rounded-xs text-[9px] font-bold">
-                            {log.action}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-1 flex-wrap">
+                          <span className="font-mono text-[10px] font-bold text-[#003366] bg-sky-50 px-2 py-0.5 rounded-xs border border-blue-200">
+                            {itemNo}
                           </span>
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-mono text-[10px] font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-xs border border-slate-200">
+                              SG {job.salaryGrade}
+                            </span>
+                            <span
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-xs border ${
+                                isOpen
+                                  ? 'text-emerald-800 bg-emerald-50 border-emerald-200'
+                                  : 'text-slate-600 bg-slate-100 border-slate-200'
+                              }`}
+                            >
+                              {isOpen ? 'Active / Open' : 'Closed / Expired'}
+                            </span>
+                          </div>
                         </div>
-                      </div>
-                      <div className="text-right text-white max-w-md">{log.details}</div>
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-xs text-sky-100/80 py-2 text-center">
-                    No synchronization events recorded yet.
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200">
-            <div>
-              <h4
-                className="text-lg font-bold text-slate-900"
-                style={SERIF_HEADING_STYLE}
-              >
-                Official Plantilla Items Ledger ({visibleJobs.length})
-              </h4>
-              <p className="text-xs text-slate-600">
-                Central Office positions synchronized from official DA-BFAR announcements. Click{' '}
-                <strong>Edit</strong> to modify details or extend the deadline.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="text-slate-600 font-medium">Filter:</span>
-              <button
-                type="button"
-                onClick={() => setVacancyFilter('All')}
-                className={`px-2.5 py-1 rounded-xs font-semibold transition-colors cursor-pointer ${
-                  vacancyFilter === 'All'
-                    ? 'bg-[#003366] text-white'
-                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                }`}
-              >
-                All ({visibleJobs.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setVacancyFilter('Open')}
-                className={`px-2.5 py-1 rounded-xs font-semibold transition-colors cursor-pointer ${
-                  vacancyFilter === 'Open'
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100'
-                }`}
-              >
-                Active / Open ({visibleJobs.filter((j) => j.status === 'Open').length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setVacancyFilter('Expired')}
-                className={`px-2.5 py-1 rounded-xs font-semibold transition-colors cursor-pointer ${
-                  vacancyFilter === 'Expired'
-                    ? 'bg-slate-800 text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
-              >
-                Closed / Expired ({visibleJobs.filter((j) => j.status !== 'Open').length})
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {visibleJobs
-              .filter((j) => {
-                if (vacancyFilter === 'Open') return j.status === 'Open';
-                if (vacancyFilter === 'Expired') return j.status !== 'Open';
-                return true;
-              })
-              .map((job) => {
-                const isOpen = job.status === 'Open';
-                const deadline = job.applicationDeadline || job.closingDate || 'Open until filled';
-                const posted = job.datePosted || job.postingDate || 'N/A';
-                const itemNo = job.plantillaItemNumber || job.itemNo || 'N/A';
-                const isBusy = updatingJobId === job.id;
-
-                return (
-                  <div
-                    key={job.id}
-                    className={`rounded-md border p-4 space-y-3 flex flex-col justify-between transition-colors shadow-2xs ${
-                      isOpen
-                        ? 'bg-white border-slate-200 hover:border-[#003366]'
-                        : 'bg-slate-50 border-slate-200 opacity-90'
-                    }`}
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-1 flex-wrap">
-                        <span className="font-mono text-[10px] font-bold text-[#003366] bg-sky-50 px-2 py-0.5 rounded-xs border border-blue-200">
-                          {itemNo}
-                        </span>
-                        <div className="flex items-center gap-1.5">
-                          <span className="font-mono text-[10px] font-bold text-slate-800 bg-slate-100 px-2 py-0.5 rounded-xs border border-slate-200">
-                            SG {job.salaryGrade}
-                          </span>
-                          <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-xs border ${
-                              isOpen
-                                ? 'text-emerald-800 bg-emerald-50 border-emerald-200'
-                                : 'text-slate-600 bg-slate-100 border-slate-200'
-                            }`}
+                        <div>
+                          <h5
+                            className="font-bold text-[#003366] text-base sm:text-lg leading-snug"
+                            style={SERIF_HEADING_STYLE}
                           >
-                            {isOpen ? 'Active / Open' : 'Closed / Expired'}
-                          </span>
+                            {job.positionTitle}
+                          </h5>
+                          <p className="text-xs text-slate-600 font-medium mt-0.5">{job.division}</p>
+                          <p className="text-[11px] text-slate-500">
+                            {job.office || 'BFAR Central Office'}
+                          </p>
+                        </div>
+
+                        <div className="bg-slate-50 rounded-xs p-2.5 text-[11px] space-y-1 border border-slate-200">
+                          <div className="flex items-center justify-between text-slate-600">
+                            <span>Date Posted:</span>
+                            <span className="font-medium text-slate-900">{posted}</span>
+                          </div>
+                          <div className="flex items-center justify-between text-slate-600">
+                            <span>Deadline:</span>
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditJob(job)}
+                              title="Click to edit or extend deadline"
+                              className={`font-semibold underline decoration-dotted underline-offset-2 cursor-pointer ${
+                                isOpen
+                                  ? 'text-[#003366] hover:text-[#002244]'
+                                  : 'text-slate-600 hover:text-slate-900'
+                              }`}
+                            >
+                              {deadline}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="text-[11px] text-slate-600 space-y-0.5 pt-1">
+                          <div>
+                            <strong className="text-slate-900">Education:</strong>{' '}
+                            <span className="line-clamp-1">
+                              {job.qualificationStandards?.education || 'N/A'}
+                            </span>
+                          </div>
+                          <div>
+                            <strong className="text-slate-900">Eligibility:</strong>{' '}
+                            <span className="line-clamp-1">
+                              {job.qualificationStandards?.eligibility || 'N/A'}
+                            </span>
+                          </div>
                         </div>
                       </div>
 
-                      <div>
-                        <h5
-                          className="font-bold text-[#003366] text-base sm:text-lg leading-snug"
-                          style={SERIF_HEADING_STYLE}
+                      <div className="pt-2.5 border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap">
+                        <a
+                          href={
+                            job.officialSourceUrl ||
+                            'https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/'
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-[#003366] hover:underline text-[11px] font-semibold flex items-center gap-1 transition-colors"
                         >
-                          {job.positionTitle}
-                        </h5>
-                        <p className="text-xs text-slate-600 font-medium mt-0.5">{job.division}</p>
-                        <p className="text-[11px] text-slate-500">
-                          {job.office || 'BFAR Central Office'}
-                        </p>
-                      </div>
+                          <span>Official Notice</span>
+                          <ExternalLink className="w-3 h-3 text-[#003366]" />
+                        </a>
 
-                      <div className="bg-slate-50 rounded-xs p-2.5 text-[11px] space-y-1 border border-slate-200">
-                        <div className="flex items-center justify-between text-slate-600">
-                          <span>Date Posted:</span>
-                          <span className="font-medium text-slate-900">{posted}</span>
-                        </div>
-                        <div className="flex items-center justify-between text-slate-600">
-                          <span>Deadline:</span>
+                        <div className="flex items-center gap-1.5 flex-wrap">
                           <button
                             type="button"
                             onClick={() => handleOpenEditJob(job)}
-                            title="Click to edit or extend deadline"
-                            className={`font-semibold underline decoration-dotted underline-offset-2 cursor-pointer ${
+                            disabled={isBusy}
+                            className="px-2.5 py-1 rounded-xs text-[11px] font-bold bg-sky-50 hover:bg-[#003366] text-[#003366] hover:text-white border border-blue-200 transition-colors cursor-pointer flex items-center gap-1 disabled:opacity-50"
+                          >
+                            <Edit className="w-3 h-3" />
+                            <span>Edit</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleToggleVacancyStatus(job)}
+                            disabled={isBusy}
+                            className={`px-2.5 py-1 rounded-xs text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50 ${
                               isOpen
-                                ? 'text-[#003366] hover:text-[#002244]'
-                                : 'text-slate-600 hover:text-slate-900'
+                                ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200'
+                                : 'bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200'
                             }`}
                           >
-                            {deadline}
+                            {isBusy ? 'Saving...' : isOpen ? 'Mark Expired' : 'Reactivate'}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteVacancy(job.id, job.positionTitle)}
+                            disabled={isBusy}
+                            className="px-2.5 py-1 rounded-xs text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            Delete
                           </button>
                         </div>
                       </div>
-
-                      <div className="text-[11px] text-slate-600 space-y-0.5 pt-1">
-                        <div>
-                          <strong className="text-slate-900">Education:</strong>{' '}
-                          <span className="line-clamp-1">
-                            {job.qualificationStandards?.education || 'N/A'}
-                          </span>
-                        </div>
-                        <div>
-                          <strong className="text-slate-900">Eligibility:</strong>{' '}
-                          <span className="line-clamp-1">
-                            {job.qualificationStandards?.eligibility || 'N/A'}
-                          </span>
-                        </div>
-                      </div>
                     </div>
-
-                    <div className="pt-2.5 border-t border-slate-200 flex items-center justify-between gap-2 flex-wrap">
-                      <a
-                        href={
-                          job.officialSourceUrl ||
-                          'https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/'
-                        }
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-[#003366] hover:underline text-[11px] font-semibold flex items-center gap-1 transition-colors"
-                      >
-                        <span>Official Notice</span>
-                        <ExternalLink className="w-3 h-3 text-[#003366]" />
-                      </a>
-
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEditJob(job)}
-                          disabled={isBusy}
-                          className="px-2.5 py-1 rounded-xs text-[11px] font-bold bg-sky-50 hover:bg-[#003366] text-[#003366] hover:text-white border border-blue-200 transition-colors cursor-pointer flex items-center gap-1 disabled:opacity-50"
-                        >
-                          <Edit className="w-3 h-3" />
-                          <span>Edit</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleToggleVacancyStatus(job)}
-                          disabled={isBusy}
-                          className={`px-2.5 py-1 rounded-xs text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50 ${
-                            isOpen
-                              ? 'bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200'
-                              : 'bg-emerald-50 hover:bg-emerald-600 text-emerald-800 hover:text-white border border-emerald-200'
-                          }`}
-                        >
-                          {isBusy ? 'Saving...' : isOpen ? 'Mark Expired' : 'Reactivate'}
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteVacancy(job.id, job.positionTitle)}
-                          disabled={isBusy}
-                          className="px-2.5 py-1 rounded-xs text-[11px] font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors cursor-pointer disabled:opacity-50"
-                        >
-                          Delete
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {adminTab === 'matrix' && (
-        <div className="bg-white rounded-b-md border border-slate-200 shadow-xs p-5 space-y-4">
-          <div>
-            <h3
-              className="text-lg sm:text-xl font-bold text-slate-900"
-              style={SERIF_HEADING_STYLE}
-            >
-              Comparative Assessment Form (CAR) - Ranked Applicant Summary
-            </h3>
-            <p className="text-xs text-slate-600 mt-0.5">
-              Criteria weighting conforms to CSC Merit Selection Plan: Education (30%), Experience
-              (30%), Qualifying Training (20%), Potential / Interview (20%).
-            </p>
-          </div>
+        {adminTab === 'matrix' && (
+          <div className="bg-white rounded-b-md border border-slate-200 shadow-xs p-5 space-y-4">
+            <div>
+              <h3
+                className="text-lg sm:text-xl font-bold text-slate-900"
+                style={SERIF_HEADING_STYLE}
+              >
+                Comparative Assessment Form (CAR) - Ranked Applicant Summary
+              </h3>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Criteria weighting conforms to CSC Merit Selection Plan: Education (30%), Experience
+                (30%), Qualifying Training (20%), Potential / Interview (20%).
+              </p>
+            </div>
 
-          <div className="overflow-x-auto rounded-xs border border-slate-200">
-            <table className="w-full text-left text-xs border-collapse font-mono">
-              <thead>
-                <tr className="bg-[#003366] text-white">
-                  <th className="p-2.5">Rank</th>
-                  <th className="p-2.5 font-sans">Candidate Name</th>
-                  <th className="p-2.5 font-sans">Plantilla Item</th>
-                  <th className="p-2.5 text-center">Education (30%)</th>
-                  <th className="p-2.5 text-center">Experience (30%)</th>
-                  <th className="p-2.5 text-center">Qualifying Training (20%)</th>
-                  <th className="p-2.5 text-center">Interview / Potential (20%)</th>
-                  <th className="p-2.5 text-center font-bold">Total Rating</th>
-                  <th className="p-2.5 font-sans">Deliberation Decision</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {applications.length === 0 ? (
-                  <tr>
-                    <td colSpan={9} className="py-12 text-center font-sans">
-                      <div className="max-w-md mx-auto flex flex-col items-center justify-center text-center space-y-2">
-                        <Scale className="w-8 h-8 text-slate-400" />
-                        <h4
-                          className="font-bold text-slate-900 text-base"
-                          style={SERIF_HEADING_STYLE}
-                        >
-                          Comparative Assessment Matrix Empty
-                        </h4>
-                        <p className="text-xs text-slate-500">
-                          No internal promotional candidates have submitted applications yet. When
-                          submissions are received, they will be ranked against the CSC Merit
-                          Selection Plan criteria here.
-                        </p>
-                      </div>
-                    </td>
+            <div className="overflow-x-auto rounded-xs border border-slate-200">
+              <table className="w-full text-left text-xs border-collapse font-mono">
+                <thead>
+                  <tr className="bg-[#003366] text-white">
+                    <th className="p-2.5">Rank</th>
+                    <th className="p-2.5 font-sans">Candidate Name</th>
+                    <th className="p-2.5 font-sans">Plantilla Item</th>
+                    <th className="p-2.5 text-center">Education (30%)</th>
+                    <th className="p-2.5 text-center">Experience (30%)</th>
+                    <th className="p-2.5 text-center">Qualifying Training (20%)</th>
+                    <th className="p-2.5 text-center">Interview / Potential (20%)</th>
+                    <th className="p-2.5 text-center font-bold">Total Rating</th>
+                    <th className="p-2.5 font-sans">Deliberation Decision</th>
                   </tr>
-                ) : (
-                  applications.map((app, idx) => {
-                    const edu = app.aiScreening?.qsCompliance?.educationScore || 90;
-                    const exp = app.aiScreening?.qsCompliance?.experienceScore || 88;
-                    const train = app.aiScreening?.qsCompliance?.trainingScore || 90;
-                    const interview = app.interviewScore || 92;
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {applications.length === 0 ? (
+                    <tr>
+                      <td colSpan={9} className="py-12 text-center font-sans">
+                        <div className="max-w-md mx-auto flex flex-col items-center justify-center text-center space-y-2">
+                          <Scale className="w-8 h-8 text-slate-400" />
+                          <h4
+                            className="font-bold text-slate-900 text-base"
+                            style={SERIF_HEADING_STYLE}
+                          >
+                            Comparative Assessment Matrix Empty
+                          </h4>
+                          <p className="text-xs text-slate-500">
+                            No internal promotional candidates have submitted applications yet. When
+                            submissions are received, they will be ranked against the CSC Merit
+                            Selection Plan criteria here.
+                          </p>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : (
+                    applications.map((app, idx) => {
+                      const edu = app.aiScreening?.qsCompliance?.educationScore || 90;
+                      const exp = app.aiScreening?.qsCompliance?.experienceScore || 88;
+                      const train = app.aiScreening?.qsCompliance?.trainingScore || 90;
+                      const interview = app.interviewScore || 92;
 
-                    const total = Math.round(
-                      edu * 0.3 + exp * 0.3 + train * 0.2 + interview * 0.2
-                    );
+                      const total = Math.round(
+                        edu * 0.3 + exp * 0.3 + train * 0.2 + interview * 0.2
+                      );
 
-                    return (
-                      <tr key={app.id} className="hover:bg-blue-50/50">
-                        <td className="p-2.5 font-bold text-slate-900">#{idx + 1}</td>
-                        <td className="p-2.5 font-sans font-bold text-slate-900">
-                          {app.personalInfo?.fullName || (app as any).applicantName || 'Applicant'}
-                        </td>
-                        <td className="p-2.5 font-sans text-slate-600">
-                          {app.positionTitle || (app as any).jobTitle || 'Plantilla Position'}
-                        </td>
-                        <td className="p-2.5 text-center">{edu}%</td>
-                        <td className="p-2.5 text-center">{exp}%</td>
-                        <td className="p-2.5 text-center">{train}%</td>
-                        <td className="p-2.5 text-center">{interview}%</td>
-                        <td className="p-2.5 text-center font-bold text-sm text-[#003366]">
-                          {total}%
-                        </td>
-                        <td className="p-2.5 font-sans">
-                          <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-xs">
-                            {app.finalBoardDecision || 'Shortlisted for Deliberation'}
-                          </span>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
+                      return (
+                        <tr key={app.id} className="hover:bg-blue-50/50">
+                          <td className="p-2.5 font-bold text-slate-900">#{idx + 1}</td>
+                          <td className="p-2.5 font-sans font-bold text-slate-900">
+                            {app.personalInfo?.fullName || (app as any).applicantName || 'Applicant'}
+                          </td>
+                          <td className="p-2.5 font-sans text-slate-600">
+                            {app.positionTitle || (app as any).jobTitle || 'Plantilla Position'}
+                          </td>
+                          <td className="p-2.5 text-center">{edu}%</td>
+                          <td className="p-2.5 text-center">{exp}%</td>
+                          <td className="p-2.5 text-center">{train}%</td>
+                          <td className="p-2.5 text-center">{interview}%</td>
+                          <td className="p-2.5 text-center font-bold text-sm text-[#003366]">
+                            {total}%
+                          </td>
+                          <td className="p-2.5 font-sans">
+                            <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-xs">
+                              {app.finalBoardDecision || 'Shortlisted for Deliberation'}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
 
       {selectedApp && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
