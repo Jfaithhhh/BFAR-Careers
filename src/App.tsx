@@ -36,7 +36,8 @@ const SERIF_HEADING_STYLE: React.CSSProperties = {
 };
 
 const PORTAL_BODY_STYLE: React.CSSProperties = {
-  fontFamily: "'DM Sans', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  fontFamily:
+    "'DM Sans', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
 };
 
 function readPersistedPortalRole(): PortalRole | null {

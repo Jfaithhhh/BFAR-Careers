@@ -104,7 +104,7 @@ export const Header: React.FC<HeaderProps> = ({
         style={{ backgroundColor: '#071A2F', color: '#ffffff' }}
         className="w-full bg-[#071A2F] text-white px-4 sm:px-6 lg:px-8 py-2 text-xs border-b border-[#C69214]/40"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap xl:flex-nowrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <span className="bg-[#C69214] text-[#071A2F] font-black px-2 py-0.5 rounded-xs text-[10px] tracking-wider uppercase shrink-0 whitespace-nowrap">
               GOVPH
@@ -118,7 +118,7 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-2.5">
+          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 shrink-0">
             <span className="text-[11px] font-normal text-[#C69214] tabular-nums whitespace-nowrap">
               {pstLabel}
             </span>
@@ -228,7 +228,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div
             role="tablist"
             aria-label="Portal sections"
-            className="inline-flex flex-wrap items-center justify-center bg-white p-1 rounded-lg border border-[#DCE2E8] shadow-2xs divide-x divide-[#DCE2E8]"
+            className="inline-flex flex-wrap items-center justify-center bg-white p-1 rounded-lg border border-[#DCE2E8] shadow-2xs gap-1 sm:gap-0 sm:divide-x sm:divide-[#DCE2E8]"
           >
             <button
               type="button"
@@ -236,7 +236,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-selected={activeTab === 'jobs'}
               aria-current={activeTab === 'jobs' ? 'page' : undefined}
               onClick={() => setActiveTab('jobs')}
-              className={`h-9 sm:h-10 px-4 rounded-l-md text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+              className={`h-9 sm:h-10 px-4 rounded-md sm:rounded-none sm:rounded-l-md text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
                 activeTab === 'jobs'
                   ? 'bg-[#0F3557] text-white'
                   : 'bg-white hover:bg-[#F6F7F9] text-[#0F172A]'
@@ -269,7 +269,7 @@ export const Header: React.FC<HeaderProps> = ({
                   aria-selected={activeTab === 'apply'}
                   aria-current={activeTab === 'apply' ? 'page' : undefined}
                   onClick={() => setActiveTab('apply')}
-                  className={`h-9 sm:h-10 px-4 text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`h-9 sm:h-10 px-4 rounded-md sm:rounded-none text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
                     activeTab === 'apply'
                       ? 'bg-[#0F3557] text-white'
                       : 'bg-white hover:bg-[#F6F7F9] text-[#0F172A]'
@@ -298,7 +298,7 @@ export const Header: React.FC<HeaderProps> = ({
                   aria-selected={activeTab === 'internal'}
                   aria-current={activeTab === 'internal' ? 'page' : undefined}
                   onClick={() => setActiveTab('internal')}
-                  className={`h-9 sm:h-10 px-4 text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`h-9 sm:h-10 px-4 rounded-md sm:rounded-none text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
                     activeTab === 'internal'
                       ? 'bg-[#0F3557] text-white'
                       : 'bg-white hover:bg-[#F6F7F9] text-[#0F172A]'
@@ -340,7 +340,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-selected={activeTab === 'track'}
               aria-current={activeTab === 'track' ? 'page' : undefined}
               onClick={() => setActiveTab('track')}
-              className={`h-9 sm:h-10 px-4 rounded-r-md text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+              className={`h-9 sm:h-10 px-4 rounded-md sm:rounded-none sm:rounded-r-md text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
                 activeTab === 'track'
                   ? 'bg-[#0F3557] text-white'
                   : 'bg-white hover:bg-[#F6F7F9] text-[#0F172A]'

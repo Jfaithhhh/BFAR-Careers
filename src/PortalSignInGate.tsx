@@ -775,11 +775,22 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                   BFAR Employee Internal Portal
                 </h3>
                 <p className="text-[11px] sm:text-xs text-[#475569] mt-0.5 font-normal">
-                  Primary option:{' '}
-                  <span className="font-bold text-[#0F3557]">@bfar.da.gov.ph</span>. Secondary
-                  registration option:{' '}
-                  <span className="font-bold text-[#0D4F3C]">Personal Gmail</span> with OTP
-                  verification.
+                  {empMode === 'login' ? (
+                    <>
+                      Sign in with your{' '}
+                      <span className="font-bold text-[#0F3557]">@bfar.da.gov.ph</span> email,
+                      Employee ID, or registered{' '}
+                      <span className="font-bold text-[#0D4F3C]">Personal Gmail</span>.
+                    </>
+                  ) : (
+                    <>
+                      Primary option:{' '}
+                      <span className="font-bold text-[#0F3557]">@bfar.da.gov.ph</span>. Secondary
+                      registration option:{' '}
+                      <span className="font-bold text-[#0D4F3C]">Personal Gmail</span> with OTP
+                      verification.
+                    </>
+                  )}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -1051,7 +1062,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                         <input
                           type="text"
                           required
-                          autoComplete="off"
+                          autoComplete={empMode === 'register' ? 'email' : 'username'}
                           value={empIdOrEmail}
                           onChange={(e) => {
                             setEmpIdOrEmail(e.target.value);
@@ -1060,7 +1071,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                           placeholder={
                             empMode === 'register'
                               ? 'name@bfar.da.gov.ph'
-                              : 'Enter official Employee ID or email'
+                              : 'name@bfar.da.gov.ph or Employee ID'
                           }
                           className="w-full h-9 pl-8 pr-3 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                         />
@@ -1274,8 +1285,9 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                   External Applicant Portal
                 </h3>
                 <p className="text-[11px] sm:text-xs text-[#475569] mt-0.5 font-normal">
-                  Register with your personal Gmail address, Username, Password, Confirm Password, and
-                  6-Digit Gmail OTP.
+                  {extMode === 'register'
+                    ? 'Register with your personal Gmail address, Username, Password, Confirm Password, and 6-Digit Gmail OTP.'
+                    : 'Sign in with your registered personal Gmail address and password to access public openings.'}
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -1348,7 +1360,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                     <input
                       type="email"
                       required
-                      autoComplete="off"
+                      autoComplete="email"
                       value={extEmail}
                       onChange={(e) => {
                         setExtEmail(e.target.value);
