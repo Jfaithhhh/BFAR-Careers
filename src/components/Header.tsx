@@ -168,7 +168,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Main Agency Masthead (Larger & Balanced with Footer) */}
+      {/* Main Agency Masthead */}
       <div className="w-full bg-white px-4 sm:px-6 lg:px-8 py-5 sm:py-6 border-b border-slate-200">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center gap-4 sm:gap-5 min-w-0">
@@ -220,15 +220,15 @@ export const Header: React.FC<HeaderProps> = ({
       {!hideNavTabs && (
         <nav
           aria-label="Primary Portal Navigation"
-          className="w-full px-4 sm:px-6 lg:px-8 py-2.5 bg-white flex flex-wrap items-center gap-2.5"
+          className="w-full px-4 sm:px-6 lg:px-8 py-3 bg-white flex flex-wrap items-center justify-center gap-3 sm:gap-4"
         >
           <button
             type="button"
             onClick={() => setActiveTab('jobs')}
             aria-current={activeTab === 'jobs' ? 'page' : undefined}
-            className={`h-9 px-3.5 rounded-lg border text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+            className={`h-10 sm:h-11 px-5 rounded-xl border text-xs sm:text-sm font-bold inline-flex items-center gap-2.5 transition-colors cursor-pointer ${
               activeTab === 'jobs'
-                ? 'bg-[#024794] text-white border-[#024794]'
+                ? 'bg-[#024794] text-white border-[#024794] shadow-2xs'
                 : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300'
             }`}
           >
@@ -240,7 +240,7 @@ export const Header: React.FC<HeaderProps> = ({
             <span>Plantilla Vacancies</span>
             {openCount > 0 && (
               <span
-                className={`px-1.5 py-0.5 rounded text-[11px] font-bold leading-none ${
+                className={`px-2 py-0.5 rounded-md text-xs font-bold leading-none ${
                   activeTab === 'jobs'
                     ? 'bg-[#FCD34D] text-[#071A2F]'
                     : 'bg-sky-100 text-[#024794]'
@@ -257,15 +257,15 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => setActiveTab('apply')}
                 aria-current={activeTab === 'apply' ? 'page' : undefined}
-                className={`h-9 px-3.5 rounded-lg border text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+                className={`h-10 sm:h-11 px-5 rounded-xl border text-xs sm:text-sm font-bold inline-flex items-center gap-2.5 transition-colors cursor-pointer ${
                   activeTab === 'apply'
-                    ? 'bg-amber-50 border-amber-400 text-amber-950'
+                    ? 'bg-amber-50 border-amber-400 text-amber-950 shadow-2xs'
                     : 'bg-white hover:bg-amber-50/50 text-slate-800 border-slate-300'
                 }`}
               >
                 <FileText className="w-4 h-4 text-amber-600" />
                 <span>Internal Application (Fast-Fill)</span>
-                <span className="bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase">
+                <span className="bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded text-[10px] font-bold uppercase">
                   Staff Only
                 </span>
               </button>
@@ -274,19 +274,19 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => setActiveTab('internal')}
                 aria-current={activeTab === 'internal' ? 'page' : undefined}
-                className={`h-9 px-3.5 rounded-lg border text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+                className={`h-10 sm:h-11 px-5 rounded-xl border text-xs sm:text-sm font-bold inline-flex items-center gap-2.5 transition-colors cursor-pointer ${
                   activeTab === 'internal'
-                    ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
+                    ? 'bg-emerald-50 border-emerald-500 text-emerald-950 shadow-2xs'
                     : 'bg-white hover:bg-emerald-50/40 text-slate-800 border-slate-300'
                 }`}
               >
                 <UserCheck className="w-4 h-4 text-emerald-700" />
                 <span>Internal Recruitment (BFAR Personnel)</span>
-                <span className="bg-emerald-100 text-emerald-800 border border-emerald-300 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase">
+                <span className="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded text-[10px] font-bold uppercase">
                   Promotion Hub
                 </span>
                 {internalCount > 0 && (
-                  <span className="bg-[#0F3557] text-white px-1.5 py-0.5 rounded text-[11px] font-bold">
+                  <span className="bg-[#0F3557] text-white px-2 py-0.5 rounded text-xs font-bold">
                     {internalCount}
                   </span>
                 )}
@@ -298,9 +298,9 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={() => setActiveTab('track')}
             aria-current={activeTab === 'track' ? 'page' : undefined}
-            className={`h-9 px-3.5 rounded-lg border text-xs font-bold inline-flex items-center gap-2 transition-colors cursor-pointer ${
+            className={`h-10 sm:h-11 px-5 rounded-xl border text-xs sm:text-sm font-bold inline-flex items-center gap-2.5 transition-colors cursor-pointer ${
               activeTab === 'track'
-                ? 'bg-[#024794] text-white border-[#024794]'
+                ? 'bg-[#024794] text-white border-[#024794] shadow-2xs'
                 : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-300'
             }`}
           >

@@ -31,8 +31,8 @@ import {
 const SEED_ADMIN_EMAILS = ['jaiciervo7@gmail.com'];
 const ROLE_SESSION_STORAGE_KEY = 'bfar_active_portal_role';
 
-const SERIF_HEADING_STYLE: React.CSSProperties = {
-  fontFamily: "'Cormorant Garamond', Georgia, serif",
+const MERRIWEATHER_HEADING_STYLE: React.CSSProperties = {
+  fontFamily: "'Merriweather', Georgia, 'Times New Roman', serif",
 };
 
 function readPersistedPortalRole(): PortalRole | null {
@@ -484,7 +484,10 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F7F9] text-[#0F172A] font-['DM_Sans','Plus_Jakarta_Sans',sans-serif]">
+    <div
+      className="min-h-screen flex flex-col bg-[#F6F7F9] text-[#0F172A]"
+      style={MERRIWEATHER_HEADING_STYLE}
+    >
       <Header
         activeTab={headerActiveTab}
         setActiveTab={(tab) => {
@@ -516,11 +519,11 @@ export default function App() {
         isExternalApplicantSession={isExternalApplicantSession}
       />
 
-      <main className="portal-main-maximized flex-1 w-full px-3 sm:px-6 lg:px-8 py-6">
+      <main className="portal-main-maximized flex-1 w-full px-3 sm:px-6 lg:px-8 py-5">
         {isCheckingPortalAuth && !hasAuthenticatedPortalSession && !isAdminView ? (
           <div
             className="bg-white border border-[#DCE2E8] rounded-sm p-8 text-center text-sm font-bold text-[#475569]"
-            style={SERIF_HEADING_STYLE}
+            style={MERRIWEATHER_HEADING_STYLE}
           >
             Checking portal session...
           </div>
@@ -553,20 +556,23 @@ export default function App() {
           />
         ) : isExternalApplicantSession ? (
           <>
-            <div className="mb-5 flex items-center justify-between gap-4 bg-white border border-[#DCE2E8] rounded-xl px-5 py-3.5 shadow-2xs">
-              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#475569]">
+            <div className="mb-4 flex items-center justify-between gap-3 bg-white border border-[#DCE2E8] rounded-lg px-3.5 py-2 shadow-2xs">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#475569]">
                 <span>Signed in as</span>
-                <span className="font-bold text-sm text-[#0F172A]" style={SERIF_HEADING_STYLE}>
+                <span
+                  className="font-bold text-xs text-[#0F172A]"
+                  style={MERRIWEATHER_HEADING_STYLE}
+                >
                   {portalUser?.fullName || activeUserEmail}
                 </span>
-                <span className="px-2.5 py-1 text-[11px] font-bold uppercase rounded-md bg-[#EBF5F1] text-[#0D4F3C] leading-none">
+                <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-sm bg-[#EBF5F1] text-[#0D4F3C] leading-none">
                   External Applicant
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => void handlePortalSignOut()}
-                className="h-9 px-3.5 rounded-lg border border-rose-200 bg-rose-50/60 hover:bg-rose-100 text-xs sm:text-sm font-bold text-red-700 hover:text-red-800 transition-colors cursor-pointer shrink-0"
+                className="h-7 px-2.5 rounded-md border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-[11px] font-bold text-red-700 hover:text-red-800 transition-colors cursor-pointer shrink-0"
               >
                 Sign Out
               </button>
@@ -609,20 +615,23 @@ export default function App() {
           </>
         ) : (
           <>
-            <div className="mb-5 flex items-center justify-between gap-4 bg-white border border-[#DCE2E8] rounded-xl px-5 py-3.5 shadow-2xs">
-              <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-[#475569]">
+            <div className="mb-4 flex items-center justify-between gap-3 bg-white border border-[#DCE2E8] rounded-lg px-3.5 py-2 shadow-2xs">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#475569]">
                 <span>Signed in as</span>
-                <span className="font-bold text-sm text-[#0F172A]" style={SERIF_HEADING_STYLE}>
+                <span
+                  className="font-bold text-xs text-[#0F172A]"
+                  style={MERRIWEATHER_HEADING_STYLE}
+                >
                   {portalUser?.fullName || activeUserEmail}
                 </span>
-                <span className="px-2.5 py-1 text-[11px] font-bold uppercase rounded-md bg-[#FBF7EC] text-[#0F3557] leading-none">
+                <span className="px-2 py-0.5 text-[10px] font-bold uppercase rounded-sm bg-[#FBF7EC] text-[#0F3557] leading-none">
                   BFAR Employee
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => void handlePortalSignOut()}
-                className="h-9 px-3.5 rounded-lg border border-rose-200 bg-rose-50/60 hover:bg-rose-100 text-xs sm:text-sm font-bold text-red-700 hover:text-red-800 transition-colors cursor-pointer shrink-0"
+                className="h-7 px-2.5 rounded-md border border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-[11px] font-bold text-red-700 hover:text-red-800 transition-colors cursor-pointer shrink-0"
               >
                 Sign Out
               </button>
