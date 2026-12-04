@@ -440,37 +440,56 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                     job.status === 'Closed' ||
                     isDeadlinePassed(deadline, now);
 
+                  const isOpenVacancy = !isExpired && job.status === 'Open';
+
                   return (
                     <tr
                       key={job.id}
-                      className={`hover:bg-blue-50/60 transition-colors ${
-                        idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/50'
+                      className={`transition-colors ${
+                        isOpenVacancy
+                          ? 'bg-[#F4F8FC] hover:bg-[#EBF3FB]'
+                          : idx % 2 === 0
+                          ? 'bg-white hover:bg-slate-50'
+                          : 'bg-slate-50/50 hover:bg-slate-100/60'
                       }`}
                     >
-                      <td className="py-2.5 px-3.5 align-middle">
-                        <div
-                          className="font-bold text-[#024794] text-xs hover:underline cursor-pointer leading-snug"
-                          onClick={() => setSelectedJobForModal(job)}
-                        >
-                          {job.positionTitle}
+                      <td
+                        className={`py-3 px-3.5 align-middle ${
+                          isOpenVacancy
+                            ? 'border-l-4 border-l-[#024794]'
+                            : 'border-l-4 border-l-slate-300'
+                        }`}
+                      >
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className="font-bold text-[#0F3557] text-[13px] hover:text-[#024794] hover:underline cursor-pointer leading-snug"
+                            onClick={() => setSelectedJobForModal(job)}
+                          >
+                            {job.positionTitle}
+                          </span>
+                          {isOpenVacancy && (
+                            <span className="px-1.5 py-0.5 rounded bg-sky-100/90 text-[#024794] border border-sky-200/80 text-[10px] font-semibold leading-none">
+                              Open Position
+                            </span>
+                          )}
                         </div>
-                        <div className="text-[11px] font-normal text-slate-600 mt-0.5 line-clamp-1">
+                        <div className="text-[11px] font-medium text-slate-700 mt-0.5 line-clamp-1">
                           {job.division}
                         </div>
-                        <div className="text-[10px] text-slate-500 mt-0.5 flex flex-wrap items-center gap-1">
+                        <div className="text-[10px] text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
                           <span className="font-medium text-slate-600">
                             {job.office || 'BFAR Central Office'}
                           </span>
                           <span>&bull;</span>
-                          <span className="bg-emerald-50 text-emerald-700 font-semibold px-1.5 py-0.5 rounded border border-emerald-200 leading-none">
+                          <span className="bg-emerald-50/90 text-emerald-800 font-semibold px-1.5 py-0.5 rounded border border-emerald-200/80 leading-none">
                             {job.plantillaType}
                           </span>
                         </div>
                       </td>
 
-                      <td className="py-2.5 px-3 align-middle whitespace-nowrap">
+                      <td className="py-3 px-3 align-middle whitespace-nowrap">
                         <div className="flex flex-col items-start gap-0.5">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-[#024794] text-white tracking-wide leading-tight">
+                          <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-[#0F3557] text-white tracking-wide leading-tight">
                             SALARY GRADE {job.salaryGrade}
                           </span>
                           <span className="text-[10px] text-slate-600 font-normal">
@@ -479,8 +498,8 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                         </div>
                       </td>
 
-                      <td className="py-2.5 px-3 align-middle whitespace-nowrap">
-                        <span className="font-mono text-[10px] font-semibold text-slate-800 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 inline-block w-fit leading-tight">
+                      <td className="py-3 px-3 align-middle whitespace-nowrap">
+                        <span className="font-mono text-[10px] font-semibold text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200 inline-block w-fit leading-tight">
                           {itemNo}
                         </span>
                         <span className="text-[10px] text-slate-500 block mt-0.5 font-normal">
@@ -488,21 +507,21 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                         </span>
                       </td>
 
-                      <td className="py-2.5 px-3 align-middle text-slate-700 whitespace-nowrap text-[11px] font-normal">
+                      <td className="py-3 px-3 align-middle text-slate-700 whitespace-nowrap text-[11px] font-normal">
                         {postedDate}
                       </td>
 
-                      <td className="py-2.5 px-3 align-middle whitespace-nowrap">
+                      <td className="py-3 px-3 align-middle whitespace-nowrap">
                         <span
                           className={`px-2 py-0.5 rounded border text-[10px] inline-flex items-center gap-1 font-semibold leading-tight ${
                             isExpired
                               ? 'bg-rose-50 text-rose-800 border-rose-200'
-                              : 'bg-amber-50 text-amber-900 border-amber-200'
+                              : 'bg-amber-50/90 text-amber-900 border-amber-200/90'
                           }`}
                         >
                           <Clock
                             className={`w-2.5 h-2.5 shrink-0 ${
-                              isExpired ? 'text-rose-600' : 'text-amber-600'
+                              isExpired ? 'text-rose-600' : 'text-amber-700'
                             }`}
                           />
                           <span>{deadline}</span>
@@ -512,14 +531,14 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                             Application Closed (Deadline Passed)
                           </span>
                         ) : (
-                          <span className="block text-[10px] text-emerald-700 font-semibold mt-0.5">
+                          <span className="block text-[10px] text-emerald-800 font-semibold mt-0.5">
                             Accepting Applications
                           </span>
                         )}
                       </td>
 
-                      <td className="py-2.5 px-3.5 align-middle text-center whitespace-nowrap">
-                        <div className="inline-flex items-center justify-center gap-1">
+                      <td className="py-3 px-3.5 align-middle text-center whitespace-nowrap">
+                        <div className="inline-flex items-center justify-center gap-1.5">
                           <a
                             href={
                               job.officialSourceUrl ||
@@ -527,7 +546,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                             }
                             target="_blank"
                             rel="noreferrer"
-                            className="h-7 bg-white hover:bg-slate-100 text-[#024794] border border-blue-200 px-2 rounded text-[11px] font-semibold shadow-2xs inline-flex items-center gap-1 transition-all"
+                            className="h-7 bg-white hover:bg-slate-100 text-[#0F3557] border border-slate-300 px-2 rounded text-[11px] font-semibold shadow-2xs inline-flex items-center gap-1 transition-all"
                             title="View Official Vacancy Announcement on bfar.da.gov.ph"
                           >
                             <span>Notice</span>
@@ -537,7 +556,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                           <button
                             type="button"
                             onClick={() => setSelectedJobForModal(job)}
-                            className="h-7 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-2 rounded text-[11px] font-semibold shadow-2xs inline-flex items-center gap-1 transition-all cursor-pointer"
+                            className="h-7 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 rounded text-[11px] font-semibold shadow-2xs inline-flex items-center gap-1 transition-all cursor-pointer"
                             title="View Qualification Standards and Details"
                           >
                             <Eye className="w-2.5 h-2.5 text-slate-600" />
@@ -557,7 +576,7 @@ export const JobsTable: React.FC<JobsTableProps> = ({
                             <button
                               type="button"
                               onClick={() => onSelectJobForApply(job)}
-                              className="h-7 bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 rounded text-[11px] font-semibold shadow-2xs inline-flex items-center gap-1 transition-all active:scale-95 cursor-pointer"
+                              className="h-7 bg-emerald-700 hover:bg-emerald-800 text-white px-3 rounded text-[11px] font-bold shadow-2xs inline-flex items-center gap-1 transition-all active:scale-95 cursor-pointer"
                               title="Apply for this Plantilla Vacancy"
                             >
                               <Sparkles className="w-2.5 h-2.5 text-amber-300" />
