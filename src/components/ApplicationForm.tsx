@@ -5081,8 +5081,7 @@ ${rawResumeText}`;
           </div>
         </div>
       )}
-
-      {/* SECTION 5: OTHER DOCUMENTS */}
+{/* SECTION 5: OTHER DOCUMENTS */}
       {activeSection === 'other_documents' && (
         <div className="w-full space-y-5">
           <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-6 space-y-4">
@@ -5122,17 +5121,16 @@ ${rawResumeText}`;
                   style={{ width: `${totalUsagePercent}%` }}
                 />
               </div>
-              <p className="text-[11px] text-[#475569] font-normal">
-                Free-tier storage guard: Max 8.00 MB total per applicant, max 2.50 MB per PDF, and
-                max 600 KB for compressed 1x1 photo. Archive/remove closed-batch files periodically
-                and monitor download bandwidth to stay free.
-              </p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {OTHER_CATEGORIES.map((cat) => {
-              const catDocs = documentsUploaded.filter((d) => d.category === cat.code);
+              const catDocs = documentsUploaded.filter((d) =>
+                cat.code === 'CERT'
+                  ? d.category === 'CERT' && !d.name.startsWith('1x1_Photo_')
+                  : d.category === cat.code
+              );
               const isFilled = catDocs.length > 0;
 
               return (
@@ -5149,7 +5147,7 @@ ${rawResumeText}`;
                       </span>
                       {isFilled ? (
                         <span className="bg-emerald-50 text-[#0D4F3C] border border-emerald-200 text-xs font-bold px-2 py-0.5 rounded-xs flex items-center gap-1">
-                          <Check className="w-3 h-3 text-[#0D4F3C]"/>
+                          <Check className="w-3 h-3 text-[#0D4F3C]" />
                           <span>Attached</span>
                         </span>
                       ) : cat.required ? (
@@ -5194,7 +5192,7 @@ ${rawResumeText}`;
                             onClick={() => handleRemoveDoc(doc.id)}
                             className="text-rose-600 hover:text-rose-800 p-1 shrink-0 cursor-pointer"
                           >
-                            <Trash2 className="w-3.5 h-3.5"/>
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       ))}
@@ -5226,7 +5224,7 @@ ${rawResumeText}`;
                       onClick={() => slotInputRefs.current[cat.code]?.click()}
                       className="h-9 w-full bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F3557] border border-[#DCE2E8] rounded-xs text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      <Paperclip className="w-3.5 h-3.5 text-[#C69214]"/>
+                      <Paperclip className="w-3.5 h-3.5 text-[#C69214]" />
                       <span>Upload {cat.shortLabel}</span>
                     </button>
                   </div>
@@ -5247,7 +5245,7 @@ ${rawResumeText}`;
                   </span>
                   {has1x1Photo ? (
                     <span className="bg-emerald-50 text-[#0D4F3C] border border-emerald-200 text-xs font-bold px-2 py-0.5 rounded-xs flex items-center gap-1">
-                      <Check className="w-3 h-3 text-[#0D4F3C]"/>
+                      <Check className="w-3 h-3 text-[#0D4F3C]" />
                       <span>Attached</span>
                     </span>
                   ) : (
@@ -5299,7 +5297,7 @@ ${rawResumeText}`;
                             onClick={() => handleRemoveDoc(doc.id)}
                             className="text-rose-600 hover:text-rose-800 p-1 shrink-0 cursor-pointer"
                           >
-                            <Trash2 className="w-3.5 h-3.5"/>
+                            <Trash2 className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       ))}
@@ -5324,7 +5322,7 @@ ${rawResumeText}`;
                   onClick={() => photo1x1InputRef.current?.click()}
                   className="h-9 w-full bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F3557] border border-[#DCE2E8] rounded-xs text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <Upload className="w-3.5 h-3.5 text-[#C69214]"/>
+                  <Upload className="w-3.5 h-3.5 text-[#C69214]" />
                   <span>Upload 1x1 Photo</span>
                 </button>
               </div>
@@ -5337,7 +5335,7 @@ ${rawResumeText}`;
               onClick={() => setActiveSection('file_uploads')}
               className="h-10 bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F172A] px-5 rounded-xs text-xs font-bold inline-flex items-center gap-2 border border-[#DCE2E8] cursor-pointer whitespace-nowrap"
             >
-              <ArrowLeft className="w-4 h-4 shrink-0"/>
+              <ArrowLeft className="w-4 h-4 shrink-0" />
               <span>Back: 4. File Uploads</span>
             </button>
             <button
@@ -5346,7 +5344,7 @@ ${rawResumeText}`;
               className="h-10 bg-[#0F3557] hover:bg-[#071A2F] text-white px-6 rounded-xs text-xs font-bold inline-flex items-center gap-2 shadow-2xs cursor-pointer whitespace-nowrap"
             >
               <span>Proceed to Section 6: Review &amp; Submit</span>
-              <ArrowRight className="w-4 h-4 shrink-0 text-[#C69214]"/>
+              <ArrowRight className="w-4 h-4 shrink-0 text-[#C69214]" />
             </button>
           </div>
         </div>
