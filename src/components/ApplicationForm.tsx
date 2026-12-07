@@ -607,42 +607,268 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
     setIsParsingAi(true);
     setAiParseStatus('AI is analyzing your credentials against Civil Service Form 212 standards...');
 
+    const cleanStr = (val: unknown): string => {
+      if (val === null || val === undefined) return '';
+      const s = String(val).trim();
+      if (!s || /^(n\/a|na|none|nil|not applicable)$/i.test(s)) return '';
+      return s;
+    };
+
+    const cleanArray = (arr: unknown): string[] => {
+      if (!Array.isArray(arr)) return [];
+      return arr.map((item) => cleanStr(item)).filter(Boolean);
+    };
+
+    const normalizeDateStr = (val: unknown): string => {
+      const cleaned = cleanStr(val);
+      if (!cleaned) return '';
+      const dmyMatch = cleaned.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (dmyMatch) {
+        const [, dd, mm, yyyy] = dmyMatch;
+        return `${yyyy}-${mm}-${dd}`;
+      }
+      return cleaned;
+    };
+
     const applyParsedData = (parsed: any) => {
-      if (parsed.personalInfo) {
+      if (!parsed || typeof parsed !== 'object') return;
+
+      if (parsed.personalInfo && typeof parsed.personalInfo === 'object') {
+        const p = parsed.personalInfo;
         setPersonalInfo((prev) => {
-          const next = {
+          const surname = cleanStr(p.surname) || prev.surname;
+          const firstName = cleanStr(p.firstName) || prev.firstName;
+          const middleName = cleanStr(p.middleName) || prev.middleName;
+          const nameExtension = cleanStr(p.nameExtension) || prev.nameExtension;
+          const rawFullName = cleanStr(p.fullName);
+
+          return {
             ...prev,
-            fullName: parsed.personalInfo.fullName || prev.fullName,
-            firstName: parsed.personalInfo.firstName || prev.firstName,
-            middleName: parsed.personalInfo.middleName || prev.middleName,
-            surname: parsed.personalInfo.surname || prev.surname,
-            email: parsed.personalInfo.email || prev.email,
-            phone: parsed.personalInfo.phone || prev.phone,
-            birthDate: parsed.personalInfo.birthDate || prev.birthDate,
-            civilStatus: parsed.personalInfo.civilStatus || prev.civilStatus,
-            residentialAddress: parsed.personalInfo.residentialAddress || prev.residentialAddress,
+            surname,
+            firstName,
+            middleName,
+            nameExtension,
+            fullName:
+              rawFullName ||
+              buildFullName({ firstName, middleName, surname, nameExtension }) ||
+              prev.fullName,
+            email: cleanStr(p.email) || prev.email,
+            phone: cleanStr(p.phone) || prev.phone,
+            birthDate: normalizeDateStr(p.birthDate) || prev.birthDate,
+            birthPlace: cleanStr(p.birthPlace) || prev.birthPlace,
+            sex: (['Male', 'Female'].includes(cleanStr(p.sex))
+              ? cleanStr(p.sex)
+              : prev.sex) as 'Male' | 'Female' | '',
+            civilStatus: (['Single', 'Married', 'Widowed', 'Separated', 'Other'].includes(
+              cleanStr(p.civilStatus)
+            )
+              ? cleanStr(p.civilStatus)
+              : prev.civilStatus) as
+              | 'Single'
+              | 'Married'
+              | 'Widowed'
+              | 'Separated'
+              | 'Other',
+            citizenship: (['Filipino', 'Dual Citizenship'].includes(cleanStr(p.citizenship))
+              ? cleanStr(p.citizenship)
+              : prev.citizenship) as 'Filipino' | 'Dual Citizenship' | '',
+            heightMeters: cleanStr(p.heightMeters) || prev.heightMeters,
+            weightKg: cleanStr(p.weightKg) || prev.weightKg,
+            bloodType: cleanStr(p.bloodType) || prev.bloodType,
+            gsisNo: cleanStr(p.gsisNo) || prev.gsisNo,
+            pagibigNo: cleanStr(p.pagibigNo) || prev.pagibigNo,
+            philhealthNo: cleanStr(p.philhealthNo) || prev.philhealthNo,
+            sssNo: cleanStr(p.sssNo) || prev.sssNo,
+            tinNo: cleanStr(p.tinNo) || prev.tinNo,
+            agencyEmployeeNo: cleanStr(p.agencyEmployeeNo) || prev.agencyEmployeeNo,
+            residentialAddress: cleanStr(p.residentialAddress) || prev.residentialAddress,
+            residentialZip: cleanStr(p.residentialZip) || prev.residentialZip,
+            permanentAddress: cleanStr(p.permanentAddress) || prev.permanentAddress,
+            permanentZip: cleanStr(p.permanentZip) || prev.permanentZip,
+            telephoneNumber: cleanStr(p.telephoneNumber) || prev.telephoneNumber,
           };
-          if (!parsed.personalInfo.fullName && (next.firstName || next.surname)) {
-            next.fullName = buildFullName(next);
-          }
-          return next;
         });
       }
 
+      if (parsed.familyBackground && typeof parsed.familyBackground === 'object') {
+        const f = parsed.familyBackground;
+        const parsedChildren = Array.isArray(f.children)
+          ? f.children
+              .map((c: any) => ({
+                fullName: cleanStr(c?.fullName),
+                birthDate: normalizeDateStr(c?.birthDate),
+              }))
+              .filter((c: { fullName: string; birthDate: string }) => c.fullName)
+          : [];
+
+        setFamilyBackground((prev) => ({
+          ...prev,
+          spouseSurname: cleanStr(f.spouseSurname),
+          spouseFirstName: cleanStr(f.spouseFirstName),
+          spouseMiddleName: cleanStr(f.spouseMiddleName),
+          spouseNameExtension: cleanStr(f.spouseNameExtension),
+          spouseOccupation: cleanStr(f.spouseOccupation),
+          spouseEmployer: cleanStr(f.spouseEmployer),
+          spouseBusinessAddress: cleanStr(f.spouseBusinessAddress),
+          spouseTelephone: cleanStr(f.spouseTelephone),
+          fatherSurname: cleanStr(f.fatherSurname) || prev.fatherSurname,
+          fatherFirstName: cleanStr(f.fatherFirstName) || prev.fatherFirstName,
+          fatherMiddleName: cleanStr(f.fatherMiddleName) || prev.fatherMiddleName,
+          fatherNameExtension: cleanStr(f.fatherNameExtension) || prev.fatherNameExtension,
+          motherMaidenSurname: cleanStr(f.motherMaidenSurname) || prev.motherMaidenSurname,
+          motherFirstName: cleanStr(f.motherFirstName) || prev.motherFirstName,
+          motherMiddleName: cleanStr(f.motherMiddleName) || prev.motherMiddleName,
+          children: parsedChildren.length > 0 ? parsedChildren : prev.children,
+        }));
+      }
+
       if (Array.isArray(parsed.education) && parsed.education.length > 0) {
-        setEducation(parsed.education);
+        const cleanedEdu = parsed.education
+          .map((e: any) => ({
+            level: cleanStr(e?.level) || 'College',
+            school: cleanStr(e?.school),
+            degree: cleanStr(e?.degree),
+            periodFrom: cleanStr(e?.periodFrom),
+            periodTo: cleanStr(e?.periodTo),
+            unitsEarned: cleanStr(e?.unitsEarned),
+            yearGraduated: cleanStr(e?.yearGraduated),
+            honors: cleanStr(e?.honors),
+          }))
+          .filter((e: EducationEntry) => e.school || e.degree);
+        if (cleanedEdu.length > 0) {
+          setEducation(cleanedEdu);
+        }
       }
 
       if (Array.isArray(parsed.eligibility) && parsed.eligibility.length > 0) {
-        setEligibility(parsed.eligibility);
+        const cleanedElig = parsed.eligibility
+          .map((el: any) => ({
+            type: cleanStr(el?.type),
+            rating: cleanStr(el?.rating),
+            examDate: cleanStr(el?.examDate),
+            examPlace: cleanStr(el?.examPlace),
+            licenseNo: cleanStr(el?.licenseNo),
+            validityDate: cleanStr(el?.validityDate),
+          }))
+          .filter((el: EligibilityEntry) => el.type || el.licenseNo);
+        if (cleanedElig.length > 0) {
+          setEligibility(cleanedElig);
+        }
       }
 
       if (Array.isArray(parsed.workExperience) && parsed.workExperience.length > 0) {
-        setWorkExperience(parsed.workExperience);
+        const cleanedWork = parsed.workExperience
+          .map((w: any) => ({
+            position: cleanStr(w?.position),
+            agencyOrCompany: cleanStr(w?.agencyOrCompany),
+            salaryGrade: cleanStr(w?.salaryGrade),
+            statusOfAppointment: cleanStr(w?.statusOfAppointment),
+            fromDate: cleanStr(w?.fromDate),
+            toDate: cleanStr(w?.toDate),
+            isGovService:
+              typeof w?.isGovService === 'boolean'
+                ? w.isGovService
+                : /^(y|yes|true|1)$/i.test(cleanStr(w?.isGovService)),
+            description: cleanStr(w?.description),
+          }))
+          .filter((w: WorkExperienceEntry) => w.position || w.agencyOrCompany);
+        if (cleanedWork.length > 0) {
+          setWorkExperience(cleanedWork);
+        }
+      }
+
+      if (Array.isArray(parsed.voluntaryWork) && parsed.voluntaryWork.length > 0) {
+        const cleanedVol = parsed.voluntaryWork
+          .map((v: any) => ({
+            organizationName: cleanStr(v?.organizationName),
+            organizationAddress: cleanStr(v?.organizationAddress),
+            fromDate: cleanStr(v?.fromDate),
+            toDate: cleanStr(v?.toDate),
+            hours: Number(v?.hours) || 0,
+            positionOrNature: cleanStr(v?.positionOrNature),
+          }))
+          .filter((v: VoluntaryWorkEntry) => v.organizationName || v.positionOrNature);
+        if (cleanedVol.length > 0) {
+          setVoluntaryWork(cleanedVol);
+        }
       }
 
       if (Array.isArray(parsed.training) && parsed.training.length > 0) {
-        setTraining(parsed.training);
+        const cleanedTrain = parsed.training
+          .map((t: any) => ({
+            title: cleanStr(t?.title),
+            fromDate: cleanStr(t?.fromDate),
+            toDate: cleanStr(t?.toDate),
+            hours: Number(t?.hours) || 0,
+            typeOfLd: cleanStr(t?.typeOfLd) || 'Technical',
+            provider: cleanStr(t?.provider),
+          }))
+          .filter((t: TrainingEntry) => t.title || t.provider);
+        if (cleanedTrain.length > 0) {
+          setTraining(cleanedTrain);
+        }
+      }
+
+      if (parsed.otherInformation && typeof parsed.otherInformation === 'object') {
+        const o = parsed.otherInformation;
+        setOtherInformation((prev) => ({
+          specialSkills:
+            cleanArray(o.specialSkills).length > 0
+              ? cleanArray(o.specialSkills)
+              : prev.specialSkills,
+          nonAcademicDistinctions:
+            cleanArray(o.nonAcademicDistinctions).length > 0
+              ? cleanArray(o.nonAcademicDistinctions)
+              : prev.nonAcademicDistinctions,
+          memberships:
+            cleanArray(o.memberships).length > 0 ? cleanArray(o.memberships) : prev.memberships,
+        }));
+      }
+
+      if (parsed.declaration && typeof parsed.declaration === 'object') {
+        const d = parsed.declaration;
+        const parsedRefs = Array.isArray(d.references)
+          ? d.references.slice(0, 3).map((r: any) => ({
+              name: cleanStr(r?.name),
+              address: cleanStr(r?.address),
+              telNo: cleanStr(r?.telNo),
+            }))
+          : [];
+
+        setDeclaration((prev) => {
+          const mergedRefs = prev.references.map((existing, idx) => ({
+            name: parsedRefs[idx]?.name || existing.name,
+            address: parsedRefs[idx]?.address || existing.address,
+            telNo: parsedRefs[idx]?.telNo || existing.telNo,
+          }));
+
+          return {
+            ...prev,
+            q34_relatedConsanguinity:
+              typeof d.q34_relatedConsanguinity === 'boolean'
+                ? d.q34_relatedConsanguinity
+                : prev.q34_relatedConsanguinity,
+            q35_adminOffense:
+              typeof d.q35_adminOffense === 'boolean'
+                ? d.q35_adminOffense
+                : prev.q35_adminOffense,
+            q36_convictedCrime:
+              typeof d.q36_convictedCrime === 'boolean'
+                ? d.q36_convictedCrime
+                : prev.q36_convictedCrime,
+            q37_separatedFromService:
+              typeof d.q37_separatedFromService === 'boolean'
+                ? d.q37_separatedFromService
+                : prev.q37_separatedFromService,
+            references: mergedRefs,
+            govIssuedId: {
+              idType: cleanStr(d.govIssuedId?.idType) || prev.govIssuedId.idType,
+              idNumber: cleanStr(d.govIssuedId?.idNumber) || prev.govIssuedId.idNumber,
+              datePlaceIssuance:
+                cleanStr(d.govIssuedId?.datePlaceIssuance) || prev.govIssuedId.datePlaceIssuance,
+            },
+          };
+        });
       }
     };
 
@@ -662,7 +888,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
           if (json?.success && json?.data) {
             applyParsedData(json.data);
             setAiParseStatus(
-              'Successfully extracted credentials! Personal info, education, eligibility, work experience, and trainings have been populated into CS Form 212.'
+              'Successfully extracted credentials! All CS Form 212 sections have been populated with N/A entries cleaned.'
             );
             return;
           }
@@ -679,18 +905,50 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
         return;
       }
 
-      const prompt = `Extract resume/CV details into strict JSON (no markdown, no explanation) matching this structure:
+      const prompt = `Extract resume, CV, or CS Form 212 PDS details into strict JSON (no markdown, no explanation) matching this structure. Omit or use "" for N/A, None, or blank fields:
 {
   "personalInfo": {
-    "fullName": "",
+    "surname": "",
     "firstName": "",
     "middleName": "",
-    "surname": "",
+    "nameExtension": "",
+    "fullName": "",
     "email": "",
     "phone": "",
     "birthDate": "",
+    "birthPlace": "",
+    "sex": "",
     "civilStatus": "Single",
-    "residentialAddress": ""
+    "citizenship": "Filipino",
+    "heightMeters": "",
+    "weightKg": "",
+    "bloodType": "",
+    "gsisNo": "",
+    "pagibigNo": "",
+    "philhealthNo": "",
+    "sssNo": "",
+    "tinNo": "",
+    "agencyEmployeeNo": "",
+    "residentialAddress": "",
+    "residentialZip": "",
+    "permanentAddress": "",
+    "permanentZip": "",
+    "telephoneNumber": ""
+  },
+  "familyBackground": {
+    "spouseSurname": "",
+    "spouseFirstName": "",
+    "spouseMiddleName": "",
+    "spouseNameExtension": "",
+    "spouseOccupation": "",
+    "fatherSurname": "",
+    "fatherFirstName": "",
+    "fatherMiddleName": "",
+    "fatherNameExtension": "",
+    "motherMaidenSurname": "",
+    "motherFirstName": "",
+    "motherMiddleName": "",
+    "children": [{ "fullName": "", "birthDate": "" }]
   },
   "education": [
     {
@@ -726,6 +984,16 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
       "description": ""
     }
   ],
+  "voluntaryWork": [
+    {
+      "organizationName": "",
+      "organizationAddress": "",
+      "fromDate": "",
+      "toDate": "",
+      "hours": 0,
+      "positionOrNature": ""
+    }
+  ],
   "training": [
     {
       "title": "",
@@ -735,10 +1003,31 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
       "typeOfLd": "Technical",
       "provider": ""
     }
-  ]
+  ],
+  "otherInformation": {
+    "specialSkills": [],
+    "nonAcademicDistinctions": [],
+    "memberships": []
+  },
+  "declaration": {
+    "q34_relatedConsanguinity": false,
+    "q35_adminOffense": false,
+    "q36_convictedCrime": false,
+    "q37_separatedFromService": false,
+    "references": [
+      { "name": "", "address": "", "telNo": "" },
+      { "name": "", "address": "", "telNo": "" },
+      { "name": "", "address": "", "telNo": "" }
+    ],
+    "govIssuedId": {
+      "idType": "",
+      "idNumber": "",
+      "datePlaceIssuance": ""
+    }
+  }
 }
 
-Resume / Credentials Text:
+Resume / Credentials / PDS Text:
 ${rawResumeText}`;
 
       const geminiRes = await fetch(
@@ -781,7 +1070,7 @@ ${rawResumeText}`;
       applyParsedData(parsed);
 
       setAiParseStatus(
-        'Successfully extracted credentials via Gemini AI! Personal info, education, eligibility, work experience, and trainings have been populated into CS Form 212.'
+        'Successfully extracted credentials via Gemini AI! Personal info, family background, education, eligibility, work experience, voluntary work, trainings, other info, and declarations have been populated with N/A values cleaned.'
       );
     } catch (err: any) {
       console.error('AI PDS extraction error:', err);
@@ -1918,7 +2207,8 @@ ${rawResumeText}`;
                 </span>
               </div>
               <p className="text-[#0F172A] text-xs mt-0.5 font-normal">
-                File <strong className="font-semibold">&quot;{autoCorrectionAlert.fileName}&quot;</strong>{' '}
+                File{' '}
+                <strong className="font-semibold">&quot;{autoCorrectionAlert.fileName}&quot;</strong>{' '}
                 was automatically organized into its designated category based on document contents.
               </p>
               <p className="text-[#475569] text-xs mt-0.5 italic font-normal">
@@ -4223,7 +4513,7 @@ ${rawResumeText}`;
                 disabled={isEvaluatingFit}
                 className="h-9 bg-[#C69214] hover:bg-[#b58410] text-[#071A2F] font-bold text-xs px-4 rounded-xs inline-flex items-center gap-1.5 transition-all shadow-2xs shrink-0 cursor-pointer whitespace-nowrap"
               >
-               <RefreshCw className={`w-3.5 h-3.5 ${isEvaluatingFit ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 ${isEvaluatingFit ? 'animate-spin' : ''}`} />
                 <span>{isEvaluatingFit ? 'Evaluating Fit...' : 'Run / Re-evaluate AI Fit'}</span>
               </button>
             </div>
@@ -4275,7 +4565,10 @@ ${rawResumeText}`;
               </div>
             ) : (
               <div className="bg-white/10 border border-white/15 rounded-xs p-4 text-center text-xs text-slate-200 font-normal">
-                Click <strong className="font-semibold text-white">&quot;Run / Re-evaluate AI Fit&quot;</strong>{' '}
+                Click{' '}
+                <strong className="font-semibold text-white">
+                  &quot;Run / Re-evaluate AI Fit&quot;
+                </strong>{' '}
                 to audit your credentials against Civil Service qualification standards.
               </div>
             )}
