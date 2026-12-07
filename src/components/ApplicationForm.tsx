@@ -95,6 +95,105 @@ const PORTAL_TAB_LABEL_STYLE: React.CSSProperties = {
   fontSize: '14px',
 };
 
+// Free-tier safe storage limits (8.00 MB max total per applicant docket)
+const MAX_TOTAL_DOCKET_BYTES = 8 * 1024 * 1024; // 8.00 MB total per applicant
+const MAX_PDF_FILE_BYTES = 2.5 * 1024 * 1024; // 2.50 MB max per PDF file
+const MAX_IMAGE_SOURCE_BYTES = 8 * 1024 * 1024; // 8.00 MB max raw image before compression
+const MAX_1X1_PHOTO_BYTES = 600 * 1024; // 600 KB max for 1x1 photo
+const MAX_STANDARD_IMAGE_BYTES = 1.5 * 1024 * 1024; // 1.50 MB max for compressed image doc
+
+const formatBytesShort = (bytes: number): string => {
+  if (bytes >= 1024 * 1024) {
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+};
+
+const parseSizeToBytes = (fileSizeStr?: string): number => {
+  if (!fileSizeStr) return 0;
+  const match = fileSizeStr.trim().match(/^([\d.]+)\s*(KB|MB|B)$/i);
+  if (!match) return 0;
+  const num = parseFloat(match[1]);
+  const unit = match[2].toUpperCase();
+  if (unit === 'MB') return num * 1024 * 1024;
+  if (unit === 'KB') return num * 1024;
+  return num;
+};
+
+const compressImageInBrowser = (
+  file: File,
+  opts?: { maxSide?: number; quality?: number; squareCrop?: boolean }
+): Promise<File> => {
+  return new Promise((resolve, reject) => {
+    const maxSide = opts?.maxSide ?? 1280;
+    const quality = opts?.quality ?? 0.68;
+    const squareCrop = opts?.squareCrop ?? false;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Canvas context unavailable'));
+          return;
+        }
+
+        let sx = 0;
+        let sy = 0;
+        let sWidth = img.width;
+        let sHeight = img.height;
+        let outWidth = img.width;
+        let outHeight = img.height;
+
+        if (squareCrop) {
+          const side = Math.min(img.width, img.height);
+          sx = Math.floor((img.width - side) / 2);
+          sy = Math.floor((img.height - side) / 2);
+          sWidth = side;
+          sHeight = side;
+          const dim = Math.min(side, maxSide);
+          outWidth = dim;
+          outHeight = dim;
+        } else {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          outWidth = Math.max(1, Math.round(img.width * scale));
+          outHeight = Math.max(1, Math.round(img.height * scale));
+        }
+
+        canvas.width = outWidth;
+        canvas.height = outHeight;
+        ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, outWidth, outHeight);
+
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              reject(new Error('Failed to compress image'));
+              return;
+            }
+            const cleanBase = file.name
+              .replace(/\.[^/.]+$/, '')
+              .replace(/[^\w.-]+/g, '_');
+            resolve(
+              new File([blob], `${cleanBase}_compressed.jpg`, {
+                type: 'image/jpeg',
+                lastModified: Date.now(),
+              })
+            );
+          },
+          'image/jpeg',
+          quality
+        );
+      };
+      img.onerror = () => reject(new Error('Invalid image file'));
+      img.src = String(reader.result);
+    };
+    reader.onerror = () => reject(new Error('Failed to read image file'));
+    reader.readAsDataURL(file);
+  });
+};
+
 const PRIMARY_CATEGORIES: CategoryConfig[] = [
   {
     code: 'PL',
@@ -104,7 +203,7 @@ const PRIMARY_CATEGORIES: CategoryConfig[] = [
     sectionGroup: 'file_uploads',
     description:
       'Formal Application Letter (AL) addressed to the Chief, Human Resource Management Section (HRMS) & Fully Accomplished CS Form 212 (Personal Data Sheet Revised 2017) with Work Experience Sheet.',
-    acceptedFormats: 'PDF (max 10MB)',
+    acceptedFormats: 'PDF, JPG, PNG (max 2.5MB PDF / 1.5MB img)',
     sampleFileName: 'Application_Letter_and_PDS_CSForm212_Signed.pdf',
   },
   {
@@ -115,7 +214,7 @@ const PRIMARY_CATEGORIES: CategoryConfig[] = [
     sectionGroup: 'file_uploads',
     description:
       'CSC Certificate of Eligibility (Professional / Sub-Professional) or PRC Board Rating / RA 1080 / Bar Examination Certificate.',
-    acceptedFormats: 'PDF, JPG (max 5MB)',
+    acceptedFormats: 'PDF, JPG, PNG (auto-compressed)',
     sampleFileName: 'CSC_Professional_Eligibility_Certificate.pdf',
   },
   {
@@ -126,7 +225,7 @@ const PRIMARY_CATEGORIES: CategoryConfig[] = [
     sectionGroup: 'file_uploads',
     description:
       'Certificates of relevant trainings, technical seminars, and workshops. Note: Per CSC rules, Resource Person roles, Facilitator engagements, and Conferences are excluded.',
-    acceptedFormats: 'PDF (max 15MB)',
+    acceptedFormats: 'PDF, JPG, PNG (auto-compressed)',
     sampleFileName: 'Fisheries_Advanced_Hatchery_Training_Certificates.pdf',
   },
   {
@@ -137,7 +236,7 @@ const PRIMARY_CATEGORIES: CategoryConfig[] = [
     sectionGroup: 'file_uploads',
     description:
       'Duly signed Work Experience Sheet (WES attachment to CS Form 212), Certificates of Employment (COE), or Official Government Service Record.',
-    acceptedFormats: 'PDF (max 10MB)',
+    acceptedFormats: 'PDF, JPG, PNG (auto-compressed)',
     sampleFileName: 'Service_Record_and_Work_Experience_Sheet_COE.pdf',
   },
 ];
@@ -151,7 +250,7 @@ const OTHER_CATEGORIES: CategoryConfig[] = [
     sectionGroup: 'other_documents',
     description:
       'Official Transcript of Records (authenticated copy) indicating completed degree, academic units earned, and general weighted average.',
-    acceptedFormats: 'PDF (max 10MB)',
+    acceptedFormats: 'PDF, JPG, PNG (max 2.5MB PDF)',
     sampleFileName: 'Official_Transcript_of_Records_TOR_Authenticated.pdf',
   },
   {
@@ -162,7 +261,7 @@ const OTHER_CATEGORIES: CategoryConfig[] = [
     sectionGroup: 'other_documents',
     description:
       'Certified True Copy of College Diploma, Post-Graduate Diploma, or Certificate of Graduation issued by the registrar.',
-    acceptedFormats: 'PDF, JPG (max 5MB)',
+    acceptedFormats: 'PDF, JPG, PNG (auto-compressed)',
     sampleFileName: 'BS_Fisheries_College_Diploma_Certified.pdf',
   },
   {
@@ -173,7 +272,7 @@ const OTHER_CATEGORIES: CategoryConfig[] = [
     sectionGroup: 'other_documents',
     description:
       'Valid Professional Regulation Commission (PRC) Registration ID card or official Board Registration Certificate.',
-    acceptedFormats: 'PDF, JPG (max 5MB)',
+    acceptedFormats: 'PDF, JPG, PNG (auto-compressed)',
     sampleFileName: 'PRC_Professional_Registration_Card_FT.pdf',
   },
   {
@@ -184,7 +283,7 @@ const OTHER_CATEGORIES: CategoryConfig[] = [
     sectionGroup: 'other_documents',
     description:
       'Certificates of Academic Honors (Cum Laude, Magna Cum Laude, Dean’s Lister), civil service awards, commendations, or distinctions.',
-    acceptedFormats: 'PDF, JPG (max 5MB)',
+    acceptedFormats: 'PDF, JPG, PNG (auto-compressed)',
     sampleFileName: 'Certificate_Academic_Honors_CumLaude.pdf',
   },
   {
@@ -195,7 +294,7 @@ const OTHER_CATEGORIES: CategoryConfig[] = [
     sectionGroup: 'other_documents',
     description:
       'Notarized Omnibus Sworn Statement / Affidavit of Authenticity of documents and PDS Page 4 sworn declaration.',
-    acceptedFormats: 'PDF (max 5MB)',
+    acceptedFormats: 'PDF, JPG, PNG (auto-compressed)',
     sampleFileName: 'Omnibus_Sworn_Statement_Notarized.pdf',
   },
   {
@@ -206,7 +305,7 @@ const OTHER_CATEGORIES: CategoryConfig[] = [
     sectionGroup: 'other_documents',
     description:
       'Individual Performance Commitment and Review (IPCR) or OPCR for the last rating period (at least Very Satisfactory).',
-    acceptedFormats: 'PDF (max 5MB)',
+    acceptedFormats: 'PDF, JPG, PNG (auto-compressed)',
     sampleFileName: 'IPCR_Rating_Period_2025_VerySatisfactory.pdf',
   },
   {
@@ -217,7 +316,7 @@ const OTHER_CATEGORIES: CategoryConfig[] = [
     sectionGroup: 'other_documents',
     description:
       'Supervisory appraisal, potential rating, technical competency assessment, or leadership evaluation report.',
-    acceptedFormats: 'PDF (max 5MB)',
+    acceptedFormats: 'PDF, JPG, PNG (auto-compressed)',
     sampleFileName: 'Potential_Competency_Evaluation_Assessment.pdf',
   },
 ];
@@ -413,6 +512,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
   const [isEvaluatingFit, setIsEvaluatingFit] = useState(false);
 
   const [documentsUploaded, setDocumentsUploaded] = useState<ApplicantDocument[]>([]);
+  const [photo1x1Preview, setPhoto1x1Preview] = useState<string>('');
   const [autoCorrectionAlert, setAutoCorrectionAlert] = useState<{
     fileName: string;
     targetSlot: string;
@@ -454,6 +554,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
 
   const universalInputRef = useRef<HTMLInputElement | null>(null);
   const letterFileInputRef = useRef<HTMLInputElement | null>(null);
+  const photo1x1InputRef = useRef<HTMLInputElement | null>(null);
   const slotInputRefs = useRef<{ [key in DocumentCategory]?: HTMLInputElement | null }>({});
   const fitTimeoutRef = useRef<number | null>(null);
   const correctionTimeoutRef = useRef<number | null>(null);
@@ -468,6 +569,18 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
       }
     };
   }, []);
+
+  const totalUploadedBytes = useMemo(
+    () => documentsUploaded.reduce((sum, d) => sum + parseSizeToBytes(d.fileSize), 0),
+    [documentsUploaded]
+  );
+
+  const totalUsagePercent = Math.min(
+    100,
+    Math.round((totalUploadedBytes / MAX_TOTAL_DOCKET_BYTES) * 100)
+  );
+
+  const has1x1Photo = documentsUploaded.some((d) => d.name.startsWith('1x1_Photo_'));
 
   const applyInternalProfileData = (profile: InternalEmployeeProfile) => {
     setBfarEmployeeId(profile.employeeId);
@@ -1297,11 +1410,17 @@ ${rawResumeText}`;
     };
   };
 
-  const processFiles = (
+  const processFiles = async (
     files: FileList | File[] | Array<{ name: string; size: number }>,
     targetSlot?: DocumentCategory
   ) => {
+    setFormError(null);
     const newDocs: ApplicantDocument[] = [];
+    let runningTotalBytes = documentsUploaded.reduce(
+      (acc, d) => acc + parseSizeToBytes(d.fileSize),
+      0
+    );
+
     let lastCorrection: {
       fileName: string;
       targetSlot: string;
@@ -1309,52 +1428,104 @@ ${rawResumeText}`;
       reason: string;
     } | null = null;
 
-    Array.from(files).forEach((file) => {
+    for (const rawItem of Array.from(files)) {
+      const isRealFile = typeof File !== 'undefined' && rawItem instanceof File;
+      const isImage =
+        isRealFile &&
+        (rawItem.type.startsWith('image/') || /\.(jpe?g|png|webp)$/i.test(rawItem.name));
+      const isPdf =
+        isRealFile &&
+        (rawItem.type === 'application/pdf' || /\.pdf$/i.test(rawItem.name));
+
+      if (isRealFile && !isImage && !isPdf) {
+        setFormError(
+          `Unsupported file type for "${rawItem.name}". Please upload PDF, JPG, PNG, or WEBP.`
+        );
+        continue;
+      }
+
+      if (isRealFile && isPdf && rawItem.size > MAX_PDF_FILE_BYTES) {
+        setFormError(
+          `"${rawItem.name}" is ${formatBytesShort(rawItem.size)} — max allowed per PDF is ${formatBytesShort(MAX_PDF_FILE_BYTES)} to save Firebase storage.`
+        );
+        continue;
+      }
+
+      if (isRealFile && isImage && rawItem.size > MAX_IMAGE_SOURCE_BYTES) {
+        setFormError(
+          `"${rawItem.name}" exceeds ${formatBytesShort(MAX_IMAGE_SOURCE_BYTES)} source image limit.`
+        );
+        continue;
+      }
+
+      let finalName = rawItem.name;
+      let finalBytes = rawItem.size;
+      let finalExt = rawItem.name.split('.').pop()?.toUpperCase() || 'PDF';
+
+      if (isRealFile && isImage) {
+        try {
+          const compressed = await compressImageInBrowser(rawItem, {
+            maxSide: 1280,
+            quality: 0.68,
+            squareCrop: false,
+          });
+          if (compressed.size > MAX_STANDARD_IMAGE_BYTES) {
+            setFormError(
+              `"${rawItem.name}" is still ${formatBytesShort(compressed.size)} after compression (max ${formatBytesShort(MAX_STANDARD_IMAGE_BYTES)} per image).`
+            );
+            continue;
+          }
+          finalName = compressed.name;
+          finalBytes = compressed.size;
+          finalExt = 'JPG';
+        } catch {
+          setFormError(`Failed to compress "${rawItem.name}". Please try another image.`);
+          continue;
+        }
+      }
+
+      if (runningTotalBytes + finalBytes > MAX_TOTAL_DOCKET_BYTES) {
+        setFormError(
+          `Cannot attach "${finalName}": total application files would exceed the 8.00 MB free-tier cap (${formatBytesShort(runningTotalBytes)} currently used).`
+        );
+        break;
+      }
+
       const { category, autoCorrected, originalCategory, correctionReason, sectionGroup } =
-        classifyAndAutoCorrect(file.name, targetSlot);
+        classifyAndAutoCorrect(finalName, targetSlot);
 
-      const sizeStr =
-        file.size > 1024 * 1024
-          ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
-          : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+      runningTotalBytes += finalBytes;
 
-      const doc: ApplicantDocument = {
+      newDocs.push({
         id: `doc-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        name: file.name,
-        type: file.name.split('.').pop()?.toUpperCase() || 'PDF',
+        name: finalName,
+        type: finalExt,
         status: 'Uploaded',
-        fileSize: sizeStr,
+        fileSize: formatBytesShort(finalBytes),
         category,
         sectionGroup,
         autoCorrected,
         originalCategory,
         correctionReason,
         uploadedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
-
-      newDocs.push(doc);
+      });
 
       if (autoCorrected) {
         lastCorrection = {
-          fileName: file.name,
+          fileName: finalName,
           targetSlot: originalCategory || targetSlot || '',
           detectedCategory: category,
           reason: correctionReason || '',
         };
       }
-    });
+    }
 
     if (newDocs.length > 0) {
       setDocumentsUploaded((prev) => [...prev, ...newDocs]);
     }
 
     if (lastCorrection) {
-      const alertData = lastCorrection as {
-        fileName: string;
-        targetSlot: string;
-        detectedCategory: string;
-        reason: string;
-      };
+      const alertData = lastCorrection;
       setAutoCorrectionAlert(alertData);
       if (correctionTimeoutRef.current !== null) {
         window.clearTimeout(correctionTimeoutRef.current);
@@ -1366,6 +1537,27 @@ ${rawResumeText}`;
   };
 
   const handleUploadLetterPdf = (file: File) => {
+    setFormError(null);
+    if (file.size > MAX_PDF_FILE_BYTES) {
+      setFormError(
+        `Application letter PDF is ${formatBytesShort(file.size)} — max allowed is ${formatBytesShort(MAX_PDF_FILE_BYTES)} to save Firebase storage.`
+      );
+      return;
+    }
+
+    const filteredDocs = documentsUploaded.filter(
+      (d) => !d.name.toLowerCase().includes('application_letter')
+    );
+    const currentBytes = filteredDocs.reduce(
+      (acc, d) => acc + parseSizeToBytes(d.fileSize),
+      0
+    );
+
+    if (currentBytes + file.size > MAX_TOTAL_DOCKET_BYTES) {
+      setFormError('Adding this PDF exceeds the 8.00 MB total application storage cap.');
+      return;
+    }
+
     setLetterUploadedFileName(file.name);
     setLetterSuccessNotice(`Attached PDF Application Letter: "${file.name}"`);
 
@@ -1374,18 +1566,72 @@ ${rawResumeText}`;
       name: file.name,
       type: 'PDF',
       status: 'Uploaded',
-      fileSize:
-        file.size > 1024 * 1024
-          ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
-          : '1.4 MB',
+      fileSize: formatBytesShort(file.size),
       category: 'PL',
       sectionGroup: 'file_uploads',
       uploadedAt: 'Just now',
     };
-    setDocumentsUploaded((prev) => [
-      ...prev.filter((d) => !d.name.toLowerCase().includes('application_letter')),
-      doc,
-    ]);
+    setDocumentsUploaded([...filteredDocs, doc]);
+  };
+
+  const handleUpload1x1Photo = async (file: File) => {
+    setFormError(null);
+    if (!file.type.startsWith('image/') && !/\.(jpe?g|png|webp)$/i.test(file.name)) {
+      setFormError('Please select a JPG, PNG, or WEBP image for the 1x1 photo.');
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_SOURCE_BYTES) {
+      setFormError(
+        `1x1 photo source exceeds ${formatBytesShort(MAX_IMAGE_SOURCE_BYTES)}. Choose a smaller image.`
+      );
+      return;
+    }
+
+    try {
+      const compressed = await compressImageInBrowser(file, {
+        maxSide: 600,
+        quality: 0.72,
+        squareCrop: true,
+      });
+
+      if (compressed.size > MAX_1X1_PHOTO_BYTES) {
+        setFormError(
+          `Compressed 1x1 photo is ${formatBytesShort(compressed.size)} — max allowed is ${formatBytesShort(MAX_1X1_PHOTO_BYTES)}.`
+        );
+        return;
+      }
+
+      const otherDocsBytes = documentsUploaded
+        .filter((d) => !d.name.startsWith('1x1_Photo_'))
+        .reduce((acc, d) => acc + parseSizeToBytes(d.fileSize), 0);
+
+      if (otherDocsBytes + compressed.size > MAX_TOTAL_DOCKET_BYTES) {
+        setFormError('Adding the 1x1 photo exceeds the 8.00 MB total application storage cap.');
+        return;
+      }
+
+      setPhoto1x1Preview(URL.createObjectURL(compressed));
+      const safeSurname = (personalInfo.surname || 'Applicant').replace(/[^\w-]+/g, '_');
+
+      const photoDoc: ApplicantDocument = {
+        id: `photo-1x1-${Date.now()}`,
+        name: `1x1_Photo_${safeSurname}_compressed.jpg`,
+        type: 'JPG',
+        status: 'Uploaded',
+        fileSize: formatBytesShort(compressed.size),
+        category: 'CERT',
+        sectionGroup: 'other_documents',
+        uploadedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      };
+
+      setDocumentsUploaded((prev) => [
+        ...prev.filter((d) => !d.name.startsWith('1x1_Photo_')),
+        photoDoc,
+      ]);
+    } catch {
+      setFormError('Unable to compress 1x1 photo. Try another image file.');
+    }
   };
 
   const handleTestAutoCorrection = (
@@ -1401,7 +1647,7 @@ ${rawResumeText}`;
       mockFile = { name: 'PRC_Board_Rating_Certificate_RA1080.pdf', size: 920000 };
       wrongSlot = 'TRAININGS';
     } else {
-      mockFile = { name: 'Official_TOR_Transcript_of_Grades.pdf', size: 3100000 };
+      mockFile = { name: 'Official_TOR_Transcript_of_Grades.pdf', size: 2200000 };
       wrongSlot = 'WE';
     }
 
@@ -1410,7 +1656,13 @@ ${rawResumeText}`;
 
   const handleRemoveDoc = (id?: string) => {
     if (!id) return;
-    setDocumentsUploaded((prev) => prev.filter((d) => d.id !== id));
+    setDocumentsUploaded((prev) => {
+      const target = prev.find((d) => d.id === id);
+      if (target?.name.startsWith('1x1_Photo_')) {
+        setPhoto1x1Preview('');
+      }
+      return prev.filter((d) => d.id !== id);
+    });
   };
 
   const handleSubmitApplication = async () => {
@@ -1449,6 +1701,14 @@ ${rawResumeText}`;
         'Please ensure Plantilla (PL) and Eligibility documents are attached under Section 4 (File Uploads).'
       );
       setActiveSection('file_uploads');
+      return;
+    }
+
+    if (totalUploadedBytes > MAX_TOTAL_DOCKET_BYTES) {
+      setFormError(
+        `Total uploaded files (${formatBytesShort(totalUploadedBytes)}) exceed the 8.00 MB limit. Remove a file before submitting.`
+      );
+      setActiveSection('other_documents');
       return;
     }
 
@@ -1635,9 +1895,10 @@ ${rawResumeText}`;
     documentsUploaded.some((d) => d.category === cat.code)
   ).length;
 
-  const otherUploadCount = OTHER_CATEGORIES.filter((cat) =>
-    documentsUploaded.some((d) => d.category === cat.code)
-  ).length;
+  const otherUploadCount =
+    OTHER_CATEGORIES.filter((cat) =>
+      documentsUploaded.some((d) => d.category === cat.code)
+    ).length + (has1x1Photo ? 1 : 0);
 
   if (submissionSuccess) {
     return (
@@ -2140,12 +2401,12 @@ ${rawResumeText}`;
               className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
                 activeSection === 'other_documents'
                   ? 'bg-[#C69214] text-[#071A2F]'
-                  : otherUploadCount >= 6
+                  : otherUploadCount >= 7
                   ? 'bg-emerald-100 text-[#0D4F3C]'
                   : 'bg-slate-200 text-[#0F172A]'
               }`}
             >
-              {otherUploadCount >= 6 && activeSection !== 'other_documents' ? (
+              {otherUploadCount >= 7 && activeSection !== 'other_documents' ? (
                 <Check className="w-3.5 h-3.5 text-[#0D4F3C]"/>
               ) : (
                 '5'
@@ -2158,7 +2419,7 @@ ${rawResumeText}`;
                   activeSection === 'other_documents' ? 'text-slate-200' : 'text-[#475569]'
                 }`}
               >
-                TOR, Dipl, PCR ({otherUploadCount}/7)
+                TOR, Dipl, 1x1 ({otherUploadCount}/8)
               </span>
             </div>
           </button>
@@ -2328,7 +2589,7 @@ ${rawResumeText}`;
                   className="h-9 bg-[#0F3557] hover:bg-[#071A2F] text-white text-xs font-bold px-4 rounded-xs inline-flex items-center gap-1.5 shadow-2xs transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <Upload className="w-3.5 h-3.5 text-[#C69214]"/>
-                  <span>Upload Signed PDF Application Letter</span>
+                  <span>Upload Signed PDF Application Letter (Max 2.5 MB)</span>
                 </button>
 
                 {applicationLetterText && (
@@ -3830,7 +4091,7 @@ ${rawResumeText}`;
                   <h3
                     className="font-bold text-[#0F172A] text-lg flex items-center gap-2 leading-[1.35] tracking-wide"
                     style={PORTAL_HEADING_STYLE}
-                  >
+                >
                     <Calendar className="w-4 h-4 text-[#0F3557]"/>
                     <span>VII. Learning and Development (L&amp;D) Interventions / Trainings</span>
                   </h3>
@@ -4611,12 +4872,10 @@ ${rawResumeText}`;
                   Upload Plantilla (PL), Eligibility, Trainings, and Work Experience (WE)
                 </h3>
                 <p className="text-xs leading-[1.55] text-slate-200 mt-0.5 font-normal">
-                  Drag and drop files into their slots, or use the universal classifier. Misplaced
-                  files are{' '}
-                  <strong className="font-semibold text-white">
-                    automatically organized and corrected
-                  </strong>{' '}
-                  into their proper category.
+                  Drag and drop files into their slots, or use the universal classifier. Images are
+                  auto-compressed per upload and total application files are capped at{' '}
+                  <strong className="font-semibold text-white">8.00 MB</strong> to keep storage
+                  within free-tier limits.
                 </p>
               </div>
             </div>
@@ -4636,6 +4895,7 @@ ${rawResumeText}`;
                 ref={universalInputRef}
                 type="file"
                 multiple
+                accept=".pdf,image/jpeg,image/png,image/webp"
                 className="hidden"
                 onChange={(e) => {
                   if (e.target.files) {
@@ -4648,11 +4908,11 @@ ${rawResumeText}`;
               </div>
               <div className="text-xs">
                 <span className="font-bold text-white">
-                  Click or drag &amp; drop files here to auto-classify
+                  Click or drag &amp; drop files here to auto-classify &amp; compress
                 </span>
                 <p className="text-xs text-slate-200 mt-0.5 font-normal">
-                  Universal scanner: automatically identifies Plantilla, Eligibility, Trainings, or
-                  Work Experience.
+                  Max 2.50 MB per PDF • Images auto-compressed to JPG (max 1.50 MB) • 8.00 MB max
+                  per applicant ({formatBytesShort(totalUploadedBytes)} / 8.00 MB used).
                 </p>
               </div>
             </div>
@@ -4779,6 +5039,7 @@ ${rawResumeText}`;
                         slotInputRefs.current[cat.code] = el;
                       }}
                       type="file"
+                      accept=".pdf,image/jpeg,image/png,image/webp"
                       className="hidden"
                       onChange={(e) => {
                         if (e.target.files) {
@@ -4828,27 +5089,44 @@ ${rawResumeText}`;
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#DCE2E8]">
               <div>
                 <span className="text-xs font-bold uppercase text-[#0F3557] tracking-wider block mb-0.5">
-                  Section 5 of 6 • Supplementary Documents Checklist
+                  Section 5 of 6 • Supplementary Documents &amp; 1x1 Photo Checklist
                 </span>
                 <h3
                   className="text-xl sm:text-2xl font-bold text-[#0F172A] leading-[1.35] tracking-wide"
                   style={PORTAL_HEADING_STYLE}
                 >
-                  Other Documents &amp; Compliance Attachments
+                  Other Documents, 1x1 Photo &amp; Compliance Attachments
                 </h3>
                 <p className="text-xs leading-[1.55] text-[#475569] mt-0.5 font-normal">
                   Upload your Transcript of Records (TOR), Diploma, Registration (REG), Certificates
-                  (CERT), Sworn Statements (SWORNS), Performance Commitment and Review (PCR), and
-                  Potential documents.
+                  (CERT), Sworn Statements (SWORNS), Performance Commitment and Review (PCR),
+                  Potential documents, and 1x1 ID Photo. All image uploads are compressed
+                  automatically.
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs bg-[#F6F7F9] p-3 rounded-xs border border-[#DCE2E8]">
-              <span className="font-bold text-[#0F172A]">Other Documents Uploaded:</span>
-              <span className="font-bold text-[#0F3557] bg-white px-2.5 py-1 rounded-xs border border-[#DCE2E8]">
-                {otherUploadCount} of 7 Categories Attached
-              </span>
+            <div className="bg-[#F6F7F9] p-3.5 rounded-xs border border-[#DCE2E8] space-y-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-[#0F172A]">Other Documents Uploaded:</span>
+                <span className="font-bold text-[#0F3557] bg-white px-2.5 py-1 rounded-xs border border-[#DCE2E8]">
+                  {otherUploadCount} of 8 Categories Attached • {formatBytesShort(totalUploadedBytes)} /
+                  8.00 MB Used
+                </span>
+              </div>
+              <div className="w-full h-2 bg-slate-200 rounded-xs overflow-hidden">
+                <div
+                  className={`h-full transition-all ${
+                    totalUsagePercent >= 90 ? 'bg-rose-600' : 'bg-[#0F3557]'
+                  }`}
+                  style={{ width: `${totalUsagePercent}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-[#475569] font-normal">
+                Free-tier storage guard: Max 8.00 MB total per applicant, max 2.50 MB per PDF, and
+                max 600 KB for compressed 1x1 photo. Archive/remove closed-batch files periodically
+                and monitor download bandwidth to stay free.
+              </p>
             </div>
           </div>
 
@@ -4935,6 +5213,7 @@ ${rawResumeText}`;
                         slotInputRefs.current[cat.code] = el;
                       }}
                       type="file"
+                      accept=".pdf,image/jpeg,image/png,image/webp"
                       className="hidden"
                       onChange={(e) => {
                         if (e.target.files) {
@@ -4954,6 +5233,102 @@ ${rawResumeText}`;
                 </div>
               );
             })}
+
+            {/* 8th Card in Section 5: 1x1 Photo Upload */}
+            <div
+              className={`bg-white rounded-md border p-4 space-y-3 transition-all flex flex-col justify-between shadow-2xs ${
+                has1x1Photo ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-[#DCE2E8]'
+              }`}
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="w-8 h-8 rounded-xs bg-[#0F3557] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                    1x1
+                  </span>
+                  {has1x1Photo ? (
+                    <span className="bg-emerald-50 text-[#0D4F3C] border border-emerald-200 text-xs font-bold px-2 py-0.5 rounded-xs flex items-center gap-1">
+                      <Check className="w-3 h-3 text-[#0D4F3C]"/>
+                      <span>Attached</span>
+                    </span>
+                  ) : (
+                    <span className="bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60 text-xs font-bold px-2 py-0.5 rounded-xs">
+                      Required
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <div className="w-14 h-14 rounded-xs border border-[#DCE2E8] bg-[#F6F7F9] overflow-hidden flex items-center justify-center shrink-0">
+                    {photo1x1Preview ? (
+                      <img
+                        src={photo1x1Preview}
+                        alt="1x1 Applicant Photo"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-[11px] font-bold text-[#475569]">1x1</span>
+                    )}
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-sm text-[#0F172A]">1x1 ID Photo</h4>
+                    <p className="text-xs leading-[1.5] text-[#475569] font-normal">
+                      Auto-cropped 1:1 (600x600px) &amp; compressed to JPG (max 600 KB).
+                    </p>
+                  </div>
+                </div>
+
+                {has1x1Photo && (
+                  <div className="space-y-1 pt-2 border-t border-[#DCE2E8]">
+                    {documentsUploaded
+                      .filter((d) => d.name.startsWith('1x1_Photo_'))
+                      .map((doc) => (
+                        <div
+                          key={doc.id}
+                          className="bg-[#F6F7F9] p-2 rounded-xs border border-[#DCE2E8] flex items-center justify-between gap-1.5 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <span className="font-bold text-[#0F172A] block truncate text-xs">
+                              {doc.name}
+                            </span>
+                            <span className="text-xs text-[#475569] font-normal">
+                              {doc.fileSize}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveDoc(doc.id)}
+                            className="text-rose-600 hover:text-rose-800 p-1 shrink-0 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5"/>
+                          </button>
+                        </div>
+                      ))}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <input
+                  ref={photo1x1InputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={(e) => {
+                    if (e.target.files?.[0]) {
+                      handleUpload1x1Photo(e.target.files[0]);
+                    }
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => photo1x1InputRef.current?.click()}
+                  className="h-9 w-full bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F3557] border border-[#DCE2E8] rounded-xs text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <Upload className="w-3.5 h-3.5 text-[#C69214]"/>
+                  <span>Upload 1x1 Photo</span>
+                </button>
+              </div>
+            </div>
           </div>
 
           <div className="flex items-center justify-between gap-3 pt-1">
@@ -5031,53 +5406,72 @@ ${rawResumeText}`;
                 </button>
               </div>
 
-              <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#0F172A] flex items-center gap-1.5">
-                    <User className="w-4 h-4 text-[#0F3557]"/>
-                    <span>2. Personal Data Sheet (PDS)</span>
-                  </span>
-                  <span className="bg-emerald-50 text-[#0D4F3C] border border-emerald-200 text-xs font-bold px-2 py-0.5 rounded-xs">
-                    CS Form 212 Accomplished
-                  </span>
-                </div>
-                <div className="grid grid-cols-2 gap-1 text-xs text-[#475569] font-normal">
-                  <span>
-                    Name:{' '}
-                    <strong className="font-semibold text-[#0F172A]">
-                      {personalInfo.fullName || 'Not yet entered'}
-                    </strong>
-                  </span>
-                  <span>
-                    Education:{' '}
-                    <strong className="font-semibold text-[#0F172A]">
-                      {education.length} entries
-                    </strong>
-                  </span>
-                  <span>
-                    Eligibility:{' '}
-                    <strong className="font-semibold text-[#0F172A]">
-                      {eligibility.length} entries
-                    </strong>
-                  </span>
-                  <span>
-                    Experience:{' '}
-                    <strong className="font-semibold text-[#0F172A]">
-                      {workExperience.length} entries
-                    </strong>
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveSection('pds')}
-                  className="text-xs font-bold text-[#0F3557] hover:underline cursor-pointer"
-                >
-                  Edit PDS Fields →
-                </button>
-              </div>
+              {(() => {
+                const resolvedName = (
+                  personalInfo.fullName || buildFullName(personalInfo)
+                ).trim();
+                const hasCoreEntries =
+                  education.length > 0 ||
+                  eligibility.length > 0 ||
+                  workExperience.length > 0;
+                const isPdsAccomplished = Boolean(resolvedName && hasCoreEntries);
+
+                return (
+                  <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#0F172A] flex items-center gap-1.5">
+                        <User className="w-4 h-4 text-[#0F3557]"/>
+                        <span>2. Personal Data Sheet (PDS)</span>
+                      </span>
+                      {isPdsAccomplished ? (
+                        <span className="bg-emerald-50 text-[#0D4F3C] border border-emerald-200 text-xs font-bold px-2 py-0.5 rounded-xs">
+                          CS Form 212 Accomplished
+                        </span>
+                      ) : (
+                        <span className="bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60 text-xs font-bold px-2 py-0.5 rounded-xs">
+                          Incomplete / Pending
+                        </span>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-1 text-xs text-[#475569] font-normal">
+                      <span>
+                        Name:{' '}
+                        <strong className="font-semibold text-[#0F172A]">
+                          {resolvedName || 'Not yet entered'}
+                        </strong>
+                      </span>
+                      <span>
+                        Education:{' '}
+                        <strong className="font-semibold text-[#0F172A]">
+                          {education.length} entries
+                        </strong>
+                      </span>
+                      <span>
+                        Eligibility:{' '}
+                        <strong className="font-semibold text-[#0F172A]">
+                          {eligibility.length} entries
+                        </strong>
+                      </span>
+                      <span>
+                        Experience:{' '}
+                        <strong className="font-semibold text-[#0F172A]">
+                          {workExperience.length} entries
+                        </strong>
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveSection('pds')}
+                      className="text-xs font-bold text-[#0F3557] hover:underline cursor-pointer"
+                    >
+                      Edit PDS Fields →
+                    </button>
+                  </div>
+                );
+              })()}
 
               <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-[#0F172A] flex items-center gap-1.5">
                     <Building2 className="w-4 h-4 text-[#0F3557]"/>
                     <span>3. Target Position &amp; QS Fit</span>
@@ -5095,18 +5489,18 @@ ${rawResumeText}`;
               </div>
 
               <div className="bg-[#F6F7F9] p-4 rounded-xs border border-[#DCE2E8] space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-[#0F172A] flex items-center gap-1.5">
                     <Paperclip className="w-4 h-4 text-[#0F3557]"/>
                     <span>4 &amp; 5. Documents Attached</span>
                   </span>
                   <span className="font-bold text-[#0F3557]">
-                    {documentsUploaded.length} files attached
+                    {documentsUploaded.length} files ({formatBytesShort(totalUploadedBytes)} / 8.00 MB)
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-xs text-[#475569] font-normal">
                   <span>Primary Plantilla Files: {primaryUploadCount}/4</span>
-                  <span>Other Documents: {otherUploadCount}/7</span>
+                  <span>Other Docs &amp; 1x1: {otherUploadCount}/8</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   <button
@@ -5122,14 +5516,14 @@ ${rawResumeText}`;
                     onClick={() => setActiveSection('other_documents')}
                     className="text-xs font-bold text-[#0F3557] hover:underline cursor-pointer"
                   >
-                    Manage Other Docs →
+                    Manage Other Docs &amp; 1x1 →
                   </button>
                 </div>
               </div>
             </div>
 
             <div className="bg-[#FBF7EC] border border-[#C69214]/60 rounded-xs p-4 space-y-3 text-xs leading-[1.55]">
-              <span className="font-bold text-[#071A2F] block text-xs flex items-center gap-1.5">
+              <span className="font-bold text-[#071A2F] text-xs flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-[#C69214]"/>
                 <span>Applicant Affirmation and Digital Certification</span>
               </span>
@@ -5143,7 +5537,7 @@ ${rawResumeText}`;
                 <div className="text-xs text-[#475569] font-normal">
                   Applicant:{' '}
                   <strong className="font-semibold text-[#0F172A]">
-                    {personalInfo.fullName || 'Applicant'}
+                    {(personalInfo.fullName || buildFullName(personalInfo)).trim() || 'Applicant'}
                   </strong>{' '}
                   • Date: {new Date().toLocaleDateString('en-PH')}
                 </div>
