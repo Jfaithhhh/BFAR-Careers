@@ -96,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header
-      className="w-full bg-white border-b border-[#DCE2E8] shadow-2xs text-[#0F172A]"
+      className="w-full bg-white border-b border-[#DCE2E8] shadow-2xs text-[#0F172A] overflow-x-hidden"
       style={MERRIWEATHER_FONT_STYLE}
     >
       {/* Top GOVPH Utility Bar */}
@@ -106,10 +106,10 @@ export const Header: React.FC<HeaderProps> = ({
       >
         <div className="flex flex-wrap xl:flex-nowrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <span className="bg-[#C69214] text-[#071A2F] font-black px-2 py-0.5 rounded-xs text-[10px] tracking-wider uppercase shrink-0 whitespace-nowrap">
+            <span className="bg-[#C69214] text-[#071A2F] font-black px-2 py-0.5 rounded-xs text-[10px] tracking-wider uppercase shrink-0">
               GOVPH
             </span>
-            <span className="font-bold tracking-wide uppercase text-white whitespace-nowrap">
+            <span className="font-bold tracking-wide uppercase text-white">
               Republic of the Philippines
             </span>
             <span className="text-slate-400 hidden sm:inline">|</span>
@@ -118,55 +118,59 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 shrink-0">
-            <span className="text-[11px] font-normal text-[#C69214] tabular-nums whitespace-nowrap">
+          <div className="flex flex-wrap items-center justify-start sm:justify-end gap-1.5 sm:gap-2 w-full xl:w-auto min-w-0">
+            <span className="text-[10px] sm:text-[11px] font-normal text-[#C69214] tabular-nums">
               {pstLabel}
             </span>
             <a
               href="https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/"
               target="_blank"
               rel="noreferrer"
-              className="text-white hover:text-[#C69214] inline-flex items-center gap-1 underline-offset-2 hover:underline shrink-0 text-[11px] whitespace-nowrap"
+              className="text-white hover:text-[#C69214] inline-flex items-center gap-1 underline-offset-2 hover:underline text-[10px] sm:text-[11px]"
             >
               <span>bfar.da.gov.ph/careers</span>
               <ExternalLink className="w-3.5 h-3.5 text-[#C69214] shrink-0" />
             </a>
 
-            <button
-              type="button"
-              onClick={() => setActiveTab('admin')}
-              aria-current={activeTab === 'admin' ? 'page' : undefined}
-              className={`h-7 px-3 rounded-md border text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap ${
-                activeTab === 'admin'
-                  ? 'bg-[#C69214] text-[#071A2F] border-[#C69214]'
-                  : 'bg-[#0F3557] hover:bg-[#024794] text-white border-white/20'
-              }`}
-            >
-              <LogIn className="w-3.5 h-3.5 text-[#C69214] shrink-0" />
-              <span>{isAdminAuthenticated ? 'Staff Portal' : 'Staff Sign In'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={handleAdminSwitchToggle}
-              aria-pressed={isHrAdminMode}
-              title="Toggle HR & HRMPSB Portal mode"
-              className={`h-7 pl-3 pr-1.5 rounded-full border inline-flex items-center gap-2 text-[11px] font-bold cursor-pointer shrink-0 whitespace-nowrap transition-colors ${
-                isHrAdminMode
-                  ? 'bg-[#0F3557] border-[#C69214] text-white'
-                  : 'bg-[#0F3557] hover:bg-[#024794] border-white/20 text-white'
-              }`}
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-[#C69214] shrink-0" />
-              <span>HR &amp; HRMPSB Portal (Restricted)</span>
-              <span
-                className={`w-4 h-4 rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${
-                  isHrAdminMode ? 'bg-[#0D4F3C] text-emerald-300' : 'bg-white/25 text-white'
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 max-w-full">
+              <button
+                type="button"
+                onClick={() => setActiveTab('admin')}
+                aria-current={activeTab === 'admin' ? 'page' : undefined}
+                className={`min-h-7 px-2.5 sm:px-3 py-1 rounded-md border text-[10px] sm:text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                  activeTab === 'admin'
+                    ? 'bg-[#C69214] text-[#071A2F] border-[#C69214]'
+                    : 'bg-[#0F3557] hover:bg-[#024794] text-white border-white/20'
                 }`}
               >
-                <span className="w-2 h-2 rounded-full bg-current" />
-              </span>
-            </button>
+                <LogIn className="w-3.5 h-3.5 text-[#C69214] shrink-0" />
+                <span>{isAdminAuthenticated ? 'Staff Portal' : 'Staff Sign In'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleAdminSwitchToggle}
+                aria-pressed={isHrAdminMode}
+                title="Toggle HR & HRMPSB Portal mode"
+                className={`min-h-7 pl-2.5 sm:pl-3 pr-1.5 py-1 rounded-full border inline-flex items-center gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-bold cursor-pointer transition-colors max-w-full ${
+                  isHrAdminMode
+                    ? 'bg-[#0F3557] border-[#C69214] text-white'
+                    : 'bg-[#0F3557] hover:bg-[#024794] border-white/20 text-white'
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-[#C69214] shrink-0" />
+                <span className="text-left leading-tight">
+                  HR &amp; HRMPSB Portal (Restricted)
+                </span>
+                <span
+                  className={`w-4 h-4 rounded-full inline-flex items-center justify-center shrink-0 transition-colors ${
+                    isHrAdminMode ? 'bg-[#0D4F3C] text-emerald-300' : 'bg-white/25 text-white'
+                  }`}
+                >
+                  <span className="w-2 h-2 rounded-full bg-current" />
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -174,14 +178,14 @@ export const Header: React.FC<HeaderProps> = ({
       {/* Main Agency Masthead */}
       <div className="w-full bg-white px-4 sm:px-6 lg:px-8 py-5 border-b border-[#DCE2E8]">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex items-center gap-4 sm:gap-5 min-w-0">
-            <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-3.5 sm:gap-5 min-w-0">
+            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
               {activeGovSealSrc && (
                 <img
                   src={activeGovSealSrc}
                   alt="Republic of the Philippines Seal"
                   onError={() => setGovSealSrcIdx((prev) => prev + 1)}
-                  className="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0"
+                  className="w-14 h-14 sm:w-20 sm:h-20 object-contain shrink-0"
                 />
               )}
 
@@ -190,7 +194,7 @@ export const Header: React.FC<HeaderProps> = ({
                   src={activeBfarLogoSrc}
                   alt="Department of Agriculture - Bureau of Fisheries and Aquatic Resources"
                   onError={() => setBfarLogoSrcIdx((prev) => prev + 1)}
-                  className="w-16 h-16 sm:w-20 sm:h-20 object-contain shrink-0"
+                  className="w-14 h-14 sm:w-20 sm:h-20 object-contain shrink-0"
                 />
               )}
             </div>
@@ -199,11 +203,11 @@ export const Header: React.FC<HeaderProps> = ({
               <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#475569] leading-snug">
                 Republic of the Philippines &bull; Department of Agriculture
               </p>
-              <h1 className="text-lg sm:text-2xl lg:text-[26px] font-black tracking-tight text-[#0F3557] uppercase leading-tight">
+              <h1 className="text-base sm:text-2xl lg:text-[26px] font-black tracking-tight text-[#0F3557] uppercase leading-tight">
                 Bureau of Fisheries and Aquatic Resources
               </h1>
               <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs">
-                <span className="bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60 font-bold px-2.5 py-0.5 rounded-xs whitespace-nowrap">
+                <span className="bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60 font-bold px-2.5 py-0.5 rounded-xs">
                   Central Office (NCR) &bull; Quezon City
                 </span>
                 <span className="text-[#475569]">
@@ -228,7 +232,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div
             role="tablist"
             aria-label="Portal sections"
-            className="inline-flex flex-wrap items-center justify-center bg-white p-1 rounded-lg border border-[#DCE2E8] shadow-2xs gap-1 sm:gap-0 sm:divide-x sm:divide-[#DCE2E8]"
+            className="inline-flex flex-wrap items-center justify-center bg-white p-1 rounded-lg border border-[#DCE2E8] shadow-2xs gap-1 sm:gap-0 sm:divide-x sm:divide-[#DCE2E8] max-w-full"
           >
             <button
               type="button"
@@ -236,7 +240,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-selected={activeTab === 'jobs'}
               aria-current={activeTab === 'jobs' ? 'page' : undefined}
               onClick={() => setActiveTab('jobs')}
-              className={`h-9 sm:h-10 px-4 rounded-md sm:rounded-none sm:rounded-l-md text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-9 sm:h-10 px-3 sm:px-4 py-1.5 sm:py-0 rounded-md sm:rounded-none sm:rounded-l-md text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer ${
                 activeTab === 'jobs'
                   ? 'bg-[#0F3557] text-white'
                   : 'bg-white hover:bg-[#F6F7F9] text-[#0F172A]'
@@ -269,7 +273,7 @@ export const Header: React.FC<HeaderProps> = ({
                   aria-selected={activeTab === 'apply'}
                   aria-current={activeTab === 'apply' ? 'page' : undefined}
                   onClick={() => setActiveTab('apply')}
-                  className={`h-9 sm:h-10 px-4 rounded-md sm:rounded-none text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-9 sm:h-10 px-3 sm:px-4 py-1.5 sm:py-0 rounded-md sm:rounded-none text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer ${
                     activeTab === 'apply'
                       ? 'bg-[#0F3557] text-white'
                       : 'bg-white hover:bg-[#F6F7F9] text-[#0F172A]'
@@ -298,7 +302,7 @@ export const Header: React.FC<HeaderProps> = ({
                   aria-selected={activeTab === 'internal'}
                   aria-current={activeTab === 'internal' ? 'page' : undefined}
                   onClick={() => setActiveTab('internal')}
-                  className={`h-9 sm:h-10 px-4 rounded-md sm:rounded-none text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-9 sm:h-10 px-3 sm:px-4 py-1.5 sm:py-0 rounded-md sm:rounded-none text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer ${
                     activeTab === 'internal'
                       ? 'bg-[#0F3557] text-white'
                       : 'bg-white hover:bg-[#F6F7F9] text-[#0F172A]'
@@ -340,7 +344,7 @@ export const Header: React.FC<HeaderProps> = ({
               aria-selected={activeTab === 'track'}
               aria-current={activeTab === 'track' ? 'page' : undefined}
               onClick={() => setActiveTab('track')}
-              className={`h-9 sm:h-10 px-4 rounded-md sm:rounded-none sm:rounded-r-md text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-9 sm:h-10 px-3 sm:px-4 py-1.5 sm:py-0 rounded-md sm:rounded-none sm:rounded-r-md text-xs sm:text-sm font-bold inline-flex items-center gap-2 transition-colors cursor-pointer ${
                 activeTab === 'track'
                   ? 'bg-[#0F3557] text-white'
                   : 'bg-white hover:bg-[#F6F7F9] text-[#0F172A]'
