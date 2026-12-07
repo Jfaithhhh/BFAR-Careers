@@ -35,14 +35,14 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-xs leading-[1.55]">
           {/* Column 1: Agency & Seal */}
           <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5 shrink-0 bg-white px-2 py-1 rounded-xs border border-[#DCE2E8] shadow-2xs">
+            <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-1.5 shrink-0 bg-transparent">
                 {activeGovSealSrc && (
                   <img
                     src={activeGovSealSrc}
                     alt="Republic of the Philippines Seal"
                     onError={() => setGovSealSrcIdx((prev) => prev + 1)}
-                    className="w-9 h-9 object-contain"
+                    className="w-10 h-10 object-contain bg-transparent drop-shadow-[0_0_2px_rgba(255,255,255,0.45)]"
                   />
                 )}
                 {activeBfarLogoSrc && (
@@ -50,7 +50,7 @@ export const Footer: React.FC = () => {
                     src={activeBfarLogoSrc}
                     alt="Department of Agriculture - BFAR Logo"
                     onError={() => setBfarLogoSrcIdx((prev) => prev + 1)}
-                    className="w-9 h-9 object-contain"
+                    className="w-10 h-10 object-contain bg-transparent drop-shadow-[0_0_2px_rgba(255,255,255,0.45)]"
                   />
                 )}
               </div>
@@ -189,11 +189,9 @@ export const Footer: React.FC = () => {
               Equal Opportunity Principle
             </h2>
             <p className="text-xs text-slate-200 font-normal">
-              The Bureau of Fisheries and Aquatic Resources adheres to the Civil Service
-              Commission&apos;s Equal Employment Opportunity Principle (EEOP). There shall be no
-              discrimination in the selection of employees on account of age, sex, sexual orientation
-              and gender identity, civil status, disability, religion, ethnicity, or political
-              affiliation.
+              BFAR follows the Civil Service Commission&rsquo;s Equal Employment Opportunity
+              Principle, ensuring fair hiring without discrimination based on age, sex, gender
+              identity, civil status, disability, religion, ethnicity, or political affiliation.
             </p>
             <p className="text-xs text-[#FBF7EC] font-bold">
               Hotline: (02) 8539-5685 &bull; Email: hrmpsb@bfar.da.gov.ph
