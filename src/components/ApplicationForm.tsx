@@ -1,6 +1,13 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { getAuth } from 'firebase/auth';
 import {
+  getStorage,
+  ref as storageRef,
+  uploadBytes,
+  getDownloadURL,
+  deleteObject,
+} from 'firebase/storage';
+import {
   PlantillaJob,
   ApplicationRecord,
   ApplicantDocument,
@@ -51,6 +58,8 @@ import {
   Globe,
 } from 'lucide-react';
 
+const BFAR_CAREERS_URL = 'https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/';
+
 interface ApplicationFormProps {
   jobs: PlantillaJob[];
   selectedJobId?: string;
@@ -81,8 +90,14 @@ interface CategoryConfig {
   sampleFileName: string;
 }
 
+type StoredApplicantDocument = ApplicantDocument & {
+  storagePath?: string;
+  downloadUrl?: string;
+};
+
 const PORTAL_SANS_STYLE: React.CSSProperties = {
-  fontFamily: "'DM Sans', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  fontFamily:
+    "'DM Sans', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   fontSize: '14px',
 };
 
@@ -91,16 +106,16 @@ const PORTAL_HEADING_STYLE: React.CSSProperties = {
 };
 
 const PORTAL_TAB_LABEL_STYLE: React.CSSProperties = {
-  fontFamily: "'DM Sans', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  fontFamily:
+    "'DM Sans', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   fontSize: '14px',
 };
 
-// Free-tier safe storage limits (8.00 MB max total per applicant docket)
-const MAX_TOTAL_DOCKET_BYTES = 8 * 1024 * 1024; // 8.00 MB total per applicant
-const MAX_PDF_FILE_BYTES = 2.5 * 1024 * 1024; // 2.50 MB max per PDF file
-const MAX_IMAGE_SOURCE_BYTES = 8 * 1024 * 1024; // 8.00 MB max raw image before compression
-const MAX_1X1_PHOTO_BYTES = 600 * 1024; // 600 KB max for 1x1 photo
-const MAX_STANDARD_IMAGE_BYTES = 1.5 * 1024 * 1024; // 1.50 MB max for compressed image doc
+const MAX_TOTAL_DOCKET_BYTES = 8 * 1024 * 1024;
+const MAX_PDF_FILE_BYTES = 2.5 * 1024 * 1024;
+const MAX_IMAGE_SOURCE_BYTES = 8 * 1024 * 1024;
+const MAX_1X1_PHOTO_BYTES = 600 * 1024;
+const MAX_STANDARD_IMAGE_BYTES = 1.5 * 1024 * 1024;
 
 const formatBytesShort = (bytes: number): string => {
   if (bytes >= 1024 * 1024) {
@@ -511,7 +526,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
   } | null>(null);
   const [isEvaluatingFit, setIsEvaluatingFit] = useState(false);
 
-  const [documentsUploaded, setDocumentsUploaded] = useState<ApplicantDocument[]>([]);
+  const [documentsUploaded, setDocumentsUploaded] = useState<StoredApplicantDocument[]>([]);
   const [photo1x1Preview, setPhoto1x1Preview] = useState<string>('');
   const [autoCorrectionAlert, setAutoCorrectionAlert] = useState<{
     fileName: string;
@@ -569,6 +584,42 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
       }
     };
   }, []);
+
+  const getDocketStoragePrefix = (): string => {
+    const uid = getAuth().currentUser?.uid;
+    const jobKey = (activeJob?.id || currentJobId || 'general').replace(/[^\w-]+/g, '_');
+    const ownerKey = uid
+      ? `users/${uid}`
+      : `guest_${(personalInfo.email || applicantEmail || 'applicant').replace(/[^\w.-]+/g, '_')}`;
+    return `recruitment_dockets/${ownerKey}/${jobKey}`;
+  };
+
+  const uploadFileToFirebaseStorage = async (
+    file: File,
+    folder: string
+  ): Promise<{ storagePath: string; downloadUrl: string }> => {
+    const storage = getStorage();
+    const safeName = file.name.replace(/[^\w.-]+/g, '_');
+    const storagePath = `${getDocketStoragePrefix()}/${folder}/${Date.now()}_${safeName}`;
+    const fileRef = storageRef(storage, storagePath);
+
+    await uploadBytes(fileRef, file, {
+      contentType: file.type || 'application/octet-stream',
+    });
+
+    const downloadUrl = await getDownloadURL(fileRef);
+    return { storagePath, downloadUrl };
+  };
+
+  const deleteFileFromFirebaseStorage = async (storagePath?: string): Promise<void> => {
+    if (!storagePath) return;
+    try {
+      const storage = getStorage();
+      await deleteObject(storageRef(storage, storagePath));
+    } catch (err) {
+      console.warn('Unable to delete file from Firebase Storage:', err);
+    }
+  };
 
   const totalUploadedBytes = useMemo(
     () => documentsUploaded.reduce((sum, d) => sum + parseSizeToBytes(d.fileSize), 0),
@@ -652,7 +703,7 @@ export const ApplicationForm: React.FC<ApplicationFormProps> = ({
         typeof profile.latestIpcrRating === 'number'
           ? profile.latestIpcrRating.toFixed(2)
           : 'Verified';
-      const internalDocs: ApplicantDocument[] = [
+      const internalDocs: StoredApplicantDocument[] = [
         {
           id: `int-ipcr-${Date.now()}-1`,
           name: `IPCR_${candidateName}_Rating_${ratingValue}_Compliant.pdf`,
@@ -1415,7 +1466,7 @@ ${rawResumeText}`;
     targetSlot?: DocumentCategory
   ) => {
     setFormError(null);
-    const newDocs: ApplicantDocument[] = [];
+    const newDocs: StoredApplicantDocument[] = [];
     let runningTotalBytes = documentsUploaded.reduce(
       (acc, d) => acc + parseSizeToBytes(d.fileSize),
       0
@@ -1458,6 +1509,7 @@ ${rawResumeText}`;
         continue;
       }
 
+      let fileToUpload: File | null = null;
       let finalName = rawItem.name;
       let finalBytes = rawItem.size;
       let finalExt = rawItem.name.split('.').pop()?.toUpperCase() || 'PDF';
@@ -1475,6 +1527,7 @@ ${rawResumeText}`;
             );
             continue;
           }
+          fileToUpload = compressed;
           finalName = compressed.name;
           finalBytes = compressed.size;
           finalExt = 'JPG';
@@ -1482,6 +1535,8 @@ ${rawResumeText}`;
           setFormError(`Failed to compress "${rawItem.name}". Please try another image.`);
           continue;
         }
+      } else if (isRealFile) {
+        fileToUpload = rawItem;
       }
 
       if (runningTotalBytes + finalBytes > MAX_TOTAL_DOCKET_BYTES) {
@@ -1494,6 +1549,17 @@ ${rawResumeText}`;
       const { category, autoCorrected, originalCategory, correctionReason, sectionGroup } =
         classifyAndAutoCorrect(finalName, targetSlot);
 
+      let uploadedMeta: { storagePath?: string; downloadUrl?: string } = {};
+      if (fileToUpload) {
+        try {
+          uploadedMeta = await uploadFileToFirebaseStorage(fileToUpload, category);
+        } catch (err) {
+          console.error('Firebase Storage upload error:', err);
+          setFormError(`Failed to upload "${finalName}" to Firebase Storage. Please try again.`);
+          continue;
+        }
+      }
+
       runningTotalBytes += finalBytes;
 
       newDocs.push({
@@ -1504,6 +1570,8 @@ ${rawResumeText}`;
         fileSize: formatBytesShort(finalBytes),
         category,
         sectionGroup,
+        storagePath: uploadedMeta.storagePath,
+        downloadUrl: uploadedMeta.downloadUrl,
         autoCorrected,
         originalCategory,
         correctionReason,
@@ -1536,8 +1604,14 @@ ${rawResumeText}`;
     }
   };
 
-  const handleUploadLetterPdf = (file: File) => {
+  const handleUploadLetterPdf = async (file: File) => {
     setFormError(null);
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    if (!isPdf) {
+      setFormError('Please upload a valid PDF file for the Application Letter.');
+      return;
+    }
+
     if (file.size > MAX_PDF_FILE_BYTES) {
       setFormError(
         `Application letter PDF is ${formatBytesShort(file.size)} — max allowed is ${formatBytesShort(MAX_PDF_FILE_BYTES)} to save Firebase storage.`
@@ -1545,6 +1619,9 @@ ${rawResumeText}`;
       return;
     }
 
+    const oldLetters = documentsUploaded.filter((d) =>
+      d.name.toLowerCase().includes('application_letter')
+    );
     const filteredDocs = documentsUploaded.filter(
       (d) => !d.name.toLowerCase().includes('application_letter')
     );
@@ -1558,20 +1635,32 @@ ${rawResumeText}`;
       return;
     }
 
-    setLetterUploadedFileName(file.name);
-    setLetterSuccessNotice(`Attached PDF Application Letter: "${file.name}"`);
+    try {
+      for (const oldDoc of oldLetters) {
+        await deleteFileFromFirebaseStorage(oldDoc.storagePath);
+      }
 
-    const doc: ApplicantDocument = {
-      id: `letter-${Date.now()}`,
-      name: file.name,
-      type: 'PDF',
-      status: 'Uploaded',
-      fileSize: formatBytesShort(file.size),
-      category: 'PL',
-      sectionGroup: 'file_uploads',
-      uploadedAt: 'Just now',
-    };
-    setDocumentsUploaded([...filteredDocs, doc]);
+      const uploaded = await uploadFileToFirebaseStorage(file, 'application_letter');
+      setLetterUploadedFileName(file.name);
+      setLetterSuccessNotice(`Attached PDF Application Letter: "${file.name}"`);
+
+      const doc: StoredApplicantDocument = {
+        id: `letter-${Date.now()}`,
+        name: file.name,
+        type: 'PDF',
+        status: 'Uploaded',
+        fileSize: formatBytesShort(file.size),
+        category: 'PL',
+        sectionGroup: 'file_uploads',
+        storagePath: uploaded.storagePath,
+        downloadUrl: uploaded.downloadUrl,
+        uploadedAt: 'Just now',
+      };
+      setDocumentsUploaded([...filteredDocs, doc]);
+    } catch (err) {
+      console.error('Letter PDF upload failed:', err);
+      setFormError('Failed to upload Application Letter PDF to Firebase Storage.');
+    }
   };
 
   const handleUpload1x1Photo = async (file: File) => {
@@ -1602,6 +1691,7 @@ ${rawResumeText}`;
         return;
       }
 
+      const oldPhotos = documentsUploaded.filter((d) => d.name.startsWith('1x1_Photo_'));
       const otherDocsBytes = documentsUploaded
         .filter((d) => !d.name.startsWith('1x1_Photo_'))
         .reduce((acc, d) => acc + parseSizeToBytes(d.fileSize), 0);
@@ -1611,10 +1701,15 @@ ${rawResumeText}`;
         return;
       }
 
+      for (const oldPhoto of oldPhotos) {
+        await deleteFileFromFirebaseStorage(oldPhoto.storagePath);
+      }
+
+      const uploaded = await uploadFileToFirebaseStorage(compressed, 'photo_1x1');
       setPhoto1x1Preview(URL.createObjectURL(compressed));
       const safeSurname = (personalInfo.surname || 'Applicant').replace(/[^\w-]+/g, '_');
 
-      const photoDoc: ApplicantDocument = {
+      const photoDoc: StoredApplicantDocument = {
         id: `photo-1x1-${Date.now()}`,
         name: `1x1_Photo_${safeSurname}_compressed.jpg`,
         type: 'JPG',
@@ -1622,6 +1717,8 @@ ${rawResumeText}`;
         fileSize: formatBytesShort(compressed.size),
         category: 'CERT',
         sectionGroup: 'other_documents',
+        storagePath: uploaded.storagePath,
+        downloadUrl: uploaded.downloadUrl,
         uploadedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
 
@@ -1629,8 +1726,9 @@ ${rawResumeText}`;
         ...prev.filter((d) => !d.name.startsWith('1x1_Photo_')),
         photoDoc,
       ]);
-    } catch {
-      setFormError('Unable to compress 1x1 photo. Try another image file.');
+    } catch (err) {
+      console.error('1x1 photo upload failed:', err);
+      setFormError('Unable to upload 1x1 photo to Firebase Storage.');
     }
   };
 
@@ -1654,10 +1752,13 @@ ${rawResumeText}`;
     processFiles([mockFile], wrongSlot);
   };
 
-  const handleRemoveDoc = (id?: string) => {
+  const handleRemoveDoc = async (id?: string) => {
     if (!id) return;
+    const target = documentsUploaded.find((d) => d.id === id);
+    if (target?.storagePath) {
+      await deleteFileFromFirebaseStorage(target.storagePath);
+    }
     setDocumentsUploaded((prev) => {
-      const target = prev.find((d) => d.id === id);
       if (target?.name.startsWith('1x1_Photo_')) {
         setPhoto1x1Preview('');
       }
@@ -1677,8 +1778,7 @@ ${rawResumeText}`;
     }
 
     const resolvedFullName = (
-      personalInfo.fullName ||
-      buildFullName(personalInfo)
+      personalInfo.fullName || buildFullName(personalInfo)
     ).trim();
 
     if (!resolvedFullName || !personalInfo.email.trim()) {
@@ -1767,6 +1867,8 @@ ${rawResumeText}`;
         if (d.id) docItem.id = d.id;
         if (d.sectionGroup) docItem.sectionGroup = d.sectionGroup;
         if (d.uploadedAt) docItem.uploadedAt = d.uploadedAt;
+        if (d.storagePath) docItem.storagePath = d.storagePath;
+        if (d.downloadUrl) docItem.downloadUrl = d.downloadUrl;
         if (d.autoCorrected) {
           docItem.autoCorrected = true;
           if (d.originalCategory) docItem.originalCategory = d.originalCategory;
@@ -1897,7 +1999,11 @@ ${rawResumeText}`;
 
   const otherUploadCount =
     OTHER_CATEGORIES.filter((cat) =>
-      documentsUploaded.some((d) => d.category === cat.code)
+      documentsUploaded.some((d) =>
+        cat.code === 'CERT'
+          ? d.category === 'CERT' && !d.name.startsWith('1x1_Photo_')
+          : d.category === cat.code
+      )
     ).length + (has1x1Photo ? 1 : 0);
 
   if (submissionSuccess) {
@@ -2050,13 +2156,13 @@ ${rawResumeText}`;
           </h3>
           <p className="text-sm leading-[1.55] font-normal text-[#475569]">
             All plantilla vacancy postings are synchronized directly with the official DA-BFAR
-            Careers directory ([https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/](https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/)).
-            Applications can only be lodged against published and authorized Plantilla Item Numbers.
+            Careers directory ({BFAR_CAREERS_URL}). Applications can only be lodged against
+            published and authorized Plantilla Item Numbers.
           </p>
         </div>
         <div className="pt-2 flex flex-wrap justify-center gap-3">
           <a
-            href="[https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/](https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/)"
+            href={BFAR_CAREERS_URL}
             target="_blank"
             rel="noreferrer"
             className="h-9 inline-flex items-center gap-1.5 px-4 rounded-xs bg-[#0F3557] text-white text-xs font-bold hover:bg-[#071A2F] transition-colors shadow-2xs"
@@ -2574,7 +2680,7 @@ ${rawResumeText}`;
                 <input
                   ref={letterFileInputRef}
                   type="file"
-                  accept=".pdf"
+                  accept=".pdf,application/pdf"
                   className="hidden"
                   onChange={(e) => {
                     if (e.target.files && e.target.files[0]) {
@@ -4091,7 +4197,7 @@ ${rawResumeText}`;
                   <h3
                     className="font-bold text-[#0F172A] text-lg flex items-center gap-2 leading-[1.35] tracking-wide"
                     style={PORTAL_HEADING_STYLE}
-                >
+                  >
                     <Calendar className="w-4 h-4 text-[#0F3557]"/>
                     <span>VII. Learning and Development (L&amp;D) Interventions / Trainings</span>
                   </h3>
@@ -4735,7 +4841,7 @@ ${rawResumeText}`;
                 </div>
                 <div className="pt-2 border-t border-[#DCE2E8]">
                   <a
-                    href="[https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/](https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/)"
+                    href={BFAR_CAREERS_URL}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0F3557] hover:underline"
@@ -5081,7 +5187,8 @@ ${rawResumeText}`;
           </div>
         </div>
       )}
-{/* SECTION 5: OTHER DOCUMENTS */}
+
+      {/* SECTION 5: OTHER DOCUMENTS */}
       {activeSection === 'other_documents' && (
         <div className="w-full space-y-5">
           <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] p-6 space-y-4">
@@ -5147,7 +5254,7 @@ ${rawResumeText}`;
                       </span>
                       {isFilled ? (
                         <span className="bg-emerald-50 text-[#0D4F3C] border border-emerald-200 text-xs font-bold px-2 py-0.5 rounded-xs flex items-center gap-1">
-                          <Check className="w-3 h-3 text-[#0D4F3C]" />
+                          <Check className="w-3 h-3 text-[#0D4F3C]"/>
                           <span>Attached</span>
                         </span>
                       ) : cat.required ? (
@@ -5192,7 +5299,7 @@ ${rawResumeText}`;
                             onClick={() => handleRemoveDoc(doc.id)}
                             className="text-rose-600 hover:text-rose-800 p-1 shrink-0 cursor-pointer"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-3.5 h-3.5"/>
                           </button>
                         </div>
                       ))}
@@ -5224,7 +5331,7 @@ ${rawResumeText}`;
                       onClick={() => slotInputRefs.current[cat.code]?.click()}
                       className="h-9 w-full bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F3557] border border-[#DCE2E8] rounded-xs text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                     >
-                      <Paperclip className="w-3.5 h-3.5 text-[#C69214]" />
+                      <Paperclip className="w-3.5 h-3.5 text-[#C69214]"/>
                       <span>Upload {cat.shortLabel}</span>
                     </button>
                   </div>
@@ -5245,7 +5352,7 @@ ${rawResumeText}`;
                   </span>
                   {has1x1Photo ? (
                     <span className="bg-emerald-50 text-[#0D4F3C] border border-emerald-200 text-xs font-bold px-2 py-0.5 rounded-xs flex items-center gap-1">
-                      <Check className="w-3 h-3 text-[#0D4F3C]" />
+                      <Check className="w-3 h-3 text-[#0D4F3C]"/>
                       <span>Attached</span>
                     </span>
                   ) : (
@@ -5297,7 +5404,7 @@ ${rawResumeText}`;
                             onClick={() => handleRemoveDoc(doc.id)}
                             className="text-rose-600 hover:text-rose-800 p-1 shrink-0 cursor-pointer"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
+                            <Trash2 className="w-3.5 h-3.5"/>
                           </button>
                         </div>
                       ))}
@@ -5322,7 +5429,7 @@ ${rawResumeText}`;
                   onClick={() => photo1x1InputRef.current?.click()}
                   className="h-9 w-full bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F3557] border border-[#DCE2E8] rounded-xs text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
                 >
-                  <Upload className="w-3.5 h-3.5 text-[#C69214]" />
+                  <Upload className="w-3.5 h-3.5 text-[#C69214]"/>
                   <span>Upload 1x1 Photo</span>
                 </button>
               </div>
@@ -5335,7 +5442,7 @@ ${rawResumeText}`;
               onClick={() => setActiveSection('file_uploads')}
               className="h-10 bg-[#F6F7F9] hover:bg-slate-200/70 text-[#0F172A] px-5 rounded-xs text-xs font-bold inline-flex items-center gap-2 border border-[#DCE2E8] cursor-pointer whitespace-nowrap"
             >
-              <ArrowLeft className="w-4 h-4 shrink-0" />
+              <ArrowLeft className="w-4 h-4 shrink-0"/>
               <span>Back: 4. File Uploads</span>
             </button>
             <button
@@ -5344,7 +5451,7 @@ ${rawResumeText}`;
               className="h-10 bg-[#0F3557] hover:bg-[#071A2F] text-white px-6 rounded-xs text-xs font-bold inline-flex items-center gap-2 shadow-2xs cursor-pointer whitespace-nowrap"
             >
               <span>Proceed to Section 6: Review &amp; Submit</span>
-              <ArrowRight className="w-4 h-4 shrink-0 text-[#C69214]" />
+              <ArrowRight className="w-4 h-4 shrink-0 text-[#C69214]"/>
             </button>
           </div>
         </div>
