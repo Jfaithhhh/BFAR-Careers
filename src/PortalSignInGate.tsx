@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import {
+  ArrowRight,
   Building2,
   CheckCircle2,
   Eye,
   EyeOff,
+  HelpCircle,
   KeyRound,
   Lock,
   Mail,
@@ -678,12 +680,12 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
   return (
     <section
-      className="w-full max-w-6xl mx-auto bg-white border border-[#DCE2E8] rounded-md overflow-hidden my-3 sm:my-4 text-xs sm:text-sm font-normal tabular-nums text-[#0F172A] shadow-2xs"
+      className="w-full max-w-6xl mx-auto bg-white border border-[#DCE2E8] rounded-md overflow-hidden my-3 sm:my-4 text-sm font-normal tabular-nums text-[#0F172A] shadow-2xs"
       style={PORTAL_SANS_STYLE}
     >
       {/* Portal Sign-In Banner */}
       <div className="w-full bg-[#071A2F] text-white px-6 sm:px-8 py-6 sm:py-7 border-b-4 border-[#C69214] text-center">
-        <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-[#FBF7EC] bg-[#0F3557] border border-[#C69214]/50 px-3 py-1 rounded-xs mb-2.5">
+        <span className="inline-block text-[11px] sm:text-xs font-bold uppercase tracking-wider text-[#FBF7EC] bg-[#0F3557] border border-[#C69214]/50 px-3 py-1 rounded-xs mb-2.5">
           DA-BFAR Recruitment Portal &bull; Role-Based POV
         </span>
 
@@ -697,7 +699,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
           {isHrAdminActive
             ? 'Restricted staff verification mode enabled via header toggle.'
             : gateStep === 'front_page'
-            ? 'Select your portal category on the front page to continue.'
+            ? 'Choose your portal category below to continue.'
             : 'Choose your role to enter with scoped permissions and isolated data access.'}
         </p>
       </div>
@@ -712,19 +714,25 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                 onSelectOption('bfar_employee');
                 setGateStep('form');
               }}
-              className={`text-left p-4 sm:p-5 rounded-md border-2 transition-all cursor-pointer ${
+              className={`group text-left p-4 sm:p-5 rounded-md border-2 transition-all cursor-pointer ${
                 gateStep === 'form' && selectedOption === 'bfar_employee'
                   ? 'border-[#0F3557] bg-[#FBF7EC] shadow-2xs'
-                  : 'border-[#DCE2E8] hover:border-[#0F3557]/50 bg-white'
+                  : 'border-[#DCE2E8] hover:border-[#0F3557]/60 hover:bg-[#F8FAFC] bg-white'
               }`}
             >
-              <div className="flex items-center gap-2 mb-1">
-                <UserCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#0F3557]" />
-                <span className="text-sm sm:text-base font-bold text-[#0F172A]">
-                  1. BFAR Employee
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <div className="flex items-center gap-2">
+                  <UserCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#0F3557]" />
+                  <span className="text-sm sm:text-base font-bold text-[#0F172A]">
+                    1. BFAR Employee
+                  </span>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0F3557] opacity-80 group-hover:opacity-100">
+                  <span>Continue</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </div>
-              <p className="text-xs text-[#475569] font-normal">
+              <p className="text-xs sm:text-sm text-[#475569] font-normal">
                 1st Choice: @bfar.da.gov.ph &bull; 2nd Option: Personal Gmail
               </p>
             </button>
@@ -736,45 +744,63 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                 onSelectOption('external_applicant');
                 setGateStep('form');
               }}
-              className={`text-left p-4 sm:p-5 rounded-md border-2 transition-all cursor-pointer ${
+              className={`group text-left p-4 sm:p-5 rounded-md border-2 transition-all cursor-pointer ${
                 gateStep === 'form' && selectedOption === 'external_applicant'
                   ? 'border-[#0D4F3C] bg-emerald-50/70 shadow-2xs'
-                  : 'border-[#DCE2E8] hover:border-[#0D4F3C]/50 bg-white'
+                  : 'border-[#DCE2E8] hover:border-[#0D4F3C]/60 hover:bg-[#F8FAFC] bg-white'
               }`}
             >
-              <div className="flex items-center gap-2 mb-1">
-                <Building2 className="w-4 h-4 sm:w-5 sm:h-5 text-[#0D4F3C]" />
-                <span className="text-sm sm:text-base font-bold text-[#0F172A]">
-                  2. External Applicant
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <div className="flex items-center gap-2">
+                  <Building2 className="w-4 h-4 sm:w-5 sm:h-5 text-[#0D4F3C]" />
+                  <span className="text-sm sm:text-base font-bold text-[#0F172A]">
+                    2. External Applicant
+                  </span>
+                </div>
+                <span className="inline-flex items-center gap-1 text-xs font-bold text-[#0D4F3C] opacity-80 group-hover:opacity-100">
+                  <span>Continue</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </div>
-              <p className="text-xs text-[#475569] font-normal">
+              <p className="text-xs sm:text-sm text-[#475569] font-normal">
                 Personal Gmail + 6-Digit OTP &bull; Public/External Openings
               </p>
             </button>
           </div>
         )}
 
+        {!isHrAdminActive && gateStep === 'front_page' && (
+          <div className="p-3.5 rounded-xs bg-[#F6F7F9] border border-[#DCE2E8] text-xs sm:text-sm text-[#475569] flex items-start gap-2.5">
+            <HelpCircle className="w-4 h-4 text-[#0F3557] shrink-0 mt-0.5" />
+            <p className="font-normal leading-relaxed">
+              Select a role above to open the sign-in or registration form. BFAR personnel may use
+              an <span className="font-bold text-[#0F172A]">@bfar.da.gov.ph</span> account or
+              registered Gmail, while external applicants register with a personal Gmail address and
+              6-digit verification code.
+            </p>
+          </div>
+        )}
+
         {errorMessage && (
-          <div className="mb-4 p-3 rounded-xs bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">
+          <div className="mb-4 p-3 rounded-xs bg-rose-50 border border-rose-200 text-xs sm:text-sm font-semibold text-rose-800">
             {errorMessage}
           </div>
         )}
 
         {infoMessage && (
-          <div className="mb-4 p-3 rounded-xs bg-emerald-50 border border-emerald-200 text-xs font-semibold text-[#0D4F3C]">
+          <div className="mb-4 p-3 rounded-xs bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-semibold text-[#0D4F3C]">
             {infoMessage}
           </div>
         )}
 
         {!isHrAdminActive && gateStep === 'form' && selectedOption === 'bfar_employee' && (
           <div className="w-full border border-[#DCE2E8] rounded-md p-4 sm:p-5 bg-[#F6F7F9]">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5 pb-3 border-b border-[#DCE2E8]">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3.5 pb-3 border-b border-[#DCE2E8]">
               <div>
-                <h3 className="text-sm sm:text-base font-bold text-[#0F172A]">
+                <h3 className="text-base sm:text-lg font-bold text-[#0F172A]">
                   BFAR Employee Internal Portal
                 </h3>
-                <p className="text-[11px] sm:text-xs text-[#475569] mt-0.5 font-normal">
+                <p className="text-xs sm:text-sm text-[#475569] mt-0.5 font-normal">
                   {empMode === 'login' ? (
                     <>
                       Sign in with your{' '}
@@ -801,7 +827,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                     setIsPositionPickerOpen(false);
                     setGateStep('front_page');
                   }}
-                  className="h-8 px-3 rounded-xs border border-[#DCE2E8] bg-white hover:bg-[#F6F7F9] text-[11px] font-bold text-[#0F172A] cursor-pointer"
+                  className="h-9 px-3 rounded-xs border border-[#DCE2E8] bg-white hover:bg-[#F6F7F9] text-xs sm:text-sm font-bold text-[#0F172A] cursor-pointer"
                 >
                   Front Page
                 </button>
@@ -814,7 +840,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                       setIsPositionPickerOpen(false);
                       setEmpMode('login');
                     }}
-                    className={`h-7 px-3 text-[11px] font-bold rounded-xs cursor-pointer ${
+                    className={`h-8 px-3 text-xs sm:text-sm font-bold rounded-xs cursor-pointer ${
                       empMode === 'login' ? 'bg-[#0F3557] text-white' : 'text-[#475569]'
                     }`}
                   >
@@ -827,7 +853,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                       resetEmployeeOtpState();
                       setEmpMode('register');
                     }}
-                    className={`h-7 px-3 text-[11px] font-bold rounded-xs cursor-pointer ${
+                    className={`h-8 px-3 text-xs sm:text-sm font-bold rounded-xs cursor-pointer ${
                       empMode === 'register' ? 'bg-[#0F3557] text-white' : 'text-[#475569]'
                     }`}
                   >
@@ -837,23 +863,23 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
               </div>
             </div>
 
-            <form onSubmit={handleEmployeeSubmit} className="w-full space-y-3">
+            <form onSubmit={handleEmployeeSubmit} className="w-full space-y-3.5">
               {empMode === 'register' && (
                 <>
                   <div className="w-full flex flex-col items-center text-center py-0.5">
-                    <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                    <label className="block text-sm font-bold text-[#0F172A] mb-1.5">
                       Position / Engagement Type *
                     </label>
                     <button
                       type="button"
                       onClick={() => setIsPositionPickerOpen((prev) => !prev)}
-                      className="w-full sm:w-auto min-w-[250px] h-9 px-3.5 rounded-xs border border-[#DCE2E8] bg-white hover:border-[#0F3557] text-xs font-bold text-[#0F172A] flex items-center justify-between gap-3 cursor-pointer"
+                      className="w-full sm:w-auto min-w-[260px] h-10 px-3.5 rounded-xs border border-[#DCE2E8] bg-white hover:border-[#0F3557] text-sm font-bold text-[#0F172A] flex items-center justify-between gap-3 cursor-pointer"
                     >
                       <span>
                         {APPOINTMENT_TOGGLE_OPTIONS.find((opt) => opt.id === empAppointmentCategory)
                           ?.label || empAppointmentCategory}
                       </span>
-                      <span className="text-[#0F3557] text-[10px]">
+                      <span className="text-[#0F3557] text-xs">
                         {isPositionPickerOpen ? '▲' : '▼'}
                       </span>
                     </button>
@@ -862,7 +888,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                       <div
                         role="listbox"
                         aria-label="Select Position or Engagement Type"
-                        className="mt-1.5 w-full sm:w-72 max-h-44 overflow-y-auto rounded-xs border border-[#DCE2E8] bg-white shadow-2xs divide-y divide-[#DCE2E8]"
+                        className="mt-1.5 w-full sm:w-76 max-h-48 overflow-y-auto rounded-xs border border-[#DCE2E8] bg-white shadow-2xs divide-y divide-[#DCE2E8]"
                       >
                         {APPOINTMENT_TOGGLE_OPTIONS.map((item) => {
                           const active = empAppointmentCategory === item.id;
@@ -874,7 +900,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                                 handleSelectAppointmentCategory(item.id);
                                 setIsPositionPickerOpen(false);
                               }}
-                              className={`w-full px-3 py-1.5 text-left text-xs flex items-center justify-between cursor-pointer transition-colors ${
+                              className={`w-full px-3.5 py-2 text-left text-sm flex items-center justify-between cursor-pointer transition-colors ${
                                 active
                                   ? 'bg-[#0F3557] text-white font-bold'
                                   : 'bg-white text-[#0F172A] font-normal hover:bg-[#FBF7EC]'
@@ -882,7 +908,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                             >
                               <span>{item.label}</span>
                               <span
-                                className={`text-[10px] ${
+                                className={`text-xs ${
                                   active ? 'text-[#FBF7EC]' : 'text-[#475569]'
                                 }`}
                               >
@@ -894,7 +920,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                       </div>
                     )}
 
-                    <p className="text-[11px] text-[#475569] mt-1 font-normal">
+                    <p className="text-xs text-[#475569] mt-1 font-normal">
                       {isEmployeeIdRequired
                         ? `Required ID prefix for ${empAppointmentCategory}: ${
                             empAppointmentCategory === 'COS'
@@ -907,7 +933,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <button
                       type="button"
                       onClick={() => {
@@ -921,10 +947,10 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                           : 'border-[#DCE2E8] bg-white'
                       }`}
                     >
-                      <div className="text-xs font-bold text-[#0F172A]">
+                      <div className="text-sm font-bold text-[#0F172A]">
                         1st Choice: Official @bfar.da.gov.ph Email
                       </div>
-                      <div className="text-[11px] text-[#475569] font-normal mt-0.5">
+                      <div className="text-xs text-[#475569] font-normal mt-0.5">
                         Primary BFAR employee email with verification
                       </div>
                     </button>
@@ -942,18 +968,18 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                           : 'border-[#DCE2E8] bg-white'
                       }`}
                     >
-                      <div className="text-xs font-bold text-[#0F172A]">
+                      <div className="text-sm font-bold text-[#0F172A]">
                         2nd Option: Personal Gmail (@gmail.com)
                       </div>
-                      <div className="text-[11px] text-[#475569] font-normal mt-0.5">
+                      <div className="text-xs text-[#475569] font-normal mt-0.5">
                         Use personal Gmail + 6-digit OTP
                       </div>
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <div>
-                      <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                      <label className="block text-sm font-bold text-[#0F172A] mb-1">
                         Full Name *
                       </label>
                       <input
@@ -962,11 +988,11 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                         value={empFullName}
                         onChange={(e) => setEmpFullName(e.target.value)}
                         placeholder="Enter full name"
-                        className="w-full h-9 px-3 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
+                        className="w-full h-10 px-3.5 text-sm border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                      <label className="block text-sm font-bold text-[#0F172A] mb-1">
                         BFAR Office / Division *
                       </label>
                       <input
@@ -975,7 +1001,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                         value={empDivision}
                         onChange={(e) => setEmpDivision(e.target.value)}
                         placeholder="Enter office or division"
-                        className="w-full h-9 px-3 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
+                        className="w-full h-10 px-3.5 text-sm border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                       />
                     </div>
                   </div>
@@ -986,15 +1012,15 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                 <div
                   className={`grid grid-cols-1 ${
                     isEmployeeIdRequired ? 'sm:grid-cols-2' : 'sm:grid-cols-1'
-                  } gap-3`}
+                  } gap-3.5`}
                 >
                   <div>
-                    <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                    <label className="block text-sm font-bold text-[#0F172A] mb-1">
                       Personal Gmail Address (@gmail.com) *
                     </label>
                     <div className="flex flex-col sm:flex-row gap-2">
                       <div className="relative flex-1">
-                        <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                           type="email"
                           required
@@ -1005,14 +1031,14 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                             setEmpOtpVerified(false);
                           }}
                           placeholder="yourname@gmail.com"
-                          className="w-full h-9 pl-8 pr-3 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
+                          className="w-full h-10 pl-9 pr-3 text-sm border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                         />
                       </div>
                       <button
                         type="button"
                         onClick={handleSendEmployeeOtp}
                         disabled={isSendingEmpOtp || !empGmail.trim()}
-                        className="h-9 px-3.5 rounded-xs bg-[#071A2F] hover:bg-[#0F3557] text-white text-[11px] font-bold disabled:opacity-50 cursor-pointer shrink-0"
+                        className="h-10 px-3.5 rounded-xs bg-[#071A2F] hover:bg-[#0F3557] text-white text-xs sm:text-sm font-bold disabled:opacity-50 cursor-pointer shrink-0"
                       >
                         {isSendingEmpOtp ? 'Sending...' : empOtpSent ? 'Resend OTP' : 'Send OTP'}
                       </button>
@@ -1021,7 +1047,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
                   {isEmployeeIdRequired && (
                     <div>
-                      <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                      <label className="block text-sm font-bold text-[#0F172A] mb-1">
                         Employee ID (
                         {empAppointmentCategory === 'COS'
                           ? 'COS****'
@@ -1043,22 +1069,22 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                             ? 'JO****'
                             : 'PKYAW****'
                         }
-                        className="w-full h-9 px-3 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A] tabular-nums"
+                        className="w-full h-10 px-3.5 text-sm border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A] tabular-nums"
                       />
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                    <label className="block text-sm font-bold text-[#0F172A] mb-1">
                       {empMode === 'register'
                         ? 'Official BFAR Email (@bfar.da.gov.ph) *'
                         : 'Official BFAR Email (@bfar.da.gov.ph) or Employee ID *'}
                     </label>
                     <div className="flex flex-col sm:flex-row gap-2">
                       <div className="relative flex-1">
-                        <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                           type="text"
                           required
@@ -1073,7 +1099,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                               ? 'name@bfar.da.gov.ph'
                               : 'name@bfar.da.gov.ph or Employee ID'
                           }
-                          className="w-full h-9 pl-8 pr-3 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
+                          className="w-full h-10 pl-9 pr-3 text-sm border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                         />
                       </div>
                       {empMode === 'register' && (
@@ -1081,7 +1107,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                           type="button"
                           onClick={handleSendEmployeeOtp}
                           disabled={isSendingEmpOtp || !empIdOrEmail.trim()}
-                          className="h-9 px-3.5 rounded-xs bg-[#071A2F] hover:bg-[#0F3557] text-white text-[11px] font-bold disabled:opacity-50 cursor-pointer shrink-0"
+                          className="h-10 px-3.5 rounded-xs bg-[#071A2F] hover:bg-[#0F3557] text-white text-xs sm:text-sm font-bold disabled:opacity-50 cursor-pointer shrink-0"
                         >
                           {isSendingEmpOtp ? 'Sending...' : empOtpSent ? 'Resend OTP' : 'Send OTP'}
                         </button>
@@ -1090,11 +1116,11 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                    <label className="block text-sm font-bold text-[#0F172A] mb-1">
                       Password *
                     </label>
                     <div className="relative">
-                      <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type={showEmpPassword ? 'text' : 'password'}
                         required
@@ -1102,18 +1128,18 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                         value={empPassword}
                         onChange={(e) => setEmpPassword(e.target.value)}
                         placeholder="Enter password"
-                        className="w-full h-9 pl-8 pr-9 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
+                        className="w-full h-10 pl-9 pr-10 text-sm border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                       />
                       <button
                         type="button"
                         onClick={() => setShowEmpPassword((prev) => !prev)}
                         aria-label={showEmpPassword ? 'Hide password' : 'Show password'}
-                        className="text-slate-500 hover:text-[#0F172A] absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer"
+                        className="text-slate-500 hover:text-[#0F172A] absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
                       >
                         {showEmpPassword ? (
-                          <EyeOff className="w-3.5 h-3.5" />
+                          <EyeOff className="w-4 h-4" />
                         ) : (
-                          <Eye className="w-3.5 h-3.5" />
+                          <Eye className="w-4 h-4" />
                         )}
                       </button>
                     </div>
@@ -1123,7 +1149,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
               {empMode === 'register' && empEmailOption === 'bfar_email' && isEmployeeIdRequired && (
                 <div>
-                  <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                  <label className="block text-sm font-bold text-[#0F172A] mb-1">
                     Employee ID (
                     {empAppointmentCategory === 'COS'
                       ? 'COS****'
@@ -1145,7 +1171,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                         ? 'JO****'
                         : 'PKYAW****'
                     }
-                    className="w-full h-9 px-3 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A] tabular-nums"
+                    className="w-full h-10 px-3.5 text-sm border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A] tabular-nums"
                   />
                 </div>
               )}
@@ -1154,15 +1180,15 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                 <div
                   className={`grid grid-cols-1 ${
                     empEmailOption === 'personal_gmail' ? 'sm:grid-cols-2' : 'sm:grid-cols-1'
-                  } gap-3`}
+                  } gap-3.5`}
                 >
                   {empEmailOption === 'personal_gmail' && (
                     <div>
-                      <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                      <label className="block text-sm font-bold text-[#0F172A] mb-1">
                         Password *
                       </label>
                       <div className="relative">
-                        <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                        <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
                           type={showEmpPassword ? 'text' : 'password'}
                           required
@@ -1170,18 +1196,18 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                           value={empPassword}
                           onChange={(e) => setEmpPassword(e.target.value)}
                           placeholder="Enter password"
-                          className="w-full h-9 pl-8 pr-9 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
+                          className="w-full h-10 pl-9 pr-10 text-sm border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                         />
                         <button
                           type="button"
                           onClick={() => setShowEmpPassword((prev) => !prev)}
                           aria-label={showEmpPassword ? 'Hide password' : 'Show password'}
-                          className="text-slate-500 hover:text-[#0F172A] absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer"
+                          className="text-slate-500 hover:text-[#0F172A] absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
                         >
                           {showEmpPassword ? (
-                            <EyeOff className="w-3.5 h-3.5" />
+                            <EyeOff className="w-4 h-4" />
                           ) : (
-                            <Eye className="w-3.5 h-3.5" />
+                            <Eye className="w-4 h-4" />
                           )}
                         </button>
                       </div>
@@ -1189,11 +1215,11 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                   )}
 
                   <div>
-                    <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                    <label className="block text-sm font-bold text-[#0F172A] mb-1">
                       Confirm Password *
                     </label>
                     <div className="relative">
-                      <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type={showEmpConfirmPassword ? 'text' : 'password'}
                         required
@@ -1201,7 +1227,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                         value={empConfirmPassword}
                         onChange={(e) => setEmpConfirmPassword(e.target.value)}
                         placeholder="Re-enter password"
-                        className="w-full h-9 pl-8 pr-9 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
+                        className="w-full h-10 pl-9 pr-10 text-sm border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                       />
                       <button
                         type="button"
@@ -1209,12 +1235,12 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                         aria-label={
                           showEmpConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
                         }
-                        className="text-slate-500 hover:text-[#0F172A] absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer"
+                        className="text-slate-500 hover:text-[#0F172A] absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
                       >
                         {showEmpConfirmPassword ? (
-                          <EyeOff className="w-3.5 h-3.5" />
+                          <EyeOff className="w-4 h-4" />
                         ) : (
-                          <Eye className="w-3.5 h-3.5" />
+                          <Eye className="w-4 h-4" />
                         )}
                       </button>
                     </div>
@@ -1224,11 +1250,11 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
               {empMode === 'register' && (
                 <div className="w-full">
-                  <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                  <label className="block text-sm font-bold text-[#0F172A] mb-1">
                     6-Digit Verification OTP *
                   </label>
                   <div className="relative">
-                    <KeyRound className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       inputMode="numeric"
@@ -1238,11 +1264,11 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                       value={empOtpCode}
                       onChange={(e) => setEmpOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                       placeholder="Enter 6-digit OTP"
-                      className="w-full h-9 pl-8 pr-3 text-xs tracking-widest font-semibold tabular-nums border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
+                      className="w-full h-10 pl-9 pr-3 text-sm tracking-widest font-semibold tabular-nums border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                     />
                   </div>
                   {empDevOtpPreview && (
-                    <p className="text-[11px] text-[#071A2F] mt-1 font-normal">
+                    <p className="text-xs text-[#071A2F] mt-1 font-normal">
                       Test OTP Code:{' '}
                       <span className="font-bold text-[#0F172A] tabular-nums">
                         {empDevOtpPreview}
@@ -1250,7 +1276,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                     </p>
                   )}
                   {empOtpVerified && (
-                    <p className="text-[11px] text-[#0D4F3C] mt-1 inline-flex items-center gap-1 font-bold">
+                    <p className="text-xs text-[#0D4F3C] mt-1 inline-flex items-center gap-1 font-bold">
                       <CheckCircle2 className="w-3.5 h-3.5" /> OTP Verified
                     </p>
                   )}
@@ -1261,9 +1287,9 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="h-9 inline-flex items-center gap-1.5 px-4 rounded-xs bg-[#0F3557] hover:bg-[#071A2F] text-white text-xs font-bold disabled:opacity-60 cursor-pointer"
+                  className="h-10 inline-flex items-center gap-2 px-4 rounded-xs bg-[#0F3557] hover:bg-[#071A2F] text-white text-sm font-bold disabled:opacity-60 cursor-pointer"
                 >
-                  <UserPlus className="w-3.5 h-3.5 text-[#C69214]" />
+                  <UserPlus className="w-4 h-4 text-[#C69214]" />
                   <span>
                     {isSubmitting
                       ? 'Verifying...'
@@ -1279,12 +1305,12 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
         {!isHrAdminActive && gateStep === 'form' && selectedOption === 'external_applicant' && (
           <div className="w-full border border-[#DCE2E8] rounded-md p-4 sm:p-5 bg-[#F6F7F9]">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5 pb-3 border-b border-[#DCE2E8]">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3.5 pb-3 border-b border-[#DCE2E8]">
               <div>
-                <h3 className="text-sm sm:text-base font-bold text-[#0F172A]">
+                <h3 className="text-base sm:text-lg font-bold text-[#0F172A]">
                   External Applicant Portal
                 </h3>
-                <p className="text-[11px] sm:text-xs text-[#475569] mt-0.5 font-normal">
+                <p className="text-xs sm:text-sm text-[#475569] mt-0.5 font-normal">
                   {extMode === 'register'
                     ? 'Register with your personal Gmail address, Username, Password, Confirm Password, and 6-Digit Gmail OTP.'
                     : 'Sign in with your registered personal Gmail address and password to access public openings.'}
@@ -1297,7 +1323,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                     resetMessages();
                     setGateStep('front_page');
                   }}
-                  className="h-8 px-3 rounded-xs border border-[#DCE2E8] bg-white hover:bg-[#F6F7F9] text-[11px] font-bold text-[#0F172A] cursor-pointer"
+                  className="h-9 px-3 rounded-xs border border-[#DCE2E8] bg-white hover:bg-[#F6F7F9] text-xs sm:text-sm font-bold text-[#0F172A] cursor-pointer"
                 >
                   Front Page
                 </button>
@@ -1309,7 +1335,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                       resetExternalOtpState();
                       setExtMode('register');
                     }}
-                    className={`h-7 px-3 text-[11px] font-bold rounded-xs cursor-pointer ${
+                    className={`h-8 px-3 text-xs sm:text-sm font-bold rounded-xs cursor-pointer ${
                       extMode === 'register' ? 'bg-[#0D4F3C] text-white' : 'text-[#475569]'
                     }`}
                   >
@@ -1322,7 +1348,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                       resetExternalOtpState();
                       setExtMode('login');
                     }}
-                    className={`h-7 px-3 text-[11px] font-bold rounded-xs cursor-pointer ${
+                    className={`h-8 px-3 text-xs sm:text-sm font-bold rounded-xs cursor-pointer ${
                       extMode === 'login' ? 'bg-[#0D4F3C] text-white' : 'text-[#475569]'
                     }`}
                   >
@@ -1332,10 +1358,10 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
               </div>
             </div>
 
-            <form onSubmit={handleExternalSubmit} className="w-full space-y-3">
+            <form onSubmit={handleExternalSubmit} className="w-full space-y-3.5">
               {extMode === 'register' && (
                 <div>
-                  <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                  <label className="block text-sm font-bold text-[#0F172A] mb-1">
                     Username *
                   </label>
                   <input
@@ -1345,18 +1371,18 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                     value={extUsername}
                     onChange={(e) => setExtUsername(e.target.value)}
                     placeholder="Enter username"
-                    className="w-full h-9 px-3 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
+                    className="w-full h-10 px-3.5 text-sm border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                <label className="block text-sm font-bold text-[#0F172A] mb-1">
                   Personal Gmail Address *
                 </label>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <div className="relative flex-1">
-                    <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="email"
                       required
@@ -1367,7 +1393,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                         setOtpVerified(false);
                       }}
                       placeholder="yourname@gmail.com"
-                      className="w-full h-9 pl-8 pr-3 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
+                      className="w-full h-10 pl-9 pr-3 text-sm border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                     />
                   </div>
                   {extMode === 'register' && (
@@ -1375,7 +1401,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                       type="button"
                       onClick={handleSendOtp}
                       disabled={isSendingOtp || !extEmail.trim()}
-                      className="h-9 px-3.5 rounded-xs bg-[#071A2F] hover:bg-[#0F3557] text-white text-[11px] font-bold disabled:opacity-50 cursor-pointer shrink-0"
+                      className="h-10 px-3.5 rounded-xs bg-[#071A2F] hover:bg-[#0F3557] text-white text-xs sm:text-sm font-bold disabled:opacity-50 cursor-pointer shrink-0"
                     >
                       {isSendingOtp
                         ? 'Sending OTP...'
@@ -1387,13 +1413,13 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                  <label className="block text-sm font-bold text-[#0F172A] mb-1">
                     Password *
                   </label>
                   <div className="relative">
-                    <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type={showExtPassword ? 'text' : 'password'}
                       required
@@ -1401,18 +1427,18 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                       value={extPassword}
                       onChange={(e) => setExtPassword(e.target.value)}
                       placeholder="Enter password"
-                      className="w-full h-9 pl-8 pr-9 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
+                      className="w-full h-10 pl-9 pr-10 text-sm border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowExtPassword((prev) => !prev)}
                       aria-label={showExtPassword ? 'Hide password' : 'Show password'}
-                      className="text-slate-500 hover:text-[#0F172A] absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer"
+                      className="text-slate-500 hover:text-[#0F172A] absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
                     >
                       {showExtPassword ? (
-                        <EyeOff className="w-3.5 h-3.5" />
+                        <EyeOff className="w-4 h-4" />
                       ) : (
-                        <Eye className="w-3.5 h-3.5" />
+                        <Eye className="w-4 h-4" />
                       )}
                     </button>
                   </div>
@@ -1420,11 +1446,11 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
                 {extMode === 'register' && (
                   <div>
-                    <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                    <label className="block text-sm font-bold text-[#0F172A] mb-1">
                       Confirm Password *
                     </label>
                     <div className="relative">
-                      <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                       <input
                         type={showExtConfirmPassword ? 'text' : 'password'}
                         required
@@ -1432,7 +1458,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                         value={extConfirmPassword}
                         onChange={(e) => setExtConfirmPassword(e.target.value)}
                         placeholder="Re-enter password"
-                        className="w-full h-9 pl-8 pr-9 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
+                        className="w-full h-10 pl-9 pr-10 text-sm border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                       />
                       <button
                         type="button"
@@ -1440,12 +1466,12 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                         aria-label={
                           showExtConfirmPassword ? 'Hide confirm password' : 'Show confirm password'
                         }
-                        className="text-slate-500 hover:text-[#0F172A] absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer"
+                        className="text-slate-500 hover:text-[#0F172A] absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
                       >
                         {showExtConfirmPassword ? (
-                          <EyeOff className="w-3.5 h-3.5" />
+                          <EyeOff className="w-4 h-4" />
                         ) : (
-                          <Eye className="w-3.5 h-3.5" />
+                          <Eye className="w-4 h-4" />
                         )}
                       </button>
                     </div>
@@ -1455,11 +1481,11 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
               {extMode === 'register' && (
                 <div className="w-full">
-                  <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                  <label className="block text-sm font-bold text-[#0F172A] mb-1">
                     6-Digit Gmail OTP Code *
                   </label>
                   <div className="relative">
-                    <KeyRound className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type="text"
                       inputMode="numeric"
@@ -1469,11 +1495,11 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                       value={otpCode}
                       onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                       placeholder="Enter 6-digit OTP"
-                      className="w-full h-9 pl-8 pr-3 text-xs tracking-widest font-semibold tabular-nums border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
+                      className="w-full h-10 pl-9 pr-3 text-sm tracking-widest font-semibold tabular-nums border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                     />
                   </div>
                   {devOtpPreview && (
-                    <p className="text-[11px] text-[#071A2F] mt-1 font-normal">
+                    <p className="text-xs text-[#071A2F] mt-1 font-normal">
                       Test OTP Code:{' '}
                       <span className="font-bold text-[#0F172A] tabular-nums">
                         {devOtpPreview}
@@ -1481,7 +1507,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                     </p>
                   )}
                   {otpVerified && (
-                    <p className="text-[11px] text-[#0D4F3C] mt-1 inline-flex items-center gap-1 font-bold">
+                    <p className="text-xs text-[#0D4F3C] mt-1 inline-flex items-center gap-1 font-bold">
                       <CheckCircle2 className="w-3.5 h-3.5" /> OTP Verified
                     </p>
                   )}
@@ -1492,9 +1518,9 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="h-9 inline-flex items-center gap-1.5 px-4 rounded-xs bg-[#0D4F3C] hover:bg-[#071A2F] text-white text-xs font-bold disabled:opacity-60 cursor-pointer"
+                  className="h-10 inline-flex items-center gap-2 px-4 rounded-xs bg-[#0D4F3C] hover:bg-[#071A2F] text-white text-sm font-bold disabled:opacity-60 cursor-pointer"
                 >
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#C69214]" />
+                  <CheckCircle2 className="w-4 h-4 text-[#C69214]" />
                   <span>
                     {isSubmitting
                       ? 'Verifying...'
@@ -1510,14 +1536,14 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
         {isHrAdminActive && !isAdminSessionActive && (
           <div className="w-full border border-[#DCE2E8] rounded-md p-4 sm:p-5 bg-[#F6F7F9]">
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5 pb-3 border-b border-[#DCE2E8]">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 mb-3.5 pb-3 border-b border-[#DCE2E8]">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#C69214]" />
+                <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-[#C69214]" />
                 <div>
-                  <h3 className="text-sm sm:text-base font-bold text-[#0F172A]">
+                  <h3 className="text-base sm:text-lg font-bold text-[#0F172A]">
                     HR Admin &amp; HRMPSB Selection Portal
                   </h3>
-                  <p className="text-[11px] sm:text-xs text-[#475569] mt-0.5 font-normal">
+                  <p className="text-xs sm:text-sm text-[#475569] mt-0.5 font-normal">
                     Restricted Staff Verification &amp; Selection Board &bull; BFAR Central Office
                   </p>
                 </div>
@@ -1530,21 +1556,21 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                   onSelectOption('bfar_employee');
                   onNavigateToFrontPage?.();
                 }}
-                className="h-8 px-3 rounded-xs border border-[#DCE2E8] bg-white hover:bg-[#F6F7F9] text-[11px] font-bold text-[#0F172A] cursor-pointer"
+                className="h-9 px-3 rounded-xs border border-[#DCE2E8] bg-white hover:bg-[#F6F7F9] text-xs sm:text-sm font-bold text-[#0F172A] cursor-pointer"
               >
                 Front Page
               </button>
             </div>
 
-            <form onSubmit={handleHrAdminSubmit} className="w-full space-y-3">
+            <form onSubmit={handleHrAdminSubmit} className="w-full space-y-3.5">
               <div>
-                <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                <label className="block text-sm font-bold text-[#0F172A] mb-1">
                   Verified System Role
                 </label>
                 <select
                   value={adminRoleLabel}
                   onChange={(e) => setAdminRoleLabel(e.target.value)}
-                  className="w-full h-9 px-3 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A] cursor-pointer"
+                  className="w-full h-10 px-3.5 text-sm border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A] cursor-pointer"
                 >
                   <option value="Human Resource Administrative">
                     Human Resource Administrative
@@ -1558,9 +1584,9 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                 </select>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                  <label className="block text-sm font-bold text-[#0F172A] mb-1">
                     Official Agency Employee ID or Gmail *
                   </label>
                   <input
@@ -1570,16 +1596,16 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                     value={adminEmployeeId}
                     onChange={(e) => setAdminEmployeeId(e.target.value)}
                     placeholder="Enter Employee ID or Gmail"
-                    className="w-full h-9 px-3 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A] tabular-nums"
+                    className="w-full h-10 px-3.5 text-sm border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A] tabular-nums"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-[#0F172A] mb-1">
+                  <label className="block text-sm font-bold text-[#0F172A] mb-1">
                     Security Passkey / Password *
                   </label>
                   <div className="relative">
-                    <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                     <input
                       type={showAdminPasskey ? 'text' : 'password'}
                       required
@@ -1587,18 +1613,18 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                       value={adminPasskey}
                       onChange={(e) => setAdminPasskey(e.target.value)}
                       placeholder="Enter secure passkey"
-                      className="w-full h-9 pl-8 pr-9 text-xs border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
+                      className="w-full h-10 pl-9 pr-10 text-sm border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowAdminPasskey((prev) => !prev)}
                       aria-label={showAdminPasskey ? 'Hide passkey' : 'Show passkey'}
-                      className="text-slate-500 hover:text-[#0F172A] absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer"
+                      className="text-slate-500 hover:text-[#0F172A] absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
                     >
                       {showAdminPasskey ? (
-                        <EyeOff className="w-3.5 h-3.5" />
+                        <EyeOff className="w-4 h-4" />
                       ) : (
-                        <Eye className="w-3.5 h-3.5" />
+                        <Eye className="w-4 h-4" />
                       )}
                     </button>
                   </div>
@@ -1609,9 +1635,9 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting || isGoogleSigningIn}
-                  className="w-full h-9 inline-flex items-center justify-center gap-1.5 px-4 rounded-xs bg-[#0F3557] hover:bg-[#071A2F] text-white text-xs font-bold disabled:opacity-60 cursor-pointer"
+                  className="w-full h-10 inline-flex items-center justify-center gap-2 px-4 rounded-xs bg-[#0F3557] hover:bg-[#071A2F] text-white text-sm font-bold disabled:opacity-60 cursor-pointer"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#C69214]" />
+                  <ShieldCheck className="w-4 h-4 text-[#C69214]" />
                   <span>{isSubmitting ? 'Verifying Role...' : 'Verify Role & Enter Dashboard'}</span>
                 </button>
 
@@ -1619,7 +1645,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                   type="button"
                   disabled={isSubmitting || isGoogleSigningIn}
                   onClick={handleAdminGoogleSignIn}
-                  className="w-full h-9 inline-flex items-center justify-center gap-2 px-4 rounded-xs bg-white hover:bg-[#F6F7F9] text-[#0F172A] border border-[#DCE2E8] text-xs font-bold disabled:opacity-60 cursor-pointer"
+                  className="w-full h-10 inline-flex items-center justify-center gap-2 px-4 rounded-xs bg-white hover:bg-[#F6F7F9] text-[#0F172A] border border-[#DCE2E8] text-sm font-bold disabled:opacity-60 cursor-pointer"
                 >
                   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                     <path
@@ -1647,8 +1673,8 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                 </button>
               </div>
 
-              <div className="p-3 rounded-xs bg-[#FBF7EC] border border-[#C69214]/60 text-[11px] text-[#0F172A] leading-relaxed font-normal">
-                <p className="font-bold text-xs text-[#071A2F] mb-0.5">
+              <div className="p-3 rounded-xs bg-[#FBF7EC] border border-[#C69214]/60 text-xs text-[#0F172A] leading-relaxed font-normal">
+                <p className="font-bold text-xs sm:text-sm text-[#071A2F] mb-0.5">
                   Statutory Notice &amp; Warning (Republic Act No. 10173 &amp; CSC ORAOHRA):
                 </p>
                 <p>

@@ -124,6 +124,10 @@ export async function sendExternalApplicantOtp(
     isFirstArgEmail ? fullNameOrUsernameOrEmail : optionalPasswordOrName || cleanEmail.split('@')[0]
   ).trim();
 
+  if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+    throw new Error('Please enter a valid email address before sending the OTP.');
+  }
+
   const existingUid =
     !isFirstArgEmail && emailOrUid.trim()
       ? emailOrUid.trim()
@@ -158,12 +162,31 @@ export async function sendExternalApplicantOtp(
         }),
       });
 
-      if (res.ok) {
-        const payload = await res.json().catch(() => ({ ok: true }));
-        deliveredViaEmail = payload?.ok !== false;
+      if (!res.ok) {
+        throw new Error(`OTP webhook returned HTTP ${res.status}.`);
       }
-    } catch {
-      deliveredViaEmail = false;
+
+      const text = await res.text().catch(() => '');
+      let payload: { ok?: boolean; error?: string } = { ok: true };
+      if (text.trim()) {
+        try {
+          payload = JSON.parse(text) as { ok?: boolean; error?: string };
+        } catch {
+          throw new Error('OTP webhook returned an invalid response.');
+        }
+      }
+
+      if (payload?.ok === false) {
+        throw new Error(payload?.error || 'Failed to send OTP email via webhook.');
+      }
+
+      deliveredViaEmail = true;
+    } catch (err: unknown) {
+      throw new Error(
+        err instanceof Error
+          ? `Unable to send OTP email: ${err.message}`
+          : 'Unable to send OTP email due to a network or webhook error.'
+      );
     }
   }
 
@@ -420,7 +443,7 @@ export async function registerExternalApplicant(params: {
     createdAt: serverTimestamp(),
   });
 
-  const isVerifiedNow = hasInlineCode || true;
+  const isVerifiedNow = hasInlineCode;
   const profile: PortalUserProfile = {
     uid: cred.user.uid,
     role: 'external_applicant',

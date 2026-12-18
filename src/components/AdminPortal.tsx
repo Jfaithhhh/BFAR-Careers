@@ -1160,7 +1160,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           }`}
         >
           <Briefcase className="w-3.5 h-3.5" />
-          <span>Plantilla Vacancies</span>
+          <span>Vacant Position</span>
           <span
             className={`text-[10px] px-1.5 py-0.5 rounded-xs font-bold ${
               adminTab === 'plantilla'

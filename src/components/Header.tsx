@@ -114,7 +114,7 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
             <span className="text-slate-400 hidden sm:inline">|</span>
             <span className="text-slate-200 truncate">
-              Internal Recruitment &amp; Personnel Promotion Portal
+              Recruitment &amp; Promotion Portal
             </span>
           </div>
 

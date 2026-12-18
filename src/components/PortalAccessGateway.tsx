@@ -61,7 +61,8 @@ const SERIF_HEADING_STYLE: React.CSSProperties = {
 };
 
 const PORTAL_SANS_STYLE: React.CSSProperties = {
-  fontFamily: "'DM Sans', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  fontFamily:
+    "'DM Sans', 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
 };
 
 function mapAppointmentStatusForAuth(status: EmployeeStatus): LegacyEmployeeStatus {
@@ -98,6 +99,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
   const [empEmployeeId, setEmpEmployeeId] = useState('');
   const [empPassword, setEmpPassword] = useState('');
   const [empConfirmPassword, setEmpConfirmPassword] = useState('');
+  const [showEmpPassword, setShowEmpPassword] = useState(false);
   const [empFullName, setEmpFullName] = useState('');
   const [empDivision, setEmpDivision] = useState('');
   const [empPosition, setEmpPosition] = useState('');
@@ -109,6 +111,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
   const [extEmail, setExtEmail] = useState('');
   const [extPassword, setExtPassword] = useState('');
   const [extConfirmPassword, setExtConfirmPassword] = useState('');
+  const [showExtPassword, setShowExtPassword] = useState(false);
 
   // HR Admin / HRMPSB state
   const [adminSignInMethod, setAdminSignInMethod] = useState<AdminSignInMethod>('credentials');
@@ -439,9 +442,9 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
       type="button"
       disabled={loading}
       onClick={handleAdminGoogleSignIn}
-      className="w-full bg-white hover:bg-[#F6F7F9] disabled:opacity-60 text-[#0F172A] border border-[#DCE2E8] py-2.5 px-4 rounded-xs font-bold text-xs transition-colors flex items-center justify-center gap-2 shadow-2xs cursor-pointer"
+      className="w-full h-12 bg-white hover:bg-[#F6F7F9] disabled:opacity-60 text-[#0F172A] border border-[#DCE2E8] px-4 rounded-xs font-bold text-base transition-colors flex items-center justify-center gap-2.5 shadow-2xs cursor-pointer"
     >
-      <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+      <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
         <path
           fill="#4285F4"
           d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -515,12 +518,12 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
     const isEmployee = portalUser.role === 'bfar_employee';
     return (
       <div
-        className="w-full mb-4 bg-white border border-[#DCE2E8] rounded-md px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs tabular-nums"
+        className="w-full mb-4 bg-white border border-[#DCE2E8] rounded-md px-4 py-3 flex flex-wrap items-center justify-between gap-2 shadow-2xs tabular-nums"
         style={PORTAL_SANS_STYLE}
       >
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex items-center gap-2.5 text-base">
           <span
-            className={`px-2.5 py-0.5 rounded-xs font-bold text-[10px] uppercase tracking-wider border ${
+            className={`px-2.5 py-0.5 rounded-xs font-bold text-xs uppercase tracking-wider border ${
               isEmployee
                 ? 'bg-emerald-50 text-[#0D4F3C] border-emerald-200'
                 : 'bg-[#FBF7EC] text-[#0F3557] border-[#C69214]/50'
@@ -528,18 +531,18 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
           >
             {isEmployee ? 'BFAR Employee' : 'External Applicant'}
           </span>
-          <span className="font-bold text-[#0F172A]" style={SERIF_HEADING_STYLE}>
+          <span className="font-bold text-lg text-[#0F172A]" style={SERIF_HEADING_STYLE}>
             {portalUser.fullName}
           </span>
-          <span className="text-[#475569] hidden sm:inline">({portalUser.email})</span>
+          <span className="text-sm text-[#475569] hidden sm:inline">({portalUser.email})</span>
         </div>
 
         <button
           type="button"
           onClick={onPortalSignOut}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[#475569] hover:text-rose-700 px-2.5 py-1 rounded-xs hover:bg-rose-50 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#475569] hover:text-rose-700 px-3 py-1.5 rounded-xs hover:bg-rose-50 transition-colors cursor-pointer"
         >
-          <LogOut className="w-3.5 h-3.5" />
+          <LogOut className="w-4 h-4" />
           <span>Sign Out</span>
         </button>
       </div>
@@ -552,17 +555,17 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
       style={PORTAL_SANS_STYLE}
     >
       <div className="w-full bg-white border border-[#DCE2E8] rounded-md shadow-xs overflow-hidden transition-all">
-        {/* AdminPortal-Matched Dark Navy + Gold Banner */}
-        <div className="bg-[#071A2F] px-6 py-4 text-white flex items-center justify-between gap-3 border-b-2 border-[#C69214]">
+        {/* Dark Navy + Gold Banner */}
+        <div className="bg-[#071A2F] px-6 py-5 text-white flex items-center justify-between gap-3 border-b-2 border-[#C69214]">
           <div className="flex items-center gap-3 min-w-0">
             <div className="min-w-0">
-              <div className="inline-block bg-[#0F3557] border border-[#C69214]/50 text-[#FBF7EC] text-[10px] font-bold px-2.5 py-0.5 rounded-xs uppercase tracking-widest mb-1">
+              <div className="inline-block bg-[#0F3557] border border-[#C69214]/50 text-[#FBF7EC] text-xs font-bold px-2.5 py-0.5 rounded-xs uppercase tracking-widest mb-1.5">
                 {selectedOption === 'admin'
                   ? 'DA-BFAR HRMIS • ROLE-BASED HRMPSB ACCESS'
                   : 'DA-BFAR RECRUITMENT PORTAL • ROLE-BASED POV'}
               </div>
               <h1
-                className="text-lg sm:text-2xl font-bold tracking-wide text-white truncate"
+                className="text-2xl sm:text-3xl font-bold tracking-wide text-white truncate"
                 style={SERIF_HEADING_STYLE}
               >
                 {selectedOption === 'admin'
@@ -571,7 +574,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                   ? 'PORTAL SIGN-IN'
                   : 'CREATE PORTAL ACCOUNT'}
               </h1>
-              <p className="text-[11px] text-slate-200 mt-0.5 truncate">
+              <p className="text-sm sm:text-base text-slate-200 mt-1 truncate">
                 {selectedOption === 'admin'
                   ? 'Restricted Staff Verification & Selection Board • BFAR Central Office'
                   : 'Choose your role to enter with scoped permissions and isolated data access.'}
@@ -583,34 +586,34 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
             <button
               type="button"
               onClick={() => handleSelectOption('bfar_employee')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xs border border-[#C69214]/60 bg-[#0F3557] hover:bg-[#C69214] hover:text-[#071A2F] text-[11px] font-bold text-[#FBF7EC] transition-colors shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xs border border-[#C69214]/60 bg-[#0F3557] hover:bg-[#C69214] hover:text-[#071A2F] text-sm font-bold text-[#FBF7EC] transition-colors shrink-0 cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-4 h-4" />
               <span>Front Page</span>
             </button>
           )}
         </div>
 
-        <div className="p-5 sm:p-6">
-          {/* AdminPortal-Matched 3-Card Role Selector */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5">
+        <div className="p-5 sm:p-7">
+          {/* 3-Card Role Selector */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
             <button
               type="button"
               onClick={() => handleSelectOption('bfar_employee')}
-              className={`p-3 rounded-xs border text-left transition-all cursor-pointer ${
+              className={`p-4 rounded-xs border text-left transition-all cursor-pointer ${
                 selectedOption === 'bfar_employee'
                   ? 'bg-[#FBF7EC] border-[#0F3557] ring-1 ring-[#0F3557]'
                   : 'bg-white border-[#DCE2E8] hover:border-[#0F3557]/50'
               }`}
             >
               <div
-                className="flex items-center gap-1.5 text-sm font-bold text-[#0F3557]"
+                className="flex items-center gap-2 text-lg sm:text-xl font-bold text-[#0F3557]"
                 style={SERIF_HEADING_STYLE}
               >
-                <UserCheck className="w-3.5 h-3.5 text-[#0F3557] shrink-0" />
+                <UserCheck className="w-4 h-4 text-[#0F3557] shrink-0" />
                 <span>1. BFAR Employee</span>
               </div>
-              <p className="text-[10px] text-[#475569] mt-1 leading-snug">
+              <p className="text-xs sm:text-sm text-[#475569] mt-1 leading-snug">
                 1st Choice: @bfar.da.gov.ph • 2nd Option: Personal Gmail
               </p>
             </button>
@@ -618,20 +621,20 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
             <button
               type="button"
               onClick={() => handleSelectOption('external_applicant')}
-              className={`p-3 rounded-xs border text-left transition-all cursor-pointer ${
+              className={`p-4 rounded-xs border text-left transition-all cursor-pointer ${
                 selectedOption === 'external_applicant'
                   ? 'bg-[#FBF7EC] border-[#0F3557] ring-1 ring-[#0F3557]'
                   : 'bg-white border-[#DCE2E8] hover:border-[#0F3557]/50'
               }`}
             >
               <div
-                className="flex items-center gap-1.5 text-sm font-bold text-[#0F3557]"
+                className="flex items-center gap-2 text-lg sm:text-xl font-bold text-[#0F3557]"
                 style={SERIF_HEADING_STYLE}
               >
-                <Briefcase className="w-3.5 h-3.5 text-[#0F3557] shrink-0" />
+                <Briefcase className="w-4 h-4 text-[#0F3557] shrink-0" />
                 <span>2. External Applicant</span>
               </div>
-              <p className="text-[10px] text-[#475569] mt-1 leading-snug">
+              <p className="text-xs sm:text-sm text-[#475569] mt-1 leading-snug">
                 Personal Gmail • 6-Digit OTP • Public Openings
               </p>
             </button>
@@ -639,20 +642,20 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
             <button
               type="button"
               onClick={() => handleSelectOption('admin')}
-              className={`p-3 rounded-xs border text-left transition-all cursor-pointer ${
+              className={`p-4 rounded-xs border text-left transition-all cursor-pointer ${
                 selectedOption === 'admin'
                   ? 'bg-[#FBF7EC] border-[#C69214] ring-1 ring-[#C69214]'
                   : 'bg-[#FBF7EC]/70 border-[#C69214]/50 hover:bg-[#FBF7EC]'
               }`}
             >
               <div
-                className="flex items-center gap-1.5 text-sm font-bold text-[#071A2F]"
+                className="flex items-center gap-2 text-lg sm:text-xl font-bold text-[#071A2F]"
                 style={SERIF_HEADING_STYLE}
               >
-                <Shield className="w-3.5 h-3.5 text-[#C69214] shrink-0" />
+                <Shield className="w-4 h-4 text-[#C69214] shrink-0" />
                 <span>3. HR Admin (HRMPSB)</span>
               </div>
-              <p className="text-[10px] text-[#475569] mt-1 leading-snug">
+              <p className="text-xs sm:text-sm text-[#475569] mt-1 leading-snug">
                 Restricted Staff Verification &amp; Selection Board
               </p>
             </button>
@@ -660,14 +663,14 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
 
           {/* Sign In / Sign Up Tabs for Employee & External Applicant */}
           {selectedOption !== 'admin' && (
-            <div className="flex border-b border-[#DCE2E8] mb-4">
+            <div className="flex border-b border-[#DCE2E8] mb-5">
               <button
                 type="button"
                 onClick={() => {
                   setErrorMsg('');
                   setAuthMode('login');
                 }}
-                className={`flex-1 pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+                className={`flex-1 pb-3 text-base font-bold border-b-2 transition-colors cursor-pointer ${
                   authMode === 'login'
                     ? 'border-[#0F3557] text-[#0F3557]'
                     : 'border-transparent text-[#475569] hover:text-[#0F172A]'
@@ -681,7 +684,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                   setErrorMsg('');
                   setAuthMode('register');
                 }}
-                className={`flex-1 pb-2.5 text-xs font-bold border-b-2 transition-colors cursor-pointer ${
+                className={`flex-1 pb-3 text-base font-bold border-b-2 transition-colors cursor-pointer ${
                   authMode === 'register'
                     ? 'border-[#0F3557] text-[#0F3557]'
                     : 'border-transparent text-[#475569] hover:text-[#0F172A]'
@@ -694,25 +697,25 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
 
           {/* Error Banner */}
           {errorMsg && (
-            <div className="mb-4 p-2.5 rounded-xs bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+            <div className="mb-5 p-3.5 rounded-xs bg-rose-50 border border-rose-200 text-rose-800 text-sm sm:text-base flex items-start gap-2.5">
+              <AlertCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {/* 1. BFAR Employee Form */}
           {selectedOption === 'bfar_employee' && (
-            <form onSubmit={handleEmployeeSubmit} className="space-y-3">
+            <form onSubmit={handleEmployeeSubmit} className="space-y-4">
               {authMode === 'register' && (
                 <>
-                  <div className="grid grid-cols-2 gap-1.5 bg-[#F6F7F9] p-1 rounded-xs border border-[#DCE2E8]">
+                  <div className="grid grid-cols-2 gap-2 bg-[#F6F7F9] p-1.5 rounded-xs border border-[#DCE2E8]">
                     <button
                       type="button"
                       onClick={() => {
                         setErrorMsg('');
                         setEmpEmailChoice('bfar_email');
                       }}
-                      className={`py-1.5 px-2 rounded-xs text-[11px] font-bold transition-colors cursor-pointer ${
+                      className={`py-2.5 px-3 rounded-xs text-sm font-bold transition-colors cursor-pointer ${
                         empEmailChoice === 'bfar_email'
                           ? 'bg-[#0F3557] text-white'
                           : 'text-[#0F3557] hover:bg-white'
@@ -726,7 +729,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                         setErrorMsg('');
                         setEmpEmailChoice('personal_gmail');
                       }}
-                      className={`py-1.5 px-2 rounded-xs text-[11px] font-bold transition-colors cursor-pointer ${
+                      className={`py-2.5 px-3 rounded-xs text-sm font-bold transition-colors cursor-pointer ${
                         empEmailChoice === 'personal_gmail'
                           ? 'bg-[#0F3557] text-white'
                           : 'text-[#0F3557] hover:bg-white'
@@ -737,43 +740,43 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
-                      Full Name
+                    <label className="block text-base font-bold text-[#0F172A] mb-1.5">
+                      Full Name <span className="text-rose-600">*</span>
                     </label>
                     <div className="relative">
-                      <User className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                      <User className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         required
                         value={empFullName}
                         onChange={(e) => setEmpFullName(e.target.value)}
                         placeholder="Juan Dela Cruz"
-                        className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
+                        className="w-full h-12 pl-11 pr-4 text-base text-[#0F172A] bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
-                        Division / Office
+                      <label className="block text-base font-bold text-[#0F172A] mb-1.5">
+                        Division / Office <span className="text-rose-600">*</span>
                       </label>
                       <div className="relative">
-                        <Building2 className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                        <Building2 className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                         <input
                           type="text"
                           required
                           value={empDivision}
                           onChange={(e) => setEmpDivision(e.target.value)}
                           placeholder="Aquaculture Div."
-                          className="w-full pl-8 pr-2.5 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
+                          className="w-full h-12 pl-11 pr-4 text-base text-[#0F172A] bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
-                        Current Position
+                      <label className="block text-base font-bold text-[#0F172A] mb-1.5">
+                        Current Position <span className="text-rose-600">*</span>
                       </label>
                       <input
                         type="text"
@@ -781,20 +784,20 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                         value={empPosition}
                         onChange={(e) => setEmpPosition(e.target.value)}
                         placeholder="Aquaculturist I"
-                        className="w-full px-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
+                        className="w-full h-12 px-4 text-base text-[#0F172A] bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
+                      <label className="block text-base font-bold text-[#0F172A] mb-1.5">
                         Appointment / Status
                       </label>
                       <select
                         value={empStatus}
                         onChange={(e) => setEmpStatus(e.target.value as EmployeeStatus)}
-                        className="w-full px-3 py-2 text-xs border border-[#DCE2E8] rounded-xs focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557] bg-white cursor-pointer"
+                        className="w-full h-12 px-4 text-base text-[#0F172A] border border-[#DCE2E8] rounded-xs focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557] bg-white cursor-pointer"
                       >
                         {APPOINTMENT_STATUS_OPTIONS.map((status) => (
                           <option key={status} value={status}>
@@ -805,18 +808,18 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
-                        BFAR Employee ID
+                      <label className="block text-base font-bold text-[#0F172A] mb-1.5">
+                        BFAR Employee ID <span className="text-rose-600">*</span>
                       </label>
                       <div className="relative">
-                        <IdCard className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                        <IdCard className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                         <input
                           type="text"
                           required
                           value={empEmployeeId}
                           onChange={(e) => setEmpEmployeeId(e.target.value.toUpperCase())}
                           placeholder="COS4513"
-                          className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557] uppercase tabular-nums"
+                          className="w-full h-12 pl-11 pr-4 text-base text-[#0F172A] bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557] uppercase tabular-nums"
                         />
                       </div>
                     </div>
@@ -824,211 +827,251 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                 </>
               )}
 
-              {authMode === 'register' && empEmailChoice === 'personal_gmail' ? (
-                <div>
-                  <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
-                    Personal Gmail (@gmail.com)
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
-                    <input
-                      type="email"
-                      required
-                      value={empPersonalGmail}
-                      onChange={(e) => setEmpPersonalGmail(e.target.value)}
-                      placeholder="yourname@gmail.com"
-                      className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
-                    />
+              <div className={authMode === 'login' ? 'grid grid-cols-1 md:grid-cols-2 gap-4' : 'space-y-4'}>
+                {authMode === 'register' && empEmailChoice === 'personal_gmail' ? (
+                  <div>
+                    <label className="block text-base font-bold text-[#0F172A] mb-1.5">
+                      Personal Gmail (@gmail.com) <span className="text-rose-600">*</span>
+                    </label>
+                    <div className="relative">
+                      <Mail className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="email"
+                        required
+                        value={empPersonalGmail}
+                        onChange={(e) => setEmpPersonalGmail(e.target.value)}
+                        placeholder="yourname@gmail.com"
+                        className="w-full h-12 pl-11 pr-4 text-base text-[#0F172A] bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
+                      />
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div>
-                  <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
-                    {authMode === 'login'
-                      ? 'Official BFAR Email, Gmail, or Employee ID'
-                      : 'Official Email (@bfar.da.gov.ph)'}
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
-                    <input
-                      type={authMode === 'login' ? 'text' : 'email'}
-                      required
-                      value={empEmail}
-                      onChange={(e) => setEmpEmail(e.target.value)}
-                      placeholder={
-                        authMode === 'login'
-                          ? 'name@bfar.da.gov.ph or COS4513'
-                          : 'name@bfar.da.gov.ph'
-                      }
-                      className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
-                    />
+                ) : (
+                  <div>
+                    <label className="block text-base font-bold text-[#0F172A] mb-1.5">
+                      {authMode === 'login' ? (
+                        <>
+                          Official BFAR Email (@bfar.da.gov.ph) or Employee ID{' '}
+                          <span className="text-rose-600">*</span>
+                        </>
+                      ) : (
+                        <>
+                          Official Email (@bfar.da.gov.ph) <span className="text-rose-600">*</span>
+                        </>
+                      )}
+                    </label>
+                    <div className="relative">
+                      <Mail className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type={authMode === 'login' ? 'text' : 'email'}
+                        required
+                        value={empEmail}
+                        onChange={(e) => setEmpEmail(e.target.value)}
+                        placeholder={
+                          authMode === 'login'
+                            ? 'name@bfar.da.gov.ph or COS4513'
+                            : 'name@bfar.da.gov.ph'
+                        }
+                        className="w-full h-12 pl-11 pr-4 text-base font-medium text-[#0F172A] bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
+                      />
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              <div>
-                <label className="block text-[11px] font-bold text-[#0F172A] mb-1">Password</label>
-                <div className="relative">
-                  <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
-                  <input
-                    type="password"
-                    required
-                    value={empPassword}
-                    onChange={(e) => setEmpPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
-                  />
+                <div>
+                  <label className="block text-base font-bold text-[#0F172A] mb-1.5">
+                    Password <span className="text-rose-600">*</span>
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <input
+                      type={showEmpPassword ? 'text' : 'password'}
+                      required
+                      value={empPassword}
+                      onChange={(e) => setEmpPassword(e.target.value)}
+                      placeholder="Enter password"
+                      className="w-full h-12 pl-11 pr-12 text-base font-medium text-[#0F172A] bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowEmpPassword(!showEmpPassword)}
+                      aria-label={showEmpPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#0F172A] cursor-pointer"
+                    >
+                      {showEmpPassword ? (
+                        <EyeOff className="w-5 h-5" />
+                      ) : (
+                        <Eye className="w-5 h-5" />
+                      )}
+                    </button>
+                  </div>
                 </div>
               </div>
 
               {authMode === 'register' && (
                 <div>
-                  <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
-                    Confirm Password
+                  <label className="block text-base font-bold text-[#0F172A] mb-1.5">
+                    Confirm Password <span className="text-rose-600">*</span>
                   </label>
                   <div className="relative">
-                    <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                    <Lock className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
-                      type="password"
+                      type={showEmpPassword ? 'text' : 'password'}
                       required
                       value={empConfirmPassword}
                       onChange={(e) => setEmpConfirmPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
+                      placeholder="Confirm password"
+                      className="w-full h-12 pl-11 pr-4 text-base text-[#0F172A] bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                     />
                   </div>
                 </div>
               )}
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-[#0F3557] hover:bg-[#071A2F] disabled:opacity-60 text-white text-xs font-bold py-2.5 rounded-xs shadow-2xs transition-colors cursor-pointer"
-              >
-                {loading
-                  ? 'Please wait...'
-                  : authMode === 'login'
-                  ? 'Sign In & View Vacancies'
-                  : 'Sign Up & Verify 6-Digit OTP'}
-              </button>
+              <div className="pt-1 space-y-3">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full h-12 bg-[#0F3557] hover:bg-[#071A2F] disabled:opacity-60 text-white text-base font-bold rounded-xs shadow-2xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <UserCheck className="w-5 h-5 text-[#C69214]" />
+                  <span>
+                    {loading
+                      ? 'Please wait...'
+                      : authMode === 'login'
+                      ? 'Sign In as BFAR Employee'
+                      : 'Sign Up & Verify 6-Digit OTP'}
+                  </span>
+                </button>
 
-              <button
-                type="button"
-                disabled={loading}
-                onClick={handleEmployeeGoogleSignIn}
-                className="w-full bg-white hover:bg-[#F6F7F9] disabled:opacity-60 text-[#0F172A] border border-[#DCE2E8] text-xs font-bold py-2 rounded-xs transition-colors cursor-pointer"
-              >
-                Continue with BFAR Google
-              </button>
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={handleEmployeeGoogleSignIn}
+                  className="w-full h-12 bg-white hover:bg-[#F6F7F9] disabled:opacity-60 text-[#0F172A] border border-[#DCE2E8] text-base font-bold rounded-xs transition-colors cursor-pointer"
+                >
+                  Continue with BFAR Google
+                </button>
+              </div>
             </form>
           )}
 
           {/* 2. External Applicant Form */}
           {selectedOption === 'external_applicant' && (
-            <form onSubmit={handleExternalSubmit} className="space-y-3">
+            <form onSubmit={handleExternalSubmit} className="space-y-4">
               {authMode === 'login' ? (
-                <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
-                      Gmail or Username
+                    <label className="block text-base font-bold text-[#0F172A] mb-1.5">
+                      Gmail or Username <span className="text-rose-600">*</span>
                     </label>
                     <div className="relative">
-                      <User className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                      <User className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         required
                         value={extIdentifier}
                         onChange={(e) => setExtIdentifier(e.target.value)}
                         placeholder="you@gmail.com or username"
-                        className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
+                        className="w-full h-12 pl-11 pr-4 text-base text-[#0F172A] bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
-                      Password
+                    <label className="block text-base font-bold text-[#0F172A] mb-1.5">
+                      Password <span className="text-rose-600">*</span>
                     </label>
                     <div className="relative">
-                      <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                      <Lock className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
-                        type="password"
+                        type={showExtPassword ? 'text' : 'password'}
                         required
                         value={extPassword}
                         onChange={(e) => setExtPassword(e.target.value)}
-                        placeholder="••••••••"
-                        className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
+                        placeholder="Enter password"
+                        className="w-full h-12 pl-11 pr-12 text-base text-[#0F172A] bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                       />
+                      <button
+                        type="button"
+                        onClick={() => setShowExtPassword(!showExtPassword)}
+                        aria-label={showExtPassword ? 'Hide password' : 'Show password'}
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#0F172A] cursor-pointer"
+                      >
+                        {showExtPassword ? (
+                          <EyeOff className="w-5 h-5" />
+                        ) : (
+                          <Eye className="w-5 h-5" />
+                        )}
+                      </button>
                     </div>
                   </div>
-                </>
+                </div>
               ) : (
                 <>
                   <div>
-                    <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
-                      Username
+                    <label className="block text-base font-bold text-[#0F172A] mb-1.5">
+                      Username <span className="text-rose-600">*</span>
                     </label>
                     <div className="relative">
-                      <User className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                      <User className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="text"
                         required
                         value={extUsername}
                         onChange={(e) => setExtUsername(e.target.value)}
                         placeholder="unique_username"
-                        className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
+                        className="w-full h-12 pl-11 pr-4 text-base text-[#0F172A] bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
-                      Gmail Address
+                    <label className="block text-base font-bold text-[#0F172A] mb-1.5">
+                      Gmail Address <span className="text-rose-600">*</span>
                     </label>
                     <div className="relative">
-                      <Mail className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                      <Mail className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                       <input
                         type="email"
                         required
                         value={extEmail}
                         onChange={(e) => setExtEmail(e.target.value)}
                         placeholder="you@gmail.com"
-                        className="w-full pl-8 pr-3 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
+                        className="w-full h-12 pl-11 pr-4 text-base text-[#0F172A] bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
-                        Password
+                      <label className="block text-base font-bold text-[#0F172A] mb-1.5">
+                        Password <span className="text-rose-600">*</span>
                       </label>
                       <div className="relative">
-                        <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                        <Lock className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                         <input
-                          type="password"
+                          type={showExtPassword ? 'text' : 'password'}
                           required
                           value={extPassword}
                           onChange={(e) => setExtPassword(e.target.value)}
-                          placeholder="••••••••"
-                          className="w-full pl-8 pr-2.5 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
+                          placeholder="Enter password"
+                          className="w-full h-12 pl-11 pr-4 text-base text-[#0F172A] bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-bold text-[#0F172A] mb-1">
-                        Confirm
+                      <label className="block text-base font-bold text-[#0F172A] mb-1.5">
+                        Confirm Password <span className="text-rose-600">*</span>
                       </label>
                       <div className="relative">
-                        <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                        <Lock className="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                         <input
-                          type="password"
+                          type={showExtPassword ? 'text' : 'password'}
                           required
                           value={extConfirmPassword}
                           onChange={(e) => setExtConfirmPassword(e.target.value)}
-                          placeholder="••••••••"
-                          className="w-full pl-8 pr-2.5 py-2 text-xs bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
+                          placeholder="Confirm password"
+                          className="w-full h-12 pl-11 pr-4 text-base text-[#0F172A] bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                         />
                       </div>
                     </div>
@@ -1039,7 +1082,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full bg-[#0F3557] hover:bg-[#071A2F] disabled:opacity-60 text-white text-xs font-bold py-2.5 rounded-xs shadow-2xs transition-colors cursor-pointer"
+                className="w-full h-12 bg-[#0F3557] hover:bg-[#071A2F] disabled:opacity-60 text-white text-base font-bold rounded-xs shadow-2xs transition-colors cursor-pointer"
               >
                 {loading
                   ? 'Processing...'
@@ -1052,21 +1095,20 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
 
           {/* 3. HR Admin / HRMPSB Selection Portal Section */}
           {selectedOption === 'admin' && (
-            <div className="bg-white rounded-xs border border-[#C69214]/60 p-4 sm:p-5 space-y-4 shadow-2xs">
-              {/* Verification Header & Sign-in Switcher */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-[#DCE2E8]">
+            <div className="bg-white rounded-xs border border-[#C69214]/60 p-4 sm:p-6 space-y-4 shadow-2xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#DCE2E8]">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xs bg-[#FBF7EC] border border-[#C69214]/60 text-[#0F3557] flex items-center justify-center shrink-0">
-                    <KeyRound className="w-4 h-4" />
+                  <div className="w-10 h-10 rounded-xs bg-[#FBF7EC] border border-[#C69214]/60 text-[#0F3557] flex items-center justify-center shrink-0">
+                    <KeyRound className="w-5 h-5" />
                   </div>
                   <div>
                     <h2
-                      className="text-base sm:text-lg font-bold tracking-wide text-[#0F172A]"
+                      className="text-xl font-bold tracking-wide text-[#0F172A]"
                       style={SERIF_HEADING_STYLE}
                     >
                       Authorized Personnel Verification
                     </h2>
-                    <p className="text-[11px] text-[#475569] leading-snug">
+                    <p className="text-sm text-[#475569] leading-snug">
                       Sign in with your verified DA-BFAR credentials or authorized Google account.
                     </p>
                   </div>
@@ -1085,14 +1127,14 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                       setAdminSignInMethod('credentials');
                       setErrorMsg('');
                     }}
-                    className={`px-2.5 py-1.5 rounded-xs text-[11px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                    className={`px-3.5 py-2 rounded-xs text-sm font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
                       adminSignInMethod === 'credentials'
                         ? 'bg-[#0F3557] text-white shadow-2xs'
                         : 'text-[#475569] hover:text-[#0F172A]'
                     }`}
                   >
                     <KeyRound
-                      className={`w-3 h-3 ${
+                      className={`w-4 h-4 ${
                         adminSignInMethod === 'credentials' ? 'text-[#C69214]' : 'text-[#0F3557]'
                       }`}
                     />
@@ -1106,14 +1148,14 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                       setAdminSignInMethod('google');
                       setErrorMsg('');
                     }}
-                    className={`px-2.5 py-1.5 rounded-xs text-[11px] font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
+                    className={`px-3.5 py-2 rounded-xs text-sm font-bold transition-colors flex items-center gap-1.5 cursor-pointer ${
                       adminSignInMethod === 'google'
                         ? 'bg-[#0F3557] text-white shadow-2xs'
                         : 'text-[#475569] hover:text-[#0F172A]'
                     }`}
                   >
                     <LogIn
-                      className={`w-3 h-3 ${
+                      className={`w-4 h-4 ${
                         adminSignInMethod === 'google' ? 'text-[#C69214]' : 'text-[#0F3557]'
                       }`}
                     />
@@ -1123,15 +1165,15 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
               </div>
 
               {adminSignInMethod === 'google' ? (
-                <div className="space-y-3.5">
-                  <div className="bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-3.5 text-xs text-[#0F172A] space-y-1">
+                <div className="space-y-4">
+                  <div className="bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs p-4 text-sm text-[#0F172A] space-y-1">
                     <span
-                      className="font-bold text-sm text-[#0F3557] block"
+                      className="font-bold text-lg text-[#0F3557] block"
                       style={SERIF_HEADING_STYLE}
                     >
                       DA-BFAR Google Workspace / HR Admin SSO
                     </span>
-                    <p className="text-[11px] text-[#475569] leading-relaxed">
+                    <p className="text-sm text-[#475569] leading-relaxed">
                       Use your official <strong className="text-[#0F172A]">@bfar.da.gov.ph</strong>{' '}
                       email or pre-registered HR Admin Google account for single sign-on access.
                     </p>
@@ -1145,7 +1187,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                       <button
                         type="button"
                         onClick={onOpenAdminPortal}
-                        className="w-full bg-emerald-50 hover:bg-[#0D4F3C] text-[#0D4F3C] hover:text-white border border-emerald-200 py-2 px-3 rounded-xs font-bold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full h-12 bg-emerald-50 hover:bg-[#0D4F3C] text-[#0D4F3C] hover:text-white border border-emerald-200 px-4 rounded-xs font-bold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
                       >
                         <UserCheck className="w-4 h-4" />
                         <span>Enter as {auth.currentUser.email}</span>
@@ -1153,15 +1195,15 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                     )}
                 </div>
               ) : (
-                <form onSubmit={handleAdminCredentialSubmit} className="space-y-3.5 text-xs">
+                <form onSubmit={handleAdminCredentialSubmit} className="space-y-4">
                   <div>
-                    <label className="text-[11px] font-bold text-[#0F172A] block mb-1">
+                    <label className="text-base font-bold text-[#0F172A] block mb-1.5">
                       Verified System Role
                     </label>
                     <select
                       value={adminVerifiedRole}
                       onChange={(e) => setAdminVerifiedRole(e.target.value as AdminRole)}
-                      className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs px-3 py-2 text-xs font-semibold text-[#0F172A] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557] cursor-pointer"
+                      className="w-full h-12 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs px-4 text-base font-semibold text-[#0F172A] focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557] cursor-pointer"
                     >
                       <option value="HR_Specialist">Human Resource Administrative</option>
                       <option value="HR_Supervisor">Human Resource Supervisor</option>
@@ -1169,10 +1211,10 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                     </select>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-[11px] font-bold text-[#0F172A] block mb-1">
-                        Official Agency Employee ID
+                      <label className="text-base font-bold text-[#0F172A] block mb-1.5">
+                        Official Agency Employee ID <span className="text-rose-600">*</span>
                       </label>
                       <input
                         type="text"
@@ -1180,13 +1222,13 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                         value={adminEmployeeId}
                         onChange={(e) => setAdminEmployeeId(e.target.value)}
                         placeholder="Enter authorized Employee ID"
-                        className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs px-3 py-2 text-xs font-semibold text-[#0F172A] tabular-nums focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
+                        className="w-full h-12 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs px-4 text-base font-semibold text-[#0F172A] tabular-nums focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                       />
                     </div>
 
                     <div>
-                      <label className="text-[11px] font-bold text-[#0F172A] block mb-1">
-                        Security Passkey / Password
+                      <label className="text-base font-bold text-[#0F172A] block mb-1.5">
+                        Security Passkey / Password <span className="text-rose-600">*</span>
                       </label>
                       <div className="relative">
                         <input
@@ -1195,18 +1237,18 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                           value={adminPasskey}
                           onChange={(e) => setAdminPasskey(e.target.value)}
                           placeholder="Enter secure passkey"
-                          className="w-full bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs px-3 py-2 pr-9 text-xs font-semibold text-[#0F172A] tabular-nums focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
+                          className="w-full h-12 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs px-4 pr-12 text-base font-semibold text-[#0F172A] tabular-nums focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
                         />
                         <button
                           type="button"
                           onClick={() => setShowAdminPasskey(!showAdminPasskey)}
                           aria-label={showAdminPasskey ? 'Hide passkey' : 'Show passkey'}
-                          className="absolute right-2.5 top-2 text-[#475569] hover:text-[#0F172A] cursor-pointer"
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#0F172A] cursor-pointer"
                         >
                           {showAdminPasskey ? (
-                            <EyeOff className="w-4 h-4" />
+                            <EyeOff className="w-5 h-5" />
                           ) : (
-                            <Eye className="w-4 h-4" />
+                            <Eye className="w-5 h-5" />
                           )}
                         </button>
                       </div>
@@ -1216,9 +1258,9 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full bg-[#0F3557] hover:bg-[#071A2F] disabled:opacity-60 text-white py-2.5 px-4 rounded-xs font-bold text-xs shadow-2xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full h-12 bg-[#0F3557] hover:bg-[#071A2F] disabled:opacity-60 text-white px-4 rounded-xs font-bold text-base shadow-2xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
                   >
-                    <Lock className="w-3.5 h-3.5 text-[#C69214]" />
+                    <Lock className="w-4 h-4 text-[#C69214]" />
                     <span>{loading ? 'Verifying...' : 'Verify Role & Enter Dashboard'}</span>
                   </button>
 
@@ -1227,14 +1269,14 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
               )}
 
               {/* Statutory Notice & Warning */}
-              <div className="bg-[#FBF7EC] border border-[#C69214]/60 p-3.5 rounded-xs text-xs space-y-1 text-[#0F172A]">
-                <div className="flex items-center gap-1.5 text-[#071A2F] font-bold text-xs">
-                  <Lock className="w-3.5 h-3.5 text-[#C69214] shrink-0" />
-                  <span style={SERIF_HEADING_STYLE} className="text-sm">
+              <div className="bg-[#FBF7EC] border border-[#C69214]/60 p-4 rounded-xs text-sm space-y-1.5 text-[#0F172A]">
+                <div className="flex items-center gap-1.5 text-[#071A2F] font-bold">
+                  <Lock className="w-4 h-4 text-[#C69214] shrink-0" />
+                  <span style={SERIF_HEADING_STYLE} className="text-lg">
                     Statutory Notice &amp; Warning (Republic Act No. 10173 &amp; CSC ORAOHRA):
                   </span>
                 </div>
-                <p className="text-[11px] text-[#475569] leading-relaxed">
+                <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
                   Applicant Personal Data Sheets (CS Form 212), performance ratings (IPCR), and
                   deliberation records contain protected personal and sensitive government
                   information. Any unauthorized attempt to view, alter, or extract candidate data is
@@ -1257,7 +1299,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
             <div className="bg-[#071A2F] text-white px-4 py-3 flex items-center justify-between border-b-2 border-[#C69214]">
               <div className="flex items-center gap-2">
                 <KeyRound className="w-4 h-4 text-[#C69214]" />
-                <h3 className="font-bold text-sm" style={SERIF_HEADING_STYLE}>
+                <h3 className="font-bold text-lg" style={SERIF_HEADING_STYLE}>
                   6-Digit Account Verification
                 </h3>
               </div>
@@ -1271,22 +1313,22 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
             </div>
 
             <form onSubmit={handleVerifyOtp} className="p-4 space-y-3">
-              <p className="text-xs text-[#475569] leading-relaxed">
+              <p className="text-sm text-[#475569] leading-relaxed">
                 Verification code for <strong>{otpModalData.email}</strong> (expires in 10 mins).
                 The portal does not access applicant Gmail accounts.
               </p>
 
               {otpModalData.generatedCode && (
-                <div className="p-2.5 rounded-xs bg-[#FBF7EC] border border-[#C69214]/60 text-[#071A2F] text-xs flex items-center justify-between">
+                <div className="p-2.5 rounded-xs bg-[#FBF7EC] border border-[#C69214]/60 text-[#071A2F] text-sm flex items-center justify-between">
                   <span>Verification Code:</span>
-                  <strong className="text-sm tracking-widest tabular-nums">
+                  <strong className="text-base tracking-widest tabular-nums">
                     {otpModalData.generatedCode}
                   </strong>
                 </div>
               )}
 
               {otpError && (
-                <div className="p-2 rounded-xs bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+                <div className="p-2.5 rounded-xs bg-rose-50 border border-rose-200 text-rose-800 text-sm">
                   {otpError}
                 </div>
               )}
@@ -1299,18 +1341,18 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 placeholder="000000"
-                className="w-full text-center tracking-[0.45em] text-lg font-bold tabular-nums py-2 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
+                className="w-full text-center tracking-[0.45em] text-xl font-bold tabular-nums py-2.5 bg-[#F6F7F9] border border-[#DCE2E8] rounded-xs focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-[#0F3557] focus:border-[#0F3557]"
               />
 
               <button
                 type="submit"
                 disabled={otpLoading || otpCode.length !== 6}
-                className="w-full bg-[#0F3557] hover:bg-[#071A2F] disabled:opacity-60 text-white text-xs font-bold py-2.5 rounded-xs shadow-2xs cursor-pointer"
+                className="w-full h-12 bg-[#0F3557] hover:bg-[#071A2F] disabled:opacity-60 text-white text-sm font-bold rounded-xs shadow-2xs cursor-pointer"
               >
                 {otpLoading ? 'Verifying...' : 'Verify & Continue to Vacancies'}
               </button>
 
-              <div className="flex items-center justify-between text-[11px] pt-1">
+              <div className="flex items-center justify-between text-xs pt-1">
                 <span className="text-[#475569]">Need a new code?</span>
                 <button
                   type="button"
@@ -1318,7 +1360,7 @@ export const PortalAccessGateway: React.FC<PortalAccessGatewayProps> = ({
                   onClick={handleResendOtp}
                   className="font-bold text-[#0F3557] hover:underline disabled:text-slate-400 flex items-center gap-1 cursor-pointer"
                 >
-                  <RefreshCw className="w-3 h-3" />
+                  <RefreshCw className="w-3.5 h-3.5" />
                   <span>{resendCooldown > 0 ? `Resend (${resendCooldown}s)` : 'Resend OTP'}</span>
                 </button>
               </div>

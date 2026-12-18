@@ -2622,14 +2622,14 @@ ${rawResumeText}`;
                   className="text-2xl sm:text-3xl font-bold text-[#0F172A] leading-[1.3] tracking-wide"
                   style={PORTAL_HEADING_STYLE}
                 >
-                  Application Letter addressed to the Chief, Human Resource Management Section (HRMS)
+                  Application Letter addressed to the National Director of Central Office
                 </h2>
                 <p className="text-sm leading-[1.55] font-normal text-[#475569] mt-1.5">
                   <strong className="font-semibold text-[#0F172A]">Mandatory Requirement:</strong>{' '}
                   The Formal Application Letter (AL) must be written and submitted directly by the
                   applicant (no pre-drafted template provided by the system). Must be addressed to the{' '}
                   <strong className="font-semibold text-[#0F172A]">
-                    Chief, Human Resource Management Section (HRMS)
+                    National Director of Central Office
                   </strong>{' '}
                   through the Chairperson of the HRMPSB, citing the target position title and
                   plantilla item number.
