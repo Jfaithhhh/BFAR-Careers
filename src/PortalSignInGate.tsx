@@ -140,7 +140,6 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
   const [empOtpCode, setEmpOtpCode] = useState('');
   const [empOtpSent, setEmpOtpSent] = useState(false);
   const [empOtpVerified, setEmpOtpVerified] = useState(false);
-  const [empDevOtpPreview, setEmpDevOtpPreview] = useState<string | null>(null);
   const [isSendingEmpOtp, setIsSendingEmpOtp] = useState(false);
   const [empPassword, setEmpPassword] = useState('');
   const [empConfirmPassword, setEmpConfirmPassword] = useState('');
@@ -157,7 +156,6 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
   const [otpCode, setOtpCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otpVerified, setOtpVerified] = useState(false);
-  const [devOtpPreview, setDevOtpPreview] = useState<string | null>(null);
 
   const [adminRoleLabel, setAdminRoleLabel] = useState('Human Resource Administrative');
   const [adminEmployeeId, setAdminEmployeeId] = useState('');
@@ -200,14 +198,12 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
     setEmpOtpCode('');
     setEmpOtpSent(false);
     setEmpOtpVerified(false);
-    setEmpDevOtpPreview(null);
   };
 
   const resetExternalOtpState = () => {
     setOtpCode('');
     setOtpSent(false);
     setOtpVerified(false);
-    setDevOtpPreview(null);
   };
 
   const isEmployeeIdRequired = !NO_ID_REQUIRED_CATEGORIES.includes(empAppointmentCategory);
@@ -227,23 +223,12 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
     return authResult as PortalUserProfile;
   };
 
-  const parseOtpResponse = (
-    otpResult: unknown
-  ): { previewCode: string | null; deliveredViaEmail: boolean } => {
-    let previewCode: string | null = null;
-    let deliveredViaEmail = false;
-
-    if (typeof otpResult === 'string' && /^\d{6}$/.test(otpResult.trim())) {
-      previewCode = otpResult.trim();
-    } else if (otpResult && typeof otpResult === 'object') {
-      const maybeObj = otpResult as { devOtpCode?: unknown; deliveredViaEmail?: unknown };
-      if (typeof maybeObj.devOtpCode === 'string' && /^\d{6}$/.test(maybeObj.devOtpCode.trim())) {
-        previewCode = maybeObj.devOtpCode.trim();
-      }
-      deliveredViaEmail = Boolean(maybeObj.deliveredViaEmail);
+  const parseOtpResponse = (otpResult: unknown): { deliveredViaEmail: boolean } => {
+    if (otpResult && typeof otpResult === 'object') {
+      const maybeObj = otpResult as { deliveredViaEmail?: unknown };
+      return { deliveredViaEmail: Boolean(maybeObj.deliveredViaEmail) };
     }
-
-    return { previewCode, deliveredViaEmail };
+    return { deliveredViaEmail: false };
   };
 
   const checkIsAuthorizedAdmin = async (email?: string | null): Promise<boolean> => {
@@ -303,16 +288,17 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
         derivedUsername,
         empPassword
       );
-      const { previewCode, deliveredViaEmail } = parseOtpResponse(otpResult);
+      const { deliveredViaEmail } = parseOtpResponse(otpResult);
+
+      if (!deliveredViaEmail) {
+        throw new Error(
+          'Unable to send OTP email. Please ensure VITE_OTP_WEBHOOK_URL is configured and deployed.'
+        );
+      }
 
       setEmpOtpSent(true);
       setEmpOtpVerified(false);
-      setEmpDevOtpPreview(previewCode);
-      setInfoMessage(
-        deliveredViaEmail
-          ? `A 6-digit verification code was sent to ${targetEmail}.`
-          : `6-digit OTP generated for ${targetEmail}.`
-      );
+      setInfoMessage(`A 6-digit verification code was sent to ${targetEmail}.`);
     } catch (caughtError: unknown) {
       setErrorMessage(
         caughtError instanceof Error ? caughtError.message : 'Unable to send 6-digit OTP.'
@@ -468,16 +454,17 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
         derivedUsername,
         extPassword
       );
-      const { previewCode, deliveredViaEmail } = parseOtpResponse(otpResult);
+      const { deliveredViaEmail } = parseOtpResponse(otpResult);
+
+      if (!deliveredViaEmail) {
+        throw new Error(
+          'Unable to send OTP email. Please ensure VITE_OTP_WEBHOOK_URL is configured and deployed.'
+        );
+      }
 
       setOtpSent(true);
       setOtpVerified(false);
-      setDevOtpPreview(previewCode);
-      setInfoMessage(
-        deliveredViaEmail
-          ? `A 6-digit verification code was sent to ${normalizedEmail}.`
-          : `6-digit OTP generated for ${normalizedEmail}.`
-      );
+      setInfoMessage(`A 6-digit verification code was sent to ${normalizedEmail}.`);
     } catch (caughtError: unknown) {
       setErrorMessage(
         caughtError instanceof Error ? caughtError.message : 'Unable to send 6-digit OTP.'
@@ -1267,14 +1254,6 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                       className="w-full h-10 pl-9 pr-3 text-sm tracking-widest font-semibold tabular-nums border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                     />
                   </div>
-                  {empDevOtpPreview && (
-                    <p className="text-xs text-[#071A2F] mt-1 font-normal">
-                      Test OTP Code:{' '}
-                      <span className="font-bold text-[#0F172A] tabular-nums">
-                        {empDevOtpPreview}
-                      </span>
-                    </p>
-                  )}
                   {empOtpVerified && (
                     <p className="text-xs text-[#0D4F3C] mt-1 inline-flex items-center gap-1 font-bold">
                       <CheckCircle2 className="w-3.5 h-3.5" /> OTP Verified
@@ -1498,14 +1477,6 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                       className="w-full h-10 pl-9 pr-3 text-sm tracking-widest font-semibold tabular-nums border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                     />
                   </div>
-                  {devOtpPreview && (
-                    <p className="text-xs text-[#071A2F] mt-1 font-normal">
-                      Test OTP Code:{' '}
-                      <span className="font-bold text-[#0F172A] tabular-nums">
-                        {devOtpPreview}
-                      </span>
-                    </p>
-                  )}
                   {otpVerified && (
                     <p className="text-xs text-[#0D4F3C] mt-1 inline-flex items-center gap-1 font-bold">
                       <CheckCircle2 className="w-3.5 h-3.5" /> OTP Verified
