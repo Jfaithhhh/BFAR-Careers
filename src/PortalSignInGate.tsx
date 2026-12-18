@@ -298,7 +298,9 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
       setEmpOtpSent(true);
       setEmpOtpVerified(false);
-      setInfoMessage(`A 6-digit verification code was sent to ${targetEmail}.`);
+      setInfoMessage(
+        `A 6-digit verification code was sent to ${targetEmail}. Please check your Inbox, or your Spam/Junk folder if you do not see it within a minute.`
+      );
     } catch (caughtError: unknown) {
       setErrorMessage(
         caughtError instanceof Error ? caughtError.message : 'Unable to send 6-digit OTP.'
@@ -464,7 +466,9 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
       setOtpSent(true);
       setOtpVerified(false);
-      setInfoMessage(`A 6-digit verification code was sent to ${normalizedEmail}.`);
+      setInfoMessage(
+        `A 6-digit verification code was sent to ${normalizedEmail}. Please check your Inbox, or your Spam/Junk folder if you do not see it within a minute.`
+      );
     } catch (caughtError: unknown) {
       setErrorMessage(
         caughtError instanceof Error ? caughtError.message : 'Unable to send 6-digit OTP.'
@@ -1254,6 +1258,13 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                       className="w-full h-10 pl-9 pr-3 text-sm tracking-widest font-semibold tabular-nums border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                     />
                   </div>
+                  {empOtpSent && !empOtpVerified && (
+                    <p className="text-xs text-[#475569] mt-1 font-normal">
+                      Not in your Inbox? Please check your{' '}
+                      <span className="font-semibold text-[#0F172A]">Spam or Junk</span> folder and
+                      mark it as Not Spam.
+                    </p>
+                  )}
                   {empOtpVerified && (
                     <p className="text-xs text-[#0D4F3C] mt-1 inline-flex items-center gap-1 font-bold">
                       <CheckCircle2 className="w-3.5 h-3.5" /> OTP Verified
@@ -1477,6 +1488,13 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                       className="w-full h-10 pl-9 pr-3 text-sm tracking-widest font-semibold tabular-nums border border-[#DCE2E8] rounded-xs bg-white text-[#0F172A]"
                     />
                   </div>
+                  {otpSent && !otpVerified && (
+                    <p className="text-xs text-[#475569] mt-1 font-normal">
+                      Not in your Inbox? Please check your{' '}
+                      <span className="font-semibold text-[#0F172A]">Spam or Junk</span> folder and
+                      mark it as Not Spam.
+                    </p>
+                  )}
                   {otpVerified && (
                     <p className="text-xs text-[#0D4F3C] mt-1 inline-flex items-center gap-1 font-bold">
                       <CheckCircle2 className="w-3.5 h-3.5" /> OTP Verified
