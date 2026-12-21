@@ -436,6 +436,7 @@ export default function App() {
     !hasAuthenticatedPortalSession && !isCheckingPortalAuth && !isAdminView;
 
   const hideHeaderNav = showFrontPageGate || isAdminView;
+  const hidePortalTabs = hasAuthenticatedPortalSession && !isAdminView;
 
   const headerActiveTab: 'jobs' | 'apply' | 'internal' | 'track' | 'admin' =
     isExternalApplicantSession && activeTab === 'internal'
@@ -488,6 +489,7 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const openVacanciesCount = visibleJobs.filter((j) => j.status === 'Open').length;
   const signedInDisplayName = portalUser?.fullName || activeUserEmail;
   const roleBadgeLabel = isExternalApplicantSession ? 'External Applicant' : 'BFAR Employee';
   const roleBadgeClass = isExternalApplicantSession
@@ -515,7 +517,7 @@ export default function App() {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         pendingCount={pendingCount}
-        openCount={visibleJobs.filter((j) => j.status === 'Open').length}
+        openCount={openVacanciesCount}
         internalCount={internalCount}
         isAdminAuthenticated={isLoggedInAdminSession}
         onAdminAuthChange={(authenticated) => {
@@ -527,6 +529,7 @@ export default function App() {
         }}
         onDirectAdminLoginSuccess={handleDirectAdminLoginSuccess}
         hideNavTabs={hideHeaderNav}
+        hidePortalTabs={hidePortalTabs}
         isExternalApplicantSession={isExternalApplicantSession}
       />
 
@@ -567,9 +570,52 @@ export default function App() {
           />
         ) : (
           <div className="w-full space-y-4">
-            {/* Centered & AdminPortal-Styled Active Session Bar */}
-            <div className="w-full flex justify-center">
-              <div className="inline-flex flex-wrap items-center justify-center gap-2.5 bg-white border border-[#DCE2E8] rounded-md px-4 py-2 shadow-2xs">
+            {/* Combined Row: Tabs on Left, Active Session Bar on Right */}
+            <div className="w-full flex flex-wrap items-center justify-between gap-3">
+              <div
+                role="tablist"
+                aria-label="Recruitment Portal Sections"
+                className="inline-flex items-center rounded-md border border-[#DCE2E8] bg-white p-1 shadow-2xs"
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'jobs'}
+                  onClick={() => setActiveTab('jobs')}
+                  className={`inline-flex items-center gap-2 rounded-xs px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    activeTab === 'jobs'
+                      ? 'bg-[#071A2F] text-white'
+                      : 'text-[#071A2F] hover:bg-[#F6F7F9]'
+                  }`}
+                >
+                  <span>Plantilla Vacancies</span>
+                  <span
+                    className={`rounded-xs px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
+                      activeTab === 'jobs'
+                        ? 'bg-[#C69214] text-[#071A2F]'
+                        : 'bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60'
+                    }`}
+                  >
+                    {openVacanciesCount}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'track'}
+                  onClick={() => setActiveTab('track')}
+                  className={`inline-flex items-center gap-2 rounded-xs px-4 py-2 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    activeTab === 'track'
+                      ? 'bg-[#071A2F] text-white'
+                      : 'text-[#071A2F] hover:bg-[#F6F7F9]'
+                  }`}
+                >
+                  <span>Track Application Status</span>
+                </button>
+              </div>
+
+              <div className="inline-flex flex-wrap items-center justify-end gap-2.5 bg-white border border-[#DCE2E8] rounded-md px-4 py-2 shadow-2xs">
                 <span
                   className={`px-2.5 py-0.5 rounded-xs font-bold text-[10px] uppercase tracking-wider leading-none whitespace-nowrap ${roleBadgeClass}`}
                 >

@@ -174,55 +174,6 @@ export const JobsTable: React.FC<JobsTableProps> = ({
       className="w-full space-y-3.5 text-xs leading-normal font-normal tabular-nums text-[#0F172A]"
       style={PORTAL_SANS_STYLE}
     >
-      {/* Official CSC & DA-BFAR Banner (AdminPortal Palette) */}
-      <div className="w-full bg-white border border-[#DCE2E8] border-l-4 border-l-[#0F3557] px-4 py-3.5 rounded-md shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <h2
-              className="font-bold text-[#0F3557] text-base sm:text-lg tracking-wide leading-snug"
-              style={PORTAL_HEADING_STYLE}
-            >
-              DA-BFAR Central Office Plantilla Vacancies
-            </h2>
-            <span className="bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60 text-[10px] font-bold px-2 py-0.5 rounded-xs uppercase tracking-wider whitespace-nowrap">
-              Central Office (NCR) &bull; Quezon City
-            </span>
-            <span className="bg-[#0F3557] text-white text-[10px] font-bold px-2 py-0.5 rounded-xs uppercase tracking-wider whitespace-nowrap">
-              RA 7041 / CSC Compliant
-            </span>
-          </div>
-          <p className="text-[11px] leading-relaxed font-normal text-[#475569]">
-            Official publication of authorized Plantilla positions at{' '}
-            <strong className="font-semibold text-[#0F172A]">
-              BFAR Central Office, Fisheries Building Complex, BPI Compound, Brgy. Vasra, Visayas
-              Avenue, Diliman, Quezon City
-            </strong>
-            . Synchronized with{' '}
-            <a
-              href="https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/"
-              target="_blank"
-              rel="noreferrer"
-              className="text-[#0F3557] font-semibold underline hover:text-[#024794] inline-flex items-center gap-0.5"
-            >
-              bfar.da.gov.ph/opportunities/job-vacancies-careers
-              <ExternalLink className="w-2.5 h-2.5 ml-0.5 inline text-[#C69214]" />
-            </a>
-            .
-          </p>
-        </div>
-        <div className="flex items-center shrink-0">
-          <a
-            href="https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/"
-            target="_blank"
-            rel="noreferrer"
-            className="h-8 bg-[#071A2F] hover:bg-[#0F3557] text-white border border-[#C69214]/50 px-3 rounded-xs text-[11px] font-bold inline-flex items-center gap-1.5 shadow-2xs transition-colors whitespace-nowrap"
-          >
-            <span>Verify on Official Portal</span>
-            <ExternalLink className="w-3 h-3 text-[#C69214]" />
-          </a>
-        </div>
-      </div>
-
       {/* Main Vacancies Card (AdminPortal Palette) */}
       <div className="w-full bg-white rounded-md shadow-2xs border border-[#DCE2E8] overflow-hidden">
         {/* Filter & Search Bar */}
@@ -680,6 +631,55 @@ export const JobsTable: React.FC<JobsTableProps> = ({
               Next
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Official CSC & DA-BFAR Banner (Moved to Bottom) */}
+      <div className="w-full bg-white border border-[#DCE2E8] border-l-4 border-l-[#0F3557] px-4 py-3.5 rounded-md shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <h2
+              className="font-bold text-[#0F3557] text-base sm:text-lg tracking-wide leading-snug"
+              style={PORTAL_HEADING_STYLE}
+            >
+              DA-BFAR Central Office Plantilla Vacancies
+            </h2>
+            <span className="bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60 text-[10px] font-bold px-2 py-0.5 rounded-xs uppercase tracking-wider whitespace-nowrap">
+              Central Office (NCR) &bull; Quezon City
+            </span>
+            <span className="bg-[#0F3557] text-white text-[10px] font-bold px-2 py-0.5 rounded-xs uppercase tracking-wider whitespace-nowrap">
+              RA 7041 / CSC Compliant
+            </span>
+          </div>
+          <p className="text-[11px] leading-relaxed font-normal text-[#475569]">
+            Official publication of authorized Plantilla positions at{' '}
+            <strong className="font-semibold text-[#0F172A]">
+              BFAR Central Office, Fisheries Building Complex, BPI Compound, Brgy. Vasra, Visayas
+              Avenue, Diliman, Quezon City
+            </strong>
+            . Synchronized with{' '}
+            <a
+              href="https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[#0F3557] font-semibold underline hover:text-[#024794] inline-flex items-center gap-0.5"
+            >
+              bfar.da.gov.ph/opportunities/job-vacancies-careers
+              <ExternalLink className="w-2.5 h-2.5 ml-0.5 inline text-[#C69214]" />
+            </a>
+            .
+          </p>
+        </div>
+        <div className="flex items-center shrink-0">
+          <a
+            href="https://www.bfar.da.gov.ph/opportunities/job-vacancies-careers/"
+            target="_blank"
+            rel="noreferrer"
+            className="h-8 bg-[#071A2F] hover:bg-[#0F3557] text-white border border-[#C69214]/50 px-3 rounded-xs text-[11px] font-bold inline-flex items-center gap-1.5 shadow-2xs transition-colors whitespace-nowrap"
+          >
+            <span>Verify on Official Portal</span>
+            <ExternalLink className="w-3 h-3 text-[#C69214]" />
+          </a>
         </div>
       </div>
 

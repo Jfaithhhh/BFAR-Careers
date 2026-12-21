@@ -19,6 +19,7 @@ interface HeaderProps {
   onAdminAuthChange?: (authenticated: boolean) => void;
   onDirectAdminLoginSuccess?: () => void;
   hideNavTabs?: boolean;
+  hidePortalTabs?: boolean;
   isExternalApplicantSession?: boolean;
 }
 
@@ -53,6 +54,7 @@ export const Header: React.FC<HeaderProps> = ({
   isAdminAuthenticated = false,
   onAdminAuthChange,
   hideNavTabs = false,
+  hidePortalTabs = false,
   isExternalApplicantSession = false,
 }) => {
   const [pstLabel, setPstLabel] = useState<string>(() => formatPstClock(new Date()));
@@ -224,7 +226,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Unified Segmented Navigation Strip (Plantilla Vacancies + Track Application Status) */}
-      {!hideNavTabs && (
+      {!hideNavTabs && !hidePortalTabs && (
         <nav
           aria-label="Primary Portal Navigation"
           className="w-full px-4 sm:px-6 lg:px-8 py-3 bg-[#F6F7F9] flex items-center justify-center"
