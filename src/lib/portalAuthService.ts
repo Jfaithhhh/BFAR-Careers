@@ -172,7 +172,13 @@ export async function sendExternalApplicantOtp(
         try {
           payload = JSON.parse(text) as { ok?: boolean; error?: string };
         } catch {
-          throw new Error('OTP webhook returned an invalid response.');
+          console.error('Raw OTP webhook response:', text);
+          const preview = text.replace(/\s+/g, ' ').trim().slice(0, 120);
+          throw new Error(
+            preview
+              ? `OTP webhook returned an invalid response: ${preview}`
+              : 'OTP webhook returned an invalid response.'
+          );
         }
       }
 
