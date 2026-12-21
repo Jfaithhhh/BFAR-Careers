@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { Header } from './components/Header';
-import { PortalSignInGate } from './PortalSignInGate';
+import { PortalSignInGate } from './components/PortalSignInGate';
 import { JobsTable } from './components/JobsTable';
 import { ApplicationForm } from './components/ApplicationForm';
 import { InternalRecruitmentPortal } from './components/InternalRecruitmentPortal';
@@ -570,7 +570,6 @@ export default function App() {
           />
         ) : (
           <div className="w-full space-y-4">
-            {/* Combined Row: Tabs on Left, Active Session Bar on Right */}
             <div className="w-full flex flex-wrap items-center justify-between gap-3">
               <div
                 role="tablist"
