@@ -108,19 +108,18 @@ export default function App() {
 
   const isSigningOutRef = useRef(false);
   const authRequestIdRef = useRef(0);
+  const gateAuthenticatedAtRef = useRef(0);
 
   const isLoggedInAdminSession = Boolean(isAdminAuthenticated);
 
+  // Huwag i-force sa 'external_applicant' base lang sa @gmail.com domain fallback;
+  // unahin ang explicit profile role, state, o persisted session role.
   const effectiveRole: ActivePortalPov | null = isLoggedInAdminSession
     ? 'hr_admin'
     : (portalUser?.role as ActivePortalPov | undefined) ||
       (portalRole as ActivePortalPov | null) ||
-      readPersistedPortalRole() ||
-      (firebaseAuthUser
-        ? (firebaseAuthUser.email || '').toLowerCase().endsWith('@bfar.da.gov.ph')
-          ? 'bfar_employee'
-          : 'external_applicant'
-        : null);
+      (readPersistedPortalRole() as ActivePortalPov | null) ||
+      null;
 
   const isExternalApplicantSession =
     !isLoggedInAdminSession && effectiveRole === 'external_applicant';
@@ -154,6 +153,12 @@ export default function App() {
       setFirebaseAuthUser(firebaseUser);
 
       if (!firebaseUser) {
+        // Kung kakapasok lang via handleGateAuthenticatedUser (hal. may transient null event),
+        // huwag agad burahin ang persisted role sa loob ng 1.5s.
+        if (Date.now() - gateAuthenticatedAtRef.current < 1500) {
+          setIsCheckingPortalAuth(false);
+          return;
+        }
         setPortalUser(null);
         setPortalRole(null);
         writePersistedPortalRole(null);
@@ -185,14 +190,9 @@ export default function App() {
           setPortalUser(null);
           setPortalRole(null);
           writePersistedPortalRole(null);
-        } else if (profile) {
+        } else if (profile?.role) {
           const isVerified = Boolean(profile.emailVerified || firebaseUser.emailVerified);
-          const lockedRole: PortalRole =
-            profile.role ||
-            readPersistedPortalRole() ||
-            ((firebaseUser.email || '').toLowerCase().endsWith('@bfar.da.gov.ph')
-              ? 'bfar_employee'
-              : 'external_applicant');
+          const lockedRole: PortalRole = profile.role;
           const resolvedProfile: PortalUserProfile = {
             ...profile,
             role: lockedRole,
@@ -200,56 +200,39 @@ export default function App() {
             emailVerified: isVerified,
           };
           writePersistedPortalRole(lockedRole);
+          setPortalRole(lockedRole);
           setPortalUser((prev) =>
-            prev ? { ...prev, ...resolvedProfile, role: prev.role || lockedRole } : resolvedProfile
+            prev
+              ? { ...prev, ...resolvedProfile, role: lockedRole }
+              : resolvedProfile
           );
-          setPortalRole((prev) => prev || lockedRole);
         } else {
+          // Walang users/{uid} document sa Firestore: panatilihin ang persisted/state role
+          // kung meron, pero huwag i-overwrite ng email-domain guess.
           const persistedRole = readPersistedPortalRole();
-          const fallbackEmail = (firebaseUser.email || '').trim().toLowerCase();
-          const fallbackRole: PortalRole =
-            persistedRole ||
-            (fallbackEmail.endsWith('@bfar.da.gov.ph')
-              ? 'bfar_employee'
-              : 'external_applicant');
-          writePersistedPortalRole(fallbackRole);
-          const fallbackProfile: PortalUserProfile = {
-            uid: firebaseUser.uid,
-            role: fallbackRole,
-            email: firebaseUser.email || '',
-            fullName: firebaseUser.displayName || fallbackEmail.split('@')[0] || 'Applicant',
-            emailVerified: Boolean(firebaseUser.emailVerified),
-            createdAt: new Date().toISOString(),
-          };
-          setPortalRole((prev) => prev || fallbackRole);
-          setPortalUser((prev) =>
-            prev ? { ...prev, role: prev.role || fallbackRole } : fallbackProfile
-          );
+          setPortalRole((prev) => {
+            const resolved = prev || persistedRole || null;
+            if (resolved) {
+              writePersistedPortalRole(resolved);
+            }
+            return resolved;
+          });
+          setPortalUser((prev) => {
+            if (!prev) return null;
+            return {
+              ...prev,
+              uid: firebaseUser.uid,
+              email: prev.email || firebaseUser.email || '',
+              role: prev.role || persistedRole || 'bfar_employee',
+            };
+          });
         }
       } catch {
         if (!isMounted || isSigningOutRef.current || requestId !== authRequestIdRef.current) {
           return;
         }
         const persistedRole = readPersistedPortalRole();
-        const fallbackEmail = (firebaseUser.email || '').trim().toLowerCase();
-        const fallbackRole: PortalRole =
-          persistedRole ||
-          (fallbackEmail.endsWith('@bfar.da.gov.ph')
-            ? 'bfar_employee'
-            : 'external_applicant');
-        writePersistedPortalRole(fallbackRole);
-        const fallbackProfile: PortalUserProfile = {
-          uid: firebaseUser.uid,
-          role: fallbackRole,
-          email: firebaseUser.email || '',
-          fullName: firebaseUser.displayName || fallbackEmail.split('@')[0] || 'Applicant',
-          emailVerified: Boolean(firebaseUser.emailVerified),
-          createdAt: new Date().toISOString(),
-        };
-        setPortalRole((prev) => prev || fallbackRole);
-        setPortalUser((prev) =>
-          prev ? { ...prev, role: prev.role || fallbackRole } : fallbackProfile
-        );
+        setPortalRole((prev) => prev || persistedRole || null);
         setIsAdminAuthenticated(false);
       } finally {
         if (isMounted && requestId === authRequestIdRef.current) {
@@ -305,6 +288,7 @@ export default function App() {
 
   const handleGateAuthenticatedUser = (profile: PortalUserProfile) => {
     isSigningOutRef.current = false;
+    gateAuthenticatedAtRef.current = Date.now();
     authRequestIdRef.current += 1;
     setIsCheckingPortalAuth(false);
     setFirebaseAuthUser((prev) => prev || auth.currentUser);
@@ -346,6 +330,7 @@ export default function App() {
 
   const handlePortalSignOut = async () => {
     isSigningOutRef.current = true;
+    gateAuthenticatedAtRef.current = 0;
     authRequestIdRef.current += 1;
     writePersistedPortalRole(null);
     setIsAdminAuthenticated(false);
@@ -449,6 +434,7 @@ export default function App() {
 
   const handleDirectAdminLoginSuccess = () => {
     isSigningOutRef.current = false;
+    gateAuthenticatedAtRef.current = Date.now();
     authRequestIdRef.current += 1;
     setIsCheckingPortalAuth(false);
     setIsAdminAuthenticated(true);
@@ -467,6 +453,7 @@ export default function App() {
 
     if (portalUser || portalRole || firebaseAuthUser) {
       isSigningOutRef.current = true;
+      gateAuthenticatedAtRef.current = 0;
       authRequestIdRef.current += 1;
       writePersistedPortalRole(null);
       setPortalUser(null);
@@ -491,7 +478,12 @@ export default function App() {
 
   const openVacanciesCount = visibleJobs.filter((j) => j.status === 'Open').length;
   const signedInDisplayName = portalUser?.fullName || activeUserEmail;
-  const roleBadgeLabel = isExternalApplicantSession ? 'External Applicant' : 'BFAR Employee';
+  const roleBadgeLabel =
+    effectiveRole === 'hr_admin'
+      ? 'HR Admin'
+      : isExternalApplicantSession
+      ? 'External Applicant'
+      : 'BFAR Employee';
   const roleBadgeClass = isExternalApplicantSession
     ? 'bg-[#0F3557] text-[#C69214] border border-[#C69214]/50'
     : 'bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60';
