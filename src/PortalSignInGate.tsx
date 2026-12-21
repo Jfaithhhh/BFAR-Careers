@@ -15,8 +15,8 @@ import {
 } from 'lucide-react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { collection, getDocs, query, where } from 'firebase/firestore';
-import { auth, db, signInWithGoogle } from './lib/firebase';
-import { PortalUserProfile } from './types';
+import { auth, db, signInWithGoogle, signOutUser } from './lib/firebase';
+import { PortalRole, PortalUserProfile } from './types';
 import { ActivePortalPov } from './lib/portalSession';
 import {
   loginBfarEmployee,
@@ -116,6 +116,43 @@ function mapCategoryToEmploymentStatus(
   if (category === 'Casual') return 'Casual';
   if (category === 'Consultant') return 'Contractual';
   return 'Job Order / COS';
+}
+
+function getRoleLabel(role: PortalRole): string {
+  return role === 'bfar_employee' ? '1. BFAR Employee' : '2. External Applicant';
+}
+
+async function assertExpectedPortalRole(
+  profile: PortalUserProfile,
+  expectedRole: PortalRole
+): Promise<void> {
+  const registeredRole = profile?.role;
+
+  if (!registeredRole) {
+    try {
+      await signOutUser();
+    } catch {
+      // ignore sign-out error
+    }
+    throw new Error(
+      `Walang nakarehistrong portal role ang account na ito. Mag-register muna sa ${getRoleLabel(
+        expectedRole
+      )}.`
+    );
+  }
+
+  if (registeredRole !== expectedRole) {
+    try {
+      await signOutUser();
+    } catch {
+      // ignore sign-out error
+    }
+    throw new Error(
+      `Bawal ang cross-login: ang account na ito ay naka-register sa ${getRoleLabel(
+        registeredRole
+      )} at hindi pwedeng mag-sign in sa ${getRoleLabel(expectedRole)}.`
+    );
+  }
 }
 
 export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
@@ -360,7 +397,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
           empIdInput
         );
 
-        const profile = await registerBfarEmployee({
+        const regResult: unknown = await registerBfarEmployee({
           email: primaryEmail,
           password: empPassword,
           fullName: empFullName.trim(),
@@ -371,7 +408,9 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
           code: empOtpCode.trim(),
           authChannel: empEmailOption,
         });
+        const profile = extractPortalProfile(regResult);
 
+        await assertExpectedPortalRole(profile, 'bfar_employee');
         setEmpOtpVerified(true);
 
         if (!profile.emailVerified) {
@@ -402,7 +441,10 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
           verifiedRecord?.email?.trim().toLowerCase() ||
           `${normalizedId.toLowerCase()}@bfar.da.gov.ph`;
 
-        const profile = await loginBfarEmployee(verifiedEmail, empPassword);
+        const loginResult: unknown = await loginBfarEmployee(verifiedEmail, empPassword);
+        const profile = extractPortalProfile(loginResult);
+        await assertExpectedPortalRole(profile, 'bfar_employee');
+
         if (!profile.emailVerified) {
           throw new Error(
             'Access denied: Your account email is not yet verified. Please verify your email/OTP first.'
@@ -419,7 +461,10 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
       }
 
       const normalizedEmail = rawInput.toLowerCase();
-      const profile = await loginBfarEmployee(normalizedEmail, empPassword);
+      const loginResult: unknown = await loginBfarEmployee(normalizedEmail, empPassword);
+      const profile = extractPortalProfile(loginResult);
+      await assertExpectedPortalRole(profile, 'bfar_employee');
+
       if (!profile.emailVerified) {
         throw new Error(
           'Access denied: Your email is not yet verified. Please complete OTP or email verification first.'
@@ -487,9 +532,12 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
       if (extMode === 'login') {
         const loginResult: unknown = await loginExternalApplicant(normalizedEmail, extPassword);
         const profile = extractPortalProfile(loginResult);
+        await assertExpectedPortalRole(profile, 'external_applicant');
+
         if (!profile.emailVerified) {
           throw new Error('Please verify your Gmail OTP before signing in.');
         }
+
         onAuthenticatedUser({
           ...profile,
           role: 'external_applicant',
@@ -530,6 +578,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
         });
 
         const profile = extractPortalProfile(regResult);
+        await assertExpectedPortalRole(profile, 'external_applicant');
         setOtpVerified(true);
 
         if (!profile.emailVerified) {
@@ -579,6 +628,11 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
       const isAuthorized = await checkIsAuthorizedAdmin(user.email);
 
       if (!isAuthorized) {
+        try {
+          await signOutUser();
+        } catch {
+          // ignore sign-out error
+        }
         throw new Error(
           `Gmail account ${user.email} is not authorized for HR Admin / HRMPSB access.`
         );
@@ -635,13 +689,19 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
           `${normalizedId.toLowerCase()}@bfar.da.gov.ph`;
       }
 
-      const profile = await loginBfarEmployee(targetEmail, adminPasskey);
+      const loginResult: unknown = await loginBfarEmployee(targetEmail, adminPasskey);
+      const profile = extractPortalProfile(loginResult);
       if (!profile.emailVerified) {
         throw new Error('Access denied: Your account email is not yet verified.');
       }
 
       const authorized = await checkIsAuthorizedAdmin(profile.email || targetEmail);
       if (!authorized) {
+        try {
+          await signOutUser();
+        } catch {
+          // ignore sign-out error
+        }
         throw new Error('Access denied: This account is not authorized for HR Admin / HRMPSB.');
       }
 
@@ -724,7 +784,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-[#475569] font-normal">
-                1st Choice: @bfar.da.gov.ph &bull; 2nd Option: Personal Gmail
+                Strict Role Lock &bull; Registered BFAR Employees Only
               </p>
             </button>
 
@@ -754,7 +814,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-[#475569] font-normal">
-                Personal Gmail + 6-Digit OTP &bull; Public/External Openings
+                Strict Role Lock &bull; Registered External Applicants Only
               </p>
             </button>
           </div>
@@ -764,10 +824,9 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
           <div className="p-3.5 rounded-xs bg-[#F6F7F9] border border-[#DCE2E8] text-xs sm:text-sm text-[#475569] flex items-start gap-2.5">
             <HelpCircle className="w-4 h-4 text-[#0F3557] shrink-0 mt-0.5" />
             <p className="font-normal leading-relaxed">
-              Select a role above to open the sign-in or registration form. BFAR personnel may use
-              an <span className="font-bold text-[#0F172A]">@bfar.da.gov.ph</span> account or
-              registered Gmail, while external applicants register with a personal Gmail address and
-              6-digit verification code.
+              Select a role above to open the sign-in or registration form. Accounts are strictly
+              locked to the portal role where they registered; cross-login between Option 1 and
+              Option 2 is not allowed.
             </p>
           </div>
         )}
@@ -794,10 +853,8 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                 <p className="text-xs sm:text-sm text-[#475569] mt-0.5 font-normal">
                   {empMode === 'login' ? (
                     <>
-                      Sign in with your{' '}
-                      <span className="font-bold text-[#0F3557]">@bfar.da.gov.ph</span> email,
-                      Employee ID, or registered{' '}
-                      <span className="font-bold text-[#0D4F3C]">Personal Gmail</span>.
+                      Sign in only if your account was registered under{' '}
+                      <span className="font-bold text-[#0F3557]">1. BFAR Employee</span>.
                     </>
                   ) : (
                     <>
@@ -1303,7 +1360,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
                 <p className="text-xs sm:text-sm text-[#475569] mt-0.5 font-normal">
                   {extMode === 'register'
                     ? 'Register with your personal Gmail address, Username, Password, Confirm Password, and 6-Digit Gmail OTP.'
-                    : 'Sign in with your registered personal Gmail address and password to access public openings.'}
+                    : 'Sign in only if your account was registered under 2. External Applicant.'}
                 </p>
               </div>
               <div className="flex items-center gap-2">

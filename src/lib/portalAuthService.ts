@@ -17,7 +17,7 @@ import {
   serverTimestamp,
 } from 'firebase/firestore';
 import { auth, db } from './firebase';
-import { PortalUserProfile } from '../types';
+import { PortalRole, PortalUserProfile } from '../types';
 
 export const BFAR_DOMAIN = '@bfar.da.gov.ph';
 export const BFAR_DOMAIN_ERROR =
@@ -61,6 +61,35 @@ function writeSessionOtp(record: SessionOtpRecord): void {
 function clearSessionOtp(email: string): void {
   if (typeof window === 'undefined') return;
   window.sessionStorage.removeItem(getOtpStorageKey(email));
+}
+
+function formatRoleLabel(role: PortalRole): string {
+  return role === 'bfar_employee' ? '1. BFAR Employee' : '2. External Applicant';
+}
+
+async function rejectCrossRoleLogin(
+  expectedRole: PortalRole,
+  actualRole?: PortalRole
+): Promise<never> {
+  try {
+    await signOut(auth);
+  } catch {
+    // ignore sign-out error
+  }
+
+  if (actualRole) {
+    throw new Error(
+      `Access denied: This account is registered under ${formatRoleLabel(
+        actualRole
+      )} and cannot sign in via ${formatRoleLabel(expectedRole)}.`
+    );
+  }
+
+  throw new Error(
+    `Access denied: No ${formatRoleLabel(
+      expectedRole
+    )} profile is registered for this account. Please register under your proper portal option.`
+  );
 }
 
 export function assertValidSessionOtp(
@@ -260,6 +289,11 @@ export async function registerBfarEmployee(params: {
         );
       }
 
+      const existingProfile = await getPortalUserProfile(googleCred.user.uid);
+      if (existingProfile && existingProfile.role !== 'bfar_employee') {
+        return await rejectCrossRoleLogin('bfar_employee', existingProfile.role);
+      }
+
       const hasPasswordProvider = googleCred.user.providerData.some(
         (p) => p.providerId === 'password'
       );
@@ -279,6 +313,11 @@ export async function registerBfarEmployee(params: {
     throw new Error('Unable to complete Firebase Authentication registration.');
   }
 
+  const existingProfile = await getPortalUserProfile(authUser.uid);
+  if (existingProfile && existingProfile.role !== 'bfar_employee') {
+    return await rejectCrossRoleLogin('bfar_employee', existingProfile.role);
+  }
+
   await updateProfile(authUser, { displayName: params.fullName.trim() });
 
   if (isNewAccount && !otpPassed && !authUser.emailVerified) {
@@ -296,6 +335,7 @@ export async function registerBfarEmployee(params: {
         uid: authUser.uid,
         email: cleanEmail,
         username: cleanEmpId,
+        role: 'bfar_employee',
         createdAt: serverTimestamp(),
       },
       { merge: true }
@@ -312,7 +352,7 @@ export async function registerBfarEmployee(params: {
     currentPosition: (params.currentPosition || 'BFAR Personnel').trim(),
     employmentStatus: params.employmentStatus || 'Permanent',
     emailVerified: otpPassed || isOfficialBfar || Boolean(authUser.emailVerified),
-    createdAt: new Date().toISOString(),
+    createdAt: existingProfile?.createdAt || new Date().toISOString(),
   };
 
   await setDoc(doc(db, 'users', authUser.uid), profile, { merge: true });
@@ -336,24 +376,41 @@ export async function loginBfarEmployee(
     if (!idSnap.exists()) {
       throw new Error('Employee ID not found. Please register your BFAR Employee account first.');
     }
-    resolvedEmail = String(idSnap.data().email || '').trim().toLowerCase();
+    const idData = idSnap.data() as { email?: string; role?: PortalRole };
+    if (idData.role && idData.role !== 'bfar_employee') {
+      throw new Error(
+        `Access denied: This ID is registered under ${formatRoleLabel(
+          idData.role
+        )} and cannot sign in via 1. BFAR Employee.`
+      );
+    }
+    resolvedEmail = String(idData.email || '').trim().toLowerCase();
   }
 
   const cred = await signInWithEmailAndPassword(auth, resolvedEmail, password);
-  const profile = await getPortalUserProfile(cred.user.uid);
+  const fetchedProfile = await getPortalUserProfile(cred.user.uid);
 
-  if (!profile || profile.role !== 'bfar_employee') {
-    await signOut(auth);
-    throw new Error('No BFAR Employee profile found for this account. Please register first.');
+  if (!fetchedProfile) {
+    return await rejectCrossRoleLogin('bfar_employee');
   }
 
-  if (!profile.emailVerified && !cred.user.emailVerified) {
+  const verifiedProfile: PortalUserProfile = fetchedProfile;
+  if (verifiedProfile.role !== 'bfar_employee') {
+    return await rejectCrossRoleLogin('bfar_employee', verifiedProfile.role);
+  }
+
+  if (!verifiedProfile.emailVerified && !cred.user.emailVerified) {
     await signOut(auth);
-    throw new Error('Account email is not yet verified. Please complete OTP/email verification first.');
+    throw new Error(
+      'Account email is not yet verified. Please complete OTP/email verification first.'
+    );
   }
 
   return {
-    ...profile,
+    ...verifiedProfile,
+    uid: verifiedProfile.uid || cred.user.uid,
+    email: verifiedProfile.email || resolvedEmail,
+    role: 'bfar_employee',
     emailVerified: true,
   };
 }
@@ -377,8 +434,7 @@ export async function signInBfarEmployeeWithGoogle(extraDetails?: {
   const existing = await getPortalUserProfile(cred.user.uid);
   if (existing) {
     if (existing.role !== 'bfar_employee') {
-      await signOut(auth);
-      throw new Error('This account is registered under a different portal role.');
+      return await rejectCrossRoleLogin('bfar_employee', existing.role);
     }
     return existing;
   }
@@ -440,12 +496,18 @@ export async function registerExternalApplicant(params: {
   }
 
   const cred = await createUserWithEmailAndPassword(auth, cleanEmail, params.password);
+  const existingProfile = await getPortalUserProfile(cred.user.uid);
+  if (existingProfile && existingProfile.role !== 'external_applicant') {
+    return await rejectCrossRoleLogin('external_applicant', existingProfile.role);
+  }
+
   await updateProfile(cred.user, { displayName: cleanUsername });
 
   await setDoc(doc(db, 'usernames', normalizedUsername), {
     uid: cred.user.uid,
     email: cleanEmail,
     username: cleanUsername,
+    role: 'external_applicant',
     createdAt: serverTimestamp(),
   });
 
@@ -457,7 +519,7 @@ export async function registerExternalApplicant(params: {
     username: cleanUsername,
     fullName: cleanUsername,
     emailVerified: isVerifiedNow,
-    createdAt: new Date().toISOString(),
+    createdAt: existingProfile?.createdAt || new Date().toISOString(),
   };
 
   await setDoc(doc(db, 'users', cred.user.uid), profile, { merge: true });
@@ -487,12 +549,17 @@ export async function verifyExternalApplicantOtp(
   }
 
   const existingProfile = userSnap.data() as PortalUserProfile;
+  if (existingProfile.role !== 'external_applicant') {
+    return await rejectCrossRoleLogin('external_applicant', existingProfile.role);
+  }
+
   assertValidSessionOtp(existingProfile.email, enteredCode, true);
 
   await updateDoc(userRef, { emailVerified: true });
 
   return {
     ...existingProfile,
+    role: 'external_applicant',
     emailVerified: true,
   };
 }
@@ -513,37 +580,51 @@ export async function loginExternalApplicant(
     if (!usernameSnap.exists()) {
       throw new Error('Username not found. Please check your username or register an account.');
     }
-    const usernameData = usernameSnap.data() as { email?: string; username?: string };
+    const usernameData = usernameSnap.data() as {
+      email?: string;
+      username?: string;
+      role?: PortalRole;
+    };
+    if (usernameData.role && usernameData.role !== 'external_applicant') {
+      throw new Error(
+        `Access denied: This username is registered under ${formatRoleLabel(
+          usernameData.role
+        )} and cannot sign in via 2. External Applicant.`
+      );
+    }
     resolvedEmail = String(usernameData.email || '').trim().toLowerCase();
     resolvedUsername = String(usernameData.username || trimmed).trim();
   }
 
   const cred = await signInWithEmailAndPassword(auth, resolvedEmail, password);
-  const existingProfile = await getPortalUserProfile(cred.user.uid);
+  const fetchedProfile = await getPortalUserProfile(cred.user.uid);
 
-  const profile: PortalUserProfile = existingProfile
-    ? {
-        ...existingProfile,
-        role: existingProfile.role || 'external_applicant',
-        email: existingProfile.email || resolvedEmail,
-        username: existingProfile.username || resolvedUsername || resolvedEmail.split('@')[0],
-        fullName:
-          existingProfile.fullName ||
-          existingProfile.username ||
-          resolvedUsername ||
-          cred.user.displayName ||
-          resolvedEmail.split('@')[0],
-        emailVerified: true,
-      }
-    : {
-        uid: cred.user.uid,
-        role: 'external_applicant',
-        email: resolvedEmail,
-        username: resolvedUsername || resolvedEmail.split('@')[0],
-        fullName: resolvedUsername || cred.user.displayName || resolvedEmail.split('@')[0],
-        emailVerified: true,
-        createdAt: new Date().toISOString(),
-      };
+  if (!fetchedProfile) {
+    return await rejectCrossRoleLogin('external_applicant');
+  }
+
+  const verifiedProfile: PortalUserProfile = fetchedProfile;
+  if (verifiedProfile.role !== 'external_applicant') {
+    return await rejectCrossRoleLogin('external_applicant', verifiedProfile.role);
+  }
+
+  const resolvedEmailFinal = verifiedProfile.email || resolvedEmail;
+  const resolvedUsernameFinal =
+    verifiedProfile.username || resolvedUsername || resolvedEmailFinal.split('@')[0];
+
+  const profile: PortalUserProfile = {
+    ...verifiedProfile,
+    uid: verifiedProfile.uid || cred.user.uid,
+    role: 'external_applicant',
+    email: resolvedEmailFinal,
+    username: resolvedUsernameFinal,
+    fullName:
+      verifiedProfile.fullName ||
+      resolvedUsernameFinal ||
+      cred.user.displayName ||
+      resolvedEmailFinal.split('@')[0],
+    emailVerified: true,
+  };
 
   await setDoc(doc(db, 'users', cred.user.uid), profile, { merge: true });
 
