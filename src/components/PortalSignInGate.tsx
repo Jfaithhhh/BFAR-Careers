@@ -14,7 +14,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { collection, getDocs, query, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, query, where } from 'firebase/firestore';
 import { auth, db, signInWithGoogle, signOutUser } from '../lib/firebase';
 import { PortalRole, PortalUserProfile } from '../types';
 import { ActivePortalPov } from '../lib/portalSession';
@@ -298,6 +298,55 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
     return false;
   };
 
+  const resolveEmailFromEmployeeId = async (rawId: string): Promise<{
+    email: string;
+    fullName?: string;
+    division?: string;
+  }> => {
+    const normalizedId = rawId.trim().toUpperCase();
+    const verifiedRecord = await lookupInternalEmployee(normalizedId);
+
+    if (verifiedRecord?.email) {
+      return {
+        email: verifiedRecord.email.trim().toLowerCase(),
+        fullName: verifiedRecord.fullName,
+        division: verifiedRecord.division,
+      };
+    }
+
+    const candidateKeys = Array.from(
+      new Set([normalizedId.toLowerCase(), rawId.trim()])
+    ).filter(Boolean);
+
+    for (const key of candidateKeys) {
+      try {
+        const usernameSnap = await getDoc(doc(db, 'usernames', key));
+        if (usernameSnap.exists()) {
+          const data = usernameSnap.data() as {
+            email?: string;
+            fullName?: string;
+            division?: string;
+          };
+          if (data.email?.trim()) {
+            return {
+              email: data.email.trim().toLowerCase(),
+              fullName: data.fullName,
+              division: data.division,
+            };
+          }
+        }
+      } catch {
+        // ignore lookup error and try next key
+      }
+    }
+
+    return {
+      email: `${normalizedId.toLowerCase()}@bfar.da.gov.ph`,
+      fullName: verifiedRecord?.fullName,
+      division: verifiedRecord?.division,
+    };
+  };
+
   const handleSendEmployeeOtp = async () => {
     resetMessages();
     setIsSendingEmpOtp(true);
@@ -443,13 +492,8 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
       }
 
       if (!rawInput.includes('@')) {
-        const normalizedId = rawInput.toUpperCase();
-        const verifiedRecord = await lookupInternalEmployee(normalizedId);
-        const verifiedEmail =
-          verifiedRecord?.email?.trim().toLowerCase() ||
-          `${normalizedId.toLowerCase()}@bfar.da.gov.ph`;
-
-        const loginResult: unknown = await loginBfarEmployee(verifiedEmail, empPassword);
+        const resolved = await resolveEmailFromEmployeeId(rawInput);
+        const loginResult: unknown = await loginBfarEmployee(resolved.email, empPassword);
         const profile = extractPortalProfile(loginResult);
         await assertExpectedPortalRole(profile, 'bfar_employee');
 
@@ -461,8 +505,8 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
         onAuthenticatedUser({
           ...profile,
-          fullName: verifiedRecord?.fullName || profile.fullName,
-          division: verifiedRecord?.division || profile.division,
+          fullName: resolved.fullName || profile.fullName,
+          division: resolved.division || profile.division,
           role: 'bfar_employee',
         });
         return;
@@ -679,22 +723,21 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
       if (trimmedInput.includes('@')) {
         targetEmail = trimmedInput.toLowerCase();
       } else {
-        const normalizedId = trimmedInput.toUpperCase();
-        const verifiedRecord = await lookupInternalEmployee(normalizedId);
+        const resolved = await resolveEmailFromEmployeeId(trimmedInput);
+        const verifiedRecord = await lookupInternalEmployee(trimmedInput.toUpperCase());
 
-        if (!verifiedRecord) {
+        if (!verifiedRecord && !resolved.email.endsWith('@bfar.da.gov.ph')) {
+          targetEmail = resolved.email;
+        } else if (!verifiedRecord) {
           throw new Error(
             'Access denied: Employee ID not found in the official DA-BFAR directory.'
           );
+        } else {
+          if ((verifiedRecord as unknown as { status?: string }).status === 'Inactive') {
+            throw new Error('Access denied: This BFAR Employee ID is inactive.');
+          }
+          targetEmail = resolved.email;
         }
-
-        if ((verifiedRecord as unknown as { status?: string }).status === 'Inactive') {
-          throw new Error('Access denied: This BFAR Employee ID is inactive.');
-        }
-
-        targetEmail =
-          verifiedRecord.email?.trim().toLowerCase() ||
-          `${normalizedId.toLowerCase()}@bfar.da.gov.ph`;
       }
 
       const loginResult: unknown = await loginBfarEmployee(targetEmail, adminPasskey);
