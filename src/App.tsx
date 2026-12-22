@@ -112,8 +112,6 @@ export default function App() {
 
   const isLoggedInAdminSession = Boolean(isAdminAuthenticated);
 
-  // Huwag i-force sa 'external_applicant' base lang sa @gmail.com domain fallback;
-  // unahin ang explicit profile role, state, o persisted session role.
   const effectiveRole: ActivePortalPov | null = isLoggedInAdminSession
     ? 'hr_admin'
     : (portalUser?.role as ActivePortalPov | undefined) ||
@@ -153,8 +151,6 @@ export default function App() {
       setFirebaseAuthUser(firebaseUser);
 
       if (!firebaseUser) {
-        // Kung kakapasok lang via handleGateAuthenticatedUser (hal. may transient null event),
-        // huwag agad burahin ang persisted role sa loob ng 1.5s.
         if (Date.now() - gateAuthenticatedAtRef.current < 1500) {
           setIsCheckingPortalAuth(false);
           return;
@@ -207,8 +203,8 @@ export default function App() {
               : resolvedProfile
           );
         } else {
-          // Walang users/{uid} document sa Firestore: panatilihin ang persisted/state role
-          // kung meron, pero huwag i-overwrite ng email-domain guess.
+          // Walang users/{uid} document sa Firestore: panatilihin ang umiiral o persisted role
+          // nang hindi nag-iimbento ng 'bfar_employee'.
           const persistedRole = readPersistedPortalRole();
           setPortalRole((prev) => {
             const resolved = prev || persistedRole || null;
@@ -219,11 +215,13 @@ export default function App() {
           });
           setPortalUser((prev) => {
             if (!prev) return null;
+            const resolvedRole = prev.role || persistedRole;
+            if (!resolvedRole) return prev;
             return {
               ...prev,
               uid: firebaseUser.uid,
               email: prev.email || firebaseUser.email || '',
-              role: prev.role || persistedRole || 'bfar_employee',
+              role: resolvedRole,
             };
           });
         }
@@ -481,9 +479,11 @@ export default function App() {
   const roleBadgeLabel =
     effectiveRole === 'hr_admin'
       ? 'HR Admin'
-      : isExternalApplicantSession
+      : effectiveRole === 'external_applicant'
       ? 'External Applicant'
-      : 'BFAR Employee';
+      : effectiveRole === 'bfar_employee'
+      ? 'BFAR Employee'
+      : 'Verifying Role...';
   const roleBadgeClass = isExternalApplicantSession
     ? 'bg-[#0F3557] text-[#C69214] border border-[#C69214]/50'
     : 'bg-[#FBF7EC] text-[#071A2F] border border-[#C69214]/60';
