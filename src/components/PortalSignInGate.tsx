@@ -122,6 +122,40 @@ function getRoleLabel(role: PortalRole): string {
   return role === 'bfar_employee' ? '1. BFAR Employee' : '2. External Applicant';
 }
 
+function formatSignInErrorNotice(
+  caughtError: unknown,
+  identifier?: string | null
+): string {
+  const rawMessage =
+    caughtError instanceof Error ? caughtError.message : 'Sign-in failed.';
+  const normalized = rawMessage.toLowerCase();
+  const trimmedId = identifier?.trim();
+  const idLabel = trimmedId ? ` para sa "${trimmedId}"` : '';
+
+  if (
+    normalized.includes('auth/invalid-credential') ||
+    normalized.includes('auth/wrong-password') ||
+    normalized.includes('auth/user-not-found') ||
+    normalized.includes('invalid login credentials')
+  ) {
+    return `Notice: Mali ang Employee ID/Email o Password${idLabel}. I-check ang caps lock, extra spaces, o subukan ang nakarehistrong email imbes na ID; kung bagong link lang sa usernames, siguraduhing tugma ang password sa Firebase Authentication.`;
+  }
+
+  if (normalized.includes('auth/too-many-requests')) {
+    return 'Notice: Pansamantalang naka-lock ang sign-in dahil sa sunod-sunod na failed attempts. Huwag munang i-spam ang Sign In; maghintay ng ilang minuto bago subukan muli.';
+  }
+
+  if (normalized.includes('auth/network-request-failed')) {
+    return 'Notice: May problema sa koneksyon habang nagbe-verify ng account. I-check ang internet connection at i-click muli ang Sign In.';
+  }
+
+  if (normalized.includes('not linked to any registered email')) {
+    return `Notice: Hindi pa naka-link${idLabel} sa usernames o internal_employees. I-verify ang document ID sa Firestore o mag-sign in gamit ang nakarehistrong email.`;
+  }
+
+  return `Notice: ${rawMessage}`;
+}
+
 async function assertExpectedPortalRole(
   profile: PortalUserProfile,
   expectedRole: PortalRole
@@ -309,7 +343,6 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
     const normalizedUpper = trimmed.toUpperCase();
     const normalizedLower = trimmed.toLowerCase();
 
-    // 1) Unahin ang direct doc lookup sa `usernames` collection (hal. `usernames/cos4513`)
     for (const docId of Array.from(new Set([normalizedLower, trimmed]))) {
       if (!docId) continue;
       try {
@@ -335,7 +368,6 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
       }
     }
 
-    // 2) Query fallback sa `usernames` by `username` field (case/format variations)
     for (const candidate of Array.from(new Set([normalizedUpper, trimmed, normalizedLower]))) {
       if (!candidate) continue;
       try {
@@ -362,7 +394,6 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
       }
     }
 
-    // 3) Pangalawang fallback sa `internal_employees` directory
     const verifiedRecord = await lookupInternalEmployee(normalizedUpper);
     if (verifiedRecord?.email?.trim()) {
       return {
@@ -440,7 +471,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
     resetMessages();
 
     if (!empPassword.trim()) {
-      setErrorMessage('Password is required for BFAR Employee access.');
+      setErrorMessage('Notice: Kailangan ang Password para sa BFAR Employee sign-in.');
       return;
     }
 
@@ -518,7 +549,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
       const rawInput = empIdOrEmail.trim();
       if (!rawInput) {
-        setErrorMessage('Please enter a valid DA-BFAR Employee ID or email address.');
+        setErrorMessage('Notice: Ilagay ang valid na DA-BFAR Employee ID o email address.');
         return;
       }
 
@@ -560,11 +591,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
       onAuthenticatedUser({ ...profile, role: 'bfar_employee' });
     } catch (caughtError: unknown) {
-      setErrorMessage(
-        caughtError instanceof Error
-          ? caughtError.message
-          : 'BFAR Employee authentication failed.'
-      );
+      setErrorMessage(formatSignInErrorNotice(caughtError, empIdOrEmail));
     } finally {
       setIsSubmitting(false);
     }
@@ -688,7 +715,9 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
       }
     } catch (caughtError: unknown) {
       setErrorMessage(
-        caughtError instanceof Error
+        extMode === 'login'
+          ? formatSignInErrorNotice(caughtError, extEmail)
+          : caughtError instanceof Error
           ? caughtError.message
           : 'External Applicant sign-up failed.'
       );
@@ -710,8 +739,10 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
   const handleAdminGoogleSignIn = async () => {
     resetMessages();
     setIsGoogleSigningIn(true);
+    let signedInEmail: string | null = currentUser?.email ?? null;
     try {
       const user = await signInWithGoogle();
+      signedInEmail = user.email ?? signedInEmail;
       const isAuthorized = await checkIsAuthorizedAdmin(user.email);
 
       if (!isAuthorized) {
@@ -727,11 +758,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
       completeAdminLoginRedirect();
     } catch (caughtError: unknown) {
-      setErrorMessage(
-        caughtError instanceof Error
-          ? caughtError.message
-          : 'Gmail sign-in was cancelled or failed.'
-      );
+      setErrorMessage(formatSignInErrorNotice(caughtError, signedInEmail));
     } finally {
       setIsGoogleSigningIn(false);
     }
@@ -743,11 +770,11 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
     const trimmedInput = adminEmployeeId.trim();
     if (!trimmedInput) {
-      setErrorMessage('Please enter an Official Agency Employee ID or Gmail address.');
+      setErrorMessage('Notice: Ilagay ang Official Agency Employee ID o Gmail address.');
       return;
     }
     if (!adminPasskey.trim()) {
-      setErrorMessage('Please enter your Security Passkey / Password.');
+      setErrorMessage('Notice: Ilagay ang Security Passkey / Password.');
       return;
     }
 
@@ -783,11 +810,7 @@ export const PortalSignInGate: React.FC<PortalSignInGateProps> = ({
 
       completeAdminLoginRedirect();
     } catch (caughtError: unknown) {
-      setErrorMessage(
-        caughtError instanceof Error
-          ? caughtError.message
-          : 'HR Admin / HRMPSB verification failed.'
-      );
+      setErrorMessage(formatSignInErrorNotice(caughtError, adminEmployeeId));
     } finally {
       setIsSubmitting(false);
     }
