@@ -203,8 +203,6 @@ export default function App() {
               : resolvedProfile
           );
         } else {
-          // Walang users/{uid} document sa Firestore: panatilihin ang umiiral o persisted role
-          // nang hindi nag-iimbento ng 'bfar_employee'.
           const persistedRole = readPersistedPortalRole();
           setPortalRole((prev) => {
             const resolved = prev || persistedRole || null;
@@ -512,6 +510,8 @@ export default function App() {
         openCount={openVacanciesCount}
         internalCount={internalCount}
         isAdminAuthenticated={isLoggedInAdminSession}
+        isSignedIn={hasAuthenticatedPortalSession}
+        showPlantillaNotice={activeTab === 'jobs'}
         onAdminAuthChange={(authenticated) => {
           if (authenticated) {
             handleDirectAdminLoginSuccess();
